@@ -39,6 +39,11 @@ android {
         language { enableSplit = false }
     }
 
+    // Robolectric reads the manifest and resources to start the activity on the JVM.
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
+    }
+
     lint {
         abortOnError = true
         error += listOf("MissingTranslation", "ExtraTranslation", "HardcodedText")
@@ -68,4 +73,5 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.jna)
+    testImplementation(libs.robolectric)
 }
