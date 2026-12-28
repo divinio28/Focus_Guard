@@ -34,6 +34,7 @@
     <string name="focus_new">New session</string>
     <string name="focus_status_running">Stay with it. The rest can wait.</string>
     <string name="focus_status_paused">Paused. Pick it up again when you\'re ready.</string>
+    <string name="focus_paused_after_restart">Your phone restarted, so we paused your session. The time saved until then is kept. Resume whenever you like.</string>
     <string name="focus_completed_title">Well done</string>
     <string name="focus_ended_title">Every minute counts</string>
     <string name="focus_ended_under_minute">You took the time to start. You can begin again whenever you like.</string>

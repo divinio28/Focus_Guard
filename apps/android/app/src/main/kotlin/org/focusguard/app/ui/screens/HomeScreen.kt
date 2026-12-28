@@ -65,6 +65,7 @@ private fun SessionCard(state: FocusState, onOpenFocus: () -> Unit) {
     FocusCard {
         Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
         MutedText(body)
+        if (state.pausedByRestart) MutedText(stringResource(R.string.focus_paused_after_restart))
         PrimaryButton(text = stringResource(action), onClick = onOpenFocus)
     }
 }

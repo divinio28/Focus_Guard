@@ -32,6 +32,7 @@
     <string name="focus_new">Nouvelle session</string>
     <string name="focus_status_running">Restez dans votre élan. Le reste peut attendre.</string>
     <string name="focus_status_paused">En pause. Reprenez quand vous voudrez.</string>
+    <string name="focus_paused_after_restart">Votre téléphone a redémarré : la session est en pause. Le temps enregistré jusque-là est conservé. Reprenez quand vous voulez.</string>
     <string name="focus_completed_title">Bravo</string>
     <string name="focus_ended_title">Chaque minute compte</string>
     <string name="focus_ended_under_minute">Vous avez pris le temps de commencer. Vous pourrez recommencer quand vous voudrez.</string>

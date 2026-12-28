@@ -4,7 +4,7 @@
 
 | Data | Where | Until |
 | --- | --- | --- |
-| Current session: duration, time focused, running or not | Android's saved state for the app | The session is dismissed, or the app is closed |
+| Current session: duration, time focused, running or not, start day and time | The app's private preferences | The session is dismissed, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
 
 Nothing else is stored, and nothing is sent. The manifest requests no permissions, including `INTERNET`. Android backup and device transfer are turned off.

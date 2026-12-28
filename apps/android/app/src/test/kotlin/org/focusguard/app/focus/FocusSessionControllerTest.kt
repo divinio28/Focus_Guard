@@ -9,13 +9,24 @@ import org.junit.Test
 
 /** Drives the screen logic with the real Rust engine and a clock set by hand. */
 class FocusSessionControllerTest {
-    private class MemoryStorage(override var session: String? = null) : SessionStorage
+    private class MemoryStorage(override var session: StoredSession? = null) : SessionStorage
 
     private val minute = 60_000L
     private var now = 1_000_000L
+    private var boot = 1
+    private var day = 20_000
+    private var ids = 0
     private val storage = MemoryStorage()
+    private val device =
+        Device(
+            clock = { now },
+            wallClock = { now },
+            today = { day },
+            bootCount = { boot },
+            newId = { "session-${++ids}" },
+        )
 
-    private fun controller() = FocusSessionController(RustFocusSessionEngine(), storage) { now }
+    private fun controller() = FocusSessionController(RustFocusSessionEngine(), storage, device)
 
     @Test
     fun `runs a session to completion`() {
@@ -57,7 +68,7 @@ class FocusSessionControllerTest {
 
     @Test
     fun `drops a session it cannot restore and says so`() {
-        storage.session = "damaged"
+        storage.session = StoredSession("x", "damaged", day, 0, boot, 0)
         val state = controller().state.value
         assertNull(state.snapshot)
         assertEquals(FocusFailure.InvalidStoredSession, state.failure)
@@ -65,15 +76,57 @@ class FocusSessionControllerTest {
     }
 
     @Test
-    fun `recovers when the clock restarts after a reboot`() {
-        controller().start()
-        now = 5
-        val controller = controller()
-        assertEquals(FocusFailure.ClockWentBackwards, controller.state.value.failure)
+    fun `a restart pauses the session with the time saved until then`() {
+        val before = controller()
+        before.start()
+        now += 3 * minute
+        before.refresh() // The minute checkpoint.
+        now += 30_000 // Never saved.
 
-        controller.start()
-        assertNull(controller.state.value.failure)
+        restart()
+        val controller = controller()
+        assertEquals(FocusPhase.PAUSED, controller.state.value.snapshot?.phase)
+        assertEquals(3 * minute, controller.state.value.snapshot?.elapsedMs)
+        assertEquals(true, controller.state.value.pausedByRestart)
+
+        controller.resume()
         assertEquals(FocusPhase.RUNNING, controller.state.value.snapshot?.phase)
+        assertEquals(false, controller.state.value.pausedByRestart)
+    }
+
+    @Test
+    fun `going to the background saves the time focused so far`() {
+        val before = controller()
+        before.start()
+        now += 90_000
+        before.checkpoint()
+
+        restart()
+        assertEquals(90_000L, controller().state.value.snapshot?.elapsedMs)
+    }
+
+    @Test
+    fun `the restart notice survives closing the app`() {
+        controller().start()
+        restart()
+        controller()
+        assertEquals(true, controller().state.value.pausedByRestart)
+    }
+
+    @Test
+    fun `a session keeps the day it started on`() {
+        val controller = controller()
+        controller.start()
+        day += 1 // Midnight, or a flight to another time zone.
+        now += minute
+        controller.pause()
+        assertEquals(20_000, storage.session?.day)
+    }
+
+    /** The monotonic clock starts again from zero and the boot count goes up. */
+    private fun restart() {
+        boot += 1
+        now = 5_000
     }
 
     @Test

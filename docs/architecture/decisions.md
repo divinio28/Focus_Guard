@@ -18,9 +18,13 @@
 
 **No language splits in app bundles.** Google Play would otherwise deliver only the device's languages, and switching inside the app would silently fail.
 
-**Session kept in saved state.** It survives rotation, a language change and process death. It doesn't survive swiping the app away or rebooting. History needs a database, which comes in the next milestone.
+**Current session in SharedPreferences.** It survives swiping the app away and a restart. SharedPreferences reads and writes immediately, which the end-of-session receiver and the save on leaving the app both need.
 
-**Libraries left out for now.** Room, DataStore, WorkManager, `tracing` and Tokio have no use yet. Each will come with the feature that needs it.
+**A restart pauses the session.** The monotonic clock starts again at zero and nobody knows when the phone went off, so only the time saved until then counts: on leaving the app, and every minute on screen. `Settings.Global.BOOT_COUNT` detects the restart.
+
+**A session belongs to the day it started on.** Midnight or a change of time zone does not move it.
+
+**Libraries left out for now.** DataStore, WorkManager, `tracing` and Tokio have no use yet. Each will come with the feature that needs it.
 
 **Signing outside Gradle.** The release build produces an unsigned APK. A separate job signs it with `apksigner`, so build scripts and dependencies never run next to the signing key.
 

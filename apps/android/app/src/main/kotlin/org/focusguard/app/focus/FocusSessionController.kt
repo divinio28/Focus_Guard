@@ -22,18 +22,18 @@ data class FocusState(
     val snapshot: FocusSnapshot? = null,
     /** The last thing that went wrong, until the next successful action. */
     val failure: FocusFailure? = null,
+    /** The session is paused because the phone restarted, not because the user chose to. */
+    val pausedByRestart: Boolean = false,
 )
 
-/** Keeps an encoded session across process death. */
-interface SessionStorage {
-    var session: String?
-}
+/** How often a running session is saved while it is on screen. */
+private const val CHECKPOINT_MS = 60_000L
 
 /** Connects the focus screen to the engine. Plain Kotlin, so it runs in unit tests. */
 class FocusSessionController(
     private val engine: FocusSessionEngine,
     private val storage: SessionStorage,
-    private val clock: () -> Long,
+    private val device: Device,
 ) {
     private var session: FocusSession? = null
     private val mutableState: MutableStateFlow<FocusState>
@@ -44,7 +44,7 @@ class FocusSessionController(
         val range = (limits.first / MS_PER_MINUTE).toInt()..(limits.last / MS_PER_MINUTE).toInt()
         mutableState = MutableStateFlow(FocusState(DEFAULT_MINUTES.coerceIn(range), range))
         state = mutableState.asStateFlow()
-        storage.session?.let { data -> attempt { show(engine.decode(data)) } }
+        storage.session?.let(::restore)
     }
 
     fun select(minutes: Int) =
@@ -57,22 +57,44 @@ class FocusSessionController(
     fun shorten() = select((state.value.selectedMinutes - 1) / STEP_MINUTES * STEP_MINUTES)
 
     fun start() = attempt {
-        show(engine.start(state.value.selectedMinutes * MS_PER_MINUTE, clock()))
+        val now = device.clock()
+        val next = engine.start(state.value.selectedMinutes * MS_PER_MINUTE, now)
+        val stored =
+            StoredSession(
+                id = device.newId(),
+                data = "",
+                day = device.today(),
+                startedAtMs = device.wallClock(),
+                bootCount = device.bootCount(),
+                savedAtMs = now,
+            )
+        show(next, stored)
     }
 
-    fun pause() = change { engine.pause(it, clock()) }
+    fun pause() = change { engine.pause(it, device.clock()) }
 
-    fun resume() = change { engine.resume(it, clock()) }
+    fun resume() = change { engine.resume(it, device.clock()) }
 
-    fun end() = change { engine.end(it, clock()) }
+    fun end() = change { engine.end(it, device.clock()) }
 
     /** Recomputes what is on screen. Time is derived, so missed calls do no harm. */
     fun refresh() {
         val current = session ?: return
         attempt(keepFailure = true) {
-            val snapshot = engine.snapshot(current, clock())
+            val now = device.clock()
+            val snapshot = engine.snapshot(current, now)
             mutableState.update { it.copy(snapshot = snapshot) }
+            val stored = storage.session ?: return@attempt
+            if (snapshot.phase == FocusPhase.RUNNING && now - stored.savedAtMs >= CHECKPOINT_MS) {
+                storage.session = stored.copy(savedAtMs = now)
+            }
         }
+    }
+
+    /** Saves the last moment known to have happened, for a restart to resume from. */
+    fun checkpoint() {
+        if (session == null) return
+        storage.session?.let { storage.session = it.copy(savedAtMs = device.clock()) }
     }
 
     /** Leaves a finished session and goes back to choosing a duration. */
@@ -83,21 +105,45 @@ class FocusSessionController(
 
     private fun change(action: (FocusSession) -> FocusSession) {
         val current = session ?: return
-        attempt { show(action(current)) }
+        val stored = storage.session ?: return
+        attempt { show(action(current), stored) }
     }
 
-    private fun show(next: FocusSession) {
-        val snapshot = engine.snapshot(next, clock())
-        val encoded = engine.encode(next)
+    private fun restore(stored: StoredSession) = attempt {
+        val saved = engine.decode(stored.data)
+        val boot = device.bootCount()
+        if (stored.bootCount == boot) {
+            show(saved, stored)
+            return@attempt
+        }
+        // The phone restarted, so the monotonic clock did too. Count up to the last save:
+        // nobody knows when the phone went off.
+        when (engine.snapshot(saved, stored.savedAtMs).phase) {
+            FocusPhase.RUNNING ->
+                show(
+                    engine.pause(saved, stored.savedAtMs),
+                    stored.copy(bootCount = boot, pausedByRestart = true),
+                )
+            FocusPhase.PAUSED, FocusPhase.ENDED_EARLY -> show(saved, stored.copy(bootCount = boot))
+            // It was already over, and its running times cannot be read any more.
+            FocusPhase.COMPLETED -> clear()
+        }
+    }
+
+    private fun show(next: FocusSession, stored: StoredSession) {
+        val now = device.clock()
+        val snapshot = engine.snapshot(next, now)
+        val byRestart = stored.pausedByRestart && snapshot.phase == FocusPhase.PAUSED
         session = next
-        storage.session = encoded
-        mutableState.update { it.copy(snapshot = snapshot) }
+        storage.session =
+            stored.copy(data = engine.encode(next), savedAtMs = now, pausedByRestart = byRestart)
+        mutableState.update { it.copy(snapshot = snapshot, pausedByRestart = byRestart) }
     }
 
     private fun clear() {
         session = null
         storage.session = null
-        mutableState.update { it.copy(snapshot = null) }
+        mutableState.update { it.copy(snapshot = null, pausedByRestart = false) }
     }
 
     private fun attempt(keepFailure: Boolean = false, block: () -> Unit) {

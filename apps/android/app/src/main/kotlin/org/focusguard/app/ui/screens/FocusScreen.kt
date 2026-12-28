@@ -55,7 +55,7 @@ fun FocusScreen(state: FocusState, controller: FocusSessionController) {
         val active =
             snapshot?.phase == FocusPhase.RUNNING || snapshot?.phase == FocusPhase.PAUSED
         if (snapshot != null && active && maxWidth > maxHeight) {
-            WideSession(snapshot, state.failure, controller)
+            WideSession(snapshot, state, controller)
         } else {
             val height = maxHeight
             Page {
@@ -64,7 +64,8 @@ fun FocusScreen(state: FocusState, controller: FocusSessionController) {
                 when (snapshot?.phase) {
                     null -> DurationPicker(state, controller)
                     FocusPhase.RUNNING,
-                    FocusPhase.PAUSED -> ActiveSession(snapshot, controller, height)
+                    FocusPhase.PAUSED ->
+                        ActiveSession(snapshot, state.pausedByRestart, controller, height)
                     FocusPhase.COMPLETED,
                     FocusPhase.ENDED_EARLY -> FinishedSession(snapshot, controller::dismiss)
                 }
@@ -123,6 +124,7 @@ private val AROUND_RING = 320.dp
 @Composable
 private fun ActiveSession(
     snapshot: FocusSnapshot,
+    pausedByRestart: Boolean,
     controller: FocusSessionController,
     height: Dp,
 ) {
@@ -131,14 +133,14 @@ private fun ActiveSession(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         CountdownRing(snapshot, Modifier.widthIn(max = ring).fillMaxWidth().aspectRatio(1f))
     }
-    SessionControls(snapshot, controller)
+    SessionControls(snapshot, pausedByRestart, controller)
 }
 
 /** A wide, short screen: the ring on the left, what to do on the right. */
 @Composable
 private fun WideSession(
     snapshot: FocusSnapshot,
-    failure: FocusFailure?,
+    state: FocusState,
     controller: FocusSessionController,
 ) {
     Row(
@@ -156,19 +158,27 @@ private fun WideSession(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            failure?.let { FailureText(it) }
-            SessionControls(snapshot, controller)
+            state.failure?.let { FailureText(it) }
+            SessionControls(snapshot, state.pausedByRestart, controller)
         }
     }
 }
 
 @Composable
-private fun SessionControls(snapshot: FocusSnapshot, controller: FocusSessionController) {
+private fun SessionControls(
+    snapshot: FocusSnapshot,
+    pausedByRestart: Boolean,
+    controller: FocusSessionController,
+) {
     val paused = snapshot.phase == FocusPhase.PAUSED
     Text(
         text =
             stringResource(
-                if (paused) R.string.focus_status_paused else R.string.focus_status_running,
+                when {
+                    pausedByRestart -> R.string.focus_paused_after_restart
+                    paused -> R.string.focus_status_paused
+                    else -> R.string.focus_status_running
+                },
             ),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -74,6 +75,9 @@ fun FocusGuardApp(
             }
         }
     }
+
+    // A restart may follow at any time once the app is out of sight.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.checkpoint() }
 
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
