@@ -1,9 +1,11 @@
 package org.focusguard.app
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import org.focusguard.app.language.LanguageStore
@@ -21,6 +23,11 @@ class MainActivity : ComponentActivity() {
         val transparentDark = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = transparentDark, navigationBarStyle = transparentDark)
         super.onCreate(savedInstanceState)
+        // Before Android 12, back finishes the root activity and the running session
+        // is lost with it. Do what newer versions do and keep the task.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+        }
         val languageStore = LanguageStore(this)
         setContent {
             FocusGuardTheme {

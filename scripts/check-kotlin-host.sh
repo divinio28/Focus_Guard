@@ -34,7 +34,9 @@ sources=(
     "$app/main/$pkg/app/focus/FocusSessionController.kt"
     "$app/main/$pkg/app/focus/TimeFormat.kt"
     "$app/main/$pkg/app/language/AppLanguage.kt"
-    "$app/test/kotlin"
+    # Tests of the activity need Android and only run with Gradle.
+    "$app/test/$pkg/app/focus"
+    "$app/test/$pkg/app/language"
 )
 "$KOTLIN_HOME/bin/kotlinc" -nowarn -jvm-target 17 -module-name focus-guard \
     -cp "$classpath" -d "$out/classes" "${sources[@]}"
