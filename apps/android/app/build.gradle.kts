@@ -12,15 +12,31 @@ android {
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
-        // This cannot change once the app is published. Confirm it before the first release.
-        applicationId = "org.focusguard.app"
+        // Never change this: Android would treat a new one as a different app.
+        applicationId = "io.github.divinio28.focusguard"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
+        // docs/release-process.md explains when to change these two.
         versionCode = 1
         versionName = "0.1.0"
         ndk {
             // JNA's AAR contains more ABIs than the Rust library is built for.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Lets testers keep the official app installed next to a debug build.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            // Left unsigned on purpose: the release workflow signs the finished APK in a
+            // separate job, so signing keys never share a machine with build code.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 
@@ -74,4 +90,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.jna)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test)
 }

@@ -22,7 +22,7 @@ Merci pour votre aide. Les tickets, les pull requests et les relectures sont les
 
 Tout texte visible par les utilisateurs existe en français et en anglais, dans la même pull request. Si vous ne parlez qu'une des deux langues, dites-le : quelqu'un vous aidera pour l'autre. Le [guide de traduction](docs/development/translation.md) précise le ton et le vocabulaire.
 
-`README`, `CONTRIBUTING` et `SECURITY` existent aussi dans les deux langues. Mettez les deux versions à jour en même temps.
+`README`, `CONTRIBUTING` et `SECURITY` existent aussi dans les deux langues. Mettez les deux versions à jour en même temps. Si les utilisateurs remarqueront votre changement, ajoutez-le à `CHANGELOG.md` dans les deux langues.
 
 ## Avant d'ouvrir une pull request
 

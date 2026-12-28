@@ -6,8 +6,13 @@ build/
 local.properties
 *.apk
 *.aab
+*.idsig
+# Signing keys must never be committed
 *.jks
 *.keystore
+*.p12
+*.pfx
+keystore*.base64
 # Kotlin
 .kotlin/
 # Editors and systems
@@ -15,3 +20,5 @@ local.properties
 *.iml
 .vscode/
 .DS_Store
+# Python
+__pycache__/
