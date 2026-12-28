@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import org.focusguard.app.history.SessionRecord
+import org.focusguard.app.history.SessionRecorder
 import org.focusguard.engine.FocusEngineException
 import org.focusguard.engine.FocusFailure
 import org.focusguard.engine.FocusPhase
@@ -34,6 +36,7 @@ class FocusSessionController(
     private val engine: FocusSessionEngine,
     private val storage: SessionStorage,
     private val device: Device,
+    private val history: SessionRecorder,
 ) {
     private var session: FocusSession? = null
     private val mutableState: MutableStateFlow<FocusState>
@@ -84,6 +87,7 @@ class FocusSessionController(
             val now = device.clock()
             val snapshot = engine.snapshot(current, now)
             mutableState.update { it.copy(snapshot = snapshot) }
+            record(snapshot)
             val stored = storage.session ?: return@attempt
             if (snapshot.phase == FocusPhase.RUNNING && now - stored.savedAtMs >= CHECKPOINT_MS) {
                 storage.session = stored.copy(savedAtMs = now)
@@ -126,7 +130,10 @@ class FocusSessionController(
                 )
             FocusPhase.PAUSED, FocusPhase.ENDED_EARLY -> show(saved, stored.copy(bootCount = boot))
             // It was already over, and its running times cannot be read any more.
-            FocusPhase.COMPLETED -> clear()
+            FocusPhase.COMPLETED -> {
+                record(engine.snapshot(saved, stored.savedAtMs))
+                clear()
+            }
         }
     }
 
@@ -138,6 +145,16 @@ class FocusSessionController(
         storage.session =
             stored.copy(data = engine.encode(next), savedAtMs = now, pausedByRestart = byRestart)
         mutableState.update { it.copy(snapshot = snapshot, pausedByRestart = byRestart) }
+        record(snapshot)
+    }
+
+    /** Puts a finished session in the history, once. */
+    private fun record(snapshot: FocusSnapshot) {
+        if (!snapshot.phase.isOver) return
+        val stored = storage.session ?: return
+        if (stored.recorded) return
+        history.record(stored.toRecord(snapshot))
+        storage.session = stored.copy(recorded = true)
     }
 
     private fun clear() {
@@ -170,5 +187,8 @@ class FocusSessionController(
     }
 }
 
-private val FocusPhase.isOver
+fun StoredSession.toRecord(snapshot: FocusSnapshot) =
+    SessionRecord(id, day, startedAtMs, snapshot.plannedMs, snapshot.elapsedMs)
+
+val FocusPhase.isOver
     get() = this == FocusPhase.COMPLETED || this == FocusPhase.ENDED_EARLY

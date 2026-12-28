@@ -1,5 +1,6 @@
 package org.focusguard.app.focus
 
+import org.focusguard.app.history.SessionRecord
 import org.focusguard.engine.FocusFailure
 import org.focusguard.engine.FocusPhase
 import org.focusguard.engine.RustFocusSessionEngine
@@ -26,7 +27,51 @@ class FocusSessionControllerTest {
             newId = { "session-${++ids}" },
         )
 
-    private fun controller() = FocusSessionController(RustFocusSessionEngine(), storage, device)
+    private val history = mutableListOf<SessionRecord>()
+
+    private fun controller() =
+        FocusSessionController(RustFocusSessionEngine(), storage, device) { history += it }
+
+    @Test
+    fun `a completed session enters the history once`() {
+        val controller = controller()
+        controller.start()
+        now += 25 * minute
+        controller.refresh()
+        controller.refresh()
+        controller()
+        assertEquals(
+            listOf(SessionRecord("session-1", 20_000, 1_000_000, 25 * minute, 25 * minute)),
+            history,
+        )
+    }
+
+    @Test
+    fun `a session ended early enters the history with the time focused`() {
+        val controller = controller()
+        controller.start()
+        now += 3 * minute
+        controller.end()
+        controller.dismiss()
+        assertEquals(listOf(3 * minute), history.map { it.focusedMs })
+    }
+
+    @Test
+    fun `a session finished while the app was closed is recorded when it opens`() {
+        controller().start()
+        now += 90 * minute
+        controller()
+        assertEquals(listOf(25 * minute), history.map { it.focusedMs })
+    }
+
+    @Test
+    fun `a session that ran out before the last save is recorded after a restart`() {
+        controller().start()
+        storage.session = storage.session?.copy(savedAtMs = now + 30 * minute)
+        restart()
+        assertNull(controller().state.value.snapshot)
+        assertEquals(listOf(25 * minute), history.map { it.focusedMs })
+    }
 
     @Test
     fun `runs a session to completion`() {

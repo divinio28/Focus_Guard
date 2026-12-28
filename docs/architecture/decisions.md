@@ -24,6 +24,8 @@
 
 **A session belongs to the day it started on.** Midnight or a change of time zone does not move it.
 
+**Room 2.8 for the history.** Room 3 changes the artifacts and APIs for multiplatform use, which this app doesn't need yet. Every schema is committed in `apps/android/app/schemas`. Changes need a migration: the history is never dropped to upgrade.
+
 **Libraries left out for now.** DataStore, WorkManager, `tracing` and Tokio have no use yet. Each will come with the feature that needs it.
 
 **Signing outside Gradle.** The release build produces an unsigned APK. A separate job signs it with `apksigner`, so build scripts and dependencies never run next to the signing key.
