@@ -12,7 +12,9 @@
 
 **Android Gradle Plugin 8.13 and Kotlin 2.2.** This is a conservative set of versions intended to work together with API 36. AGP 9 changes how Kotlin is configured, so moving to it should be a separate change.
 
-**SharedPreferences for the language.** It is read synchronously, before the first resource is loaded. DataStore is asynchronous. Other settings should use DataStore.
+**SharedPreferences for the language.** It is read synchronously, before the first resource is loaded. DataStore is asynchronous.
+
+**SharedPreferences rather than DataStore for the rest too.** The current session, the daily goal and the two first-time flags are a few values that the alarm receiver and the save on leaving the app must read and write at once. The maintainer agreed to this instead of DataStore.
 
 **Own locale handling instead of AppCompat.** AppCompat can't express "French when the system language is unsupported" without also freezing the choice. The cost is that Android 13's per-app language page doesn't list FOCUS GUARD.
 
