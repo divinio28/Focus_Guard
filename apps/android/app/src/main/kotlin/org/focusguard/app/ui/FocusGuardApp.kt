@@ -35,9 +35,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusViewModel
+import org.focusguard.app.history.HistoryViewModel
 import org.focusguard.app.language.AppLanguage
+import org.focusguard.app.ui.components.rememberToday
 import org.focusguard.app.ui.screens.FocusScreen
 import org.focusguard.app.ui.screens.HomeScreen
+import org.focusguard.app.ui.screens.ProgressScreen
 import org.focusguard.app.ui.screens.SettingsScreen
 import org.focusguard.app.ui.screens.UnavailableScreen
 import org.focusguard.engine.FocusPhase
@@ -57,10 +60,13 @@ fun FocusGuardApp(
     language: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
     viewModel: FocusViewModel = viewModel(),
+    history: HistoryViewModel = viewModel(),
 ) {
     val controller = viewModel.controller
     val state by controller.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    val sessions by history.sessions.collectAsStateWithLifecycle()
+    val today = rememberToday()
 
     // Refresh only while a session runs and the app is visible.
     val running = state.snapshot?.phase == FocusPhase.RUNNING
@@ -84,7 +90,13 @@ fun FocusGuardApp(
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
-                Tab.HOME -> HomeScreen(state = state, onOpenFocus = { tab = Tab.FOCUS })
+                Tab.HOME ->
+                    HomeScreen(
+                        state = state,
+                        sessions = sessions,
+                        today = today,
+                        onOpenFocus = { tab = Tab.FOCUS },
+                    )
                 Tab.PROTECTION ->
                     UnavailableScreen(
                         title = stringResource(R.string.protection_unavailable_title),
@@ -92,9 +104,11 @@ fun FocusGuardApp(
                     )
                 Tab.FOCUS -> FocusScreen(state = state, controller = controller)
                 Tab.PROGRESS ->
-                    UnavailableScreen(
-                        title = stringResource(R.string.progress_unavailable_title),
-                        body = stringResource(R.string.progress_unavailable_body),
+                    ProgressScreen(
+                        sessions = sessions,
+                        today = today,
+                        onDelete = history::delete,
+                        onDeleteAll = history::deleteAll,
                     )
                 Tab.SETTINGS ->
                     SettingsScreen(language = language, onLanguageChange = onLanguageChange)

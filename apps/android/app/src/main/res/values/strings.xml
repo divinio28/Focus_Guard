@@ -55,8 +55,6 @@
     <!-- Protection and Progress, until they are built -->
     <string name="protection_unavailable_title">Protection isn\'t available yet</string>
     <string name="protection_unavailable_body">FOCUS GUARD doesn\'t filter anything in this version. This screen will always show whether protection is really working.</string>
-    <string name="progress_unavailable_title">Progress isn\'t available yet</string>
-    <string name="progress_unavailable_body">This version doesn\'t keep a history of your sessions. When it does, your history will stay on this device.</string>
 
     <!-- Settings -->
     <string name="settings_language">Language</string>
@@ -76,4 +74,20 @@
     <string name="error_action">That isn\'t possible right now. The timer is up to date.</string>
     <string name="error_session_lost">We couldn\'t recover your last session. You can start a new one.</string>
     <string name="error_internal">Something went wrong on our side. Please try again.</string>
+    <string name="duration_under_minute">under 1 min</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours">%1$d h %2$02d</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="home_today_title">Focus today</string>
+    <string name="home_today_none">Nothing recorded yet today.</string>
+    <string name="progress_last_days">Last 7 days</string>
+    <string name="progress_sessions">Sessions</string>
+    <string name="progress_empty">Your finished sessions will appear here. They stay on this device.</string>
+    <string name="progress_session_time">%1$s of %2$s planned</string>
+    <string name="progress_delete_session">Delete the session of %s</string>
+    <string name="progress_delete_all">Delete all history</string>
+    <string name="progress_confirm_one">Delete this session?</string>
+    <string name="progress_confirm_all">Delete all history?</string>
+    <string name="progress_confirm_body">This can\'t be undone.</string>
 </resources>

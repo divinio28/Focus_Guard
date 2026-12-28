@@ -56,8 +56,6 @@
     <!-- Protection and Progress, until they are built -->
     <string name="protection_unavailable_title">La protection n\'est pas encore disponible</string>
     <string name="protection_unavailable_body">Dans cette version, FOCUS GUARD ne filtre rien. Cet écran indiquera toujours si la protection fonctionne réellement.</string>
-    <string name="progress_unavailable_title">Le suivi n\'est pas encore disponible</string>
-    <string name="progress_unavailable_body">Cette version ne conserve pas l\'historique de vos sessions. Quand ce sera le cas, il restera sur cet appareil.</string>
 
     <!-- Settings -->
     <string name="settings_language">Langue</string>
@@ -75,4 +73,20 @@
     <string name="error_action">Cette action n\'est pas possible pour le moment. Le minuteur est à jour.</string>
     <string name="error_session_lost">Nous n\'avons pas pu retrouver votre dernière session. Vous pouvez en commencer une nouvelle.</string>
     <string name="error_internal">Un problème est survenu de notre côté. Veuillez réessayer.</string>
+    <string name="duration_under_minute">moins d\'1 min</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="duration_hours">%1$d h %2$02d</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="home_today_title">Focus du jour</string>
+    <string name="home_today_none">Rien d\'enregistré pour l\'instant aujourd\'hui.</string>
+    <string name="progress_last_days">7 derniers jours</string>
+    <string name="progress_sessions">Sessions</string>
+    <string name="progress_empty">Vos sessions terminées apparaîtront ici. Elles restent sur cet appareil.</string>
+    <string name="progress_session_time">%1$s sur %2$s prévues</string>
+    <string name="progress_delete_session">Supprimer la session du %s</string>
+    <string name="progress_delete_all">Supprimer tout l\'historique</string>
+    <string name="progress_confirm_one">Supprimer cette session ?</string>
+    <string name="progress_confirm_all">Supprimer tout l\'historique ?</string>
+    <string name="progress_confirm_body">Cette action est définitive.</string>
 </resources>

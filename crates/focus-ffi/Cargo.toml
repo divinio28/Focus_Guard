@@ -19,6 +19,7 @@ required-features = ["bindgen"]
 bindgen = ["uniffi/cli"]
 
 [dependencies]
+focus-analytics.workspace = true
 focus-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

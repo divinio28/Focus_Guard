@@ -9,6 +9,7 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
+focus-analytics = { path = "crates/focus-analytics" }
 focus-core = { path = "crates/focus-core" }
 proptest = "1.12"
 serde = { version = "1", features = ["derive"] }
