@@ -1,0 +1,18 @@
+# Testing strategy
+
+| Level | What it covers | Where |
+| --- | --- | --- |
+| Rust unit tests | Each rule and each error | `crates/*/src` |
+| Rust property tests | Rules that hold for any input, and no panics on arbitrary data | `crates/*/src` |
+| Kotlin–Rust tests | Real calls through UniFFI and JNA, without mocks | `platforms/android/engine/src/test` |
+| App logic tests | Session flow, language choice, time formats | `apps/android/app/src/test` |
+| Translation check | Same strings, placeholders and document sections | `scripts/check_i18n.py` |
+
+The Kotlin tests run on a computer, so they check the interface between the languages but not the Android builds of the library.
+
+## Missing
+
+- Compose interface tests.
+- Tests on a device or emulator, including rotation, process death and TalkBack.
+
+Until these exist, check a change to the interface by hand, in French and in English, with the largest text size.

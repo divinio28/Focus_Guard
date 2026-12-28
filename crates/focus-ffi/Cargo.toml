@@ -1,0 +1,29 @@
+[package]
+name = "focus-ffi"
+description = "UniFFI bindings for FOCUS GUARD"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# Builds the binding generator. Keeps its dependencies out of the shipped library.
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+focus-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uniffi.workspace = true
+
+[lints]
+workspace = true

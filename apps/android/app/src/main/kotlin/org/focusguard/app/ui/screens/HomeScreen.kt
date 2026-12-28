@@ -1,0 +1,81 @@
+package org.focusguard.app.ui.screens
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import org.focusguard.app.R
+import org.focusguard.app.focus.FocusState
+import org.focusguard.app.focus.minutesDone
+import org.focusguard.app.focus.minutesLeft
+import org.focusguard.app.ui.components.FocusCard
+import org.focusguard.app.ui.components.Heading
+import org.focusguard.app.ui.components.MutedText
+import org.focusguard.app.ui.components.Page
+import org.focusguard.app.ui.components.PrimaryButton
+import org.focusguard.engine.FocusPhase
+
+@Composable
+fun HomeScreen(state: FocusState, onOpenFocus: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val today =
+        LocalDate.now()
+            .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+            .replaceFirstChar { it.titlecase(locale) }
+    Page {
+        MutedText(today)
+        Heading(stringResource(R.string.home_tagline))
+        SessionCard(state, onOpenFocus)
+        FocusCard {
+            Text(
+                text = stringResource(R.string.home_protection_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            MutedText(stringResource(R.string.home_protection_body))
+        }
+    }
+}
+
+@Composable
+private fun SessionCard(state: FocusState, onOpenFocus: () -> Unit) {
+    val snapshot = state.snapshot
+    val title =
+        when (snapshot?.phase) {
+            null -> R.string.home_focus_idle_title
+            FocusPhase.RUNNING -> R.string.home_focus_running_title
+            FocusPhase.PAUSED -> R.string.home_focus_paused_title
+            FocusPhase.COMPLETED, FocusPhase.ENDED_EARLY -> R.string.home_focus_finished_title
+        }
+    val body =
+        when (snapshot?.phase) {
+            null -> stringResource(R.string.home_focus_idle_body)
+            FocusPhase.RUNNING, FocusPhase.PAUSED -> {
+                val left = minutesLeft(snapshot.remainingMs)
+                pluralStringResource(R.plurals.focus_minutes_left, left, left)
+            }
+            FocusPhase.COMPLETED, FocusPhase.ENDED_EARLY -> finishedMessage(snapshot.elapsedMs)
+        }
+    val action =
+        if (snapshot == null) R.string.home_focus_idle_action else R.string.home_focus_open_action
+    FocusCard {
+        Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+        MutedText(body)
+        PrimaryButton(text = stringResource(action), onClick = onOpenFocus)
+    }
+}
+
+/** What to say about focused time, without ever announcing "0 minutes". */
+@Composable
+internal fun finishedMessage(elapsedMs: Long): String {
+    val done = minutesDone(elapsedMs)
+    return if (done == 0) {
+        stringResource(R.string.focus_ended_under_minute)
+    } else {
+        pluralStringResource(R.plurals.focus_minutes_done, done, done)
+    }
+}

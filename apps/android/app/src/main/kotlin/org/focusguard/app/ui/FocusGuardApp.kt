@@ -1,0 +1,111 @@
+package org.focusguard.app.ui
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
+import org.focusguard.app.R
+import org.focusguard.app.focus.FocusViewModel
+import org.focusguard.app.language.AppLanguage
+import org.focusguard.app.ui.screens.FocusScreen
+import org.focusguard.app.ui.screens.HomeScreen
+import org.focusguard.app.ui.screens.SettingsScreen
+import org.focusguard.app.ui.screens.UnavailableScreen
+import org.focusguard.engine.FocusPhase
+
+private const val REFRESH_MS = 250L
+
+private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    HOME(R.string.nav_home, R.drawable.ic_home),
+    PROTECTION(R.string.nav_protection, R.drawable.ic_protection),
+    FOCUS(R.string.nav_focus, R.drawable.ic_focus),
+    PROGRESS(R.string.nav_progress, R.drawable.ic_progress),
+    SETTINGS(R.string.nav_settings, R.drawable.ic_settings),
+}
+
+@Composable
+fun FocusGuardApp(
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    viewModel: FocusViewModel = viewModel(),
+) {
+    val controller = viewModel.controller
+    val state by controller.state.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+
+    // Refresh only while a session runs and the app is visible.
+    val running = state.snapshot?.phase == FocusPhase.RUNNING
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(running, lifecycle) {
+        if (running) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    controller.refresh()
+                    delay(REFRESH_MS)
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.entries.forEach { item ->
+                    NavigationBarItem(
+                        selected = item == tab,
+                        onClick = { tab = item },
+                        // The label next to it already says the same thing.
+                        icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                        label = {
+                            Text(
+                                text = stringResource(item.label),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            when (tab) {
+                Tab.HOME -> HomeScreen(state = state, onOpenFocus = { tab = Tab.FOCUS })
+                Tab.PROTECTION ->
+                    UnavailableScreen(
+                        title = stringResource(R.string.protection_unavailable_title),
+                        body = stringResource(R.string.protection_unavailable_body),
+                    )
+                Tab.FOCUS -> FocusScreen(state = state, controller = controller)
+                Tab.PROGRESS ->
+                    UnavailableScreen(
+                        title = stringResource(R.string.progress_unavailable_title),
+                        body = stringResource(R.string.progress_unavailable_body),
+                    )
+                Tab.SETTINGS ->
+                    SettingsScreen(language = language, onLanguageChange = onLanguageChange)
+            }
+        }
+    }
+}

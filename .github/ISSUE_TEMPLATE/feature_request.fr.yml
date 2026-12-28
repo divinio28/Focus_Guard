@@ -1,0 +1,22 @@
+name: Proposer une amélioration (français)
+description: Suggérer une nouvelle fonctionnalité
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Que souhaiteriez-vous pouvoir faire ?
+      description: Décrivez le besoin avant la solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Avez-vous une solution en tête ?
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principes du projet
+      options:
+        - label: Elle fonctionne hors ligne, sans compte ni pistage.
+        - label: Elle encourage, sans jamais culpabiliser ni punir.

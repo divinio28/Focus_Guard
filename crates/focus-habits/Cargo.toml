@@ -1,0 +1,16 @@
+[package]
+name = "focus-habits"
+description = "Non-punitive habit progress for FOCUS GUARD"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

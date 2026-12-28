@@ -1,0 +1,43 @@
+# Roadmap
+
+There are no dates. A milestone is finished when its features work, are tested and exist in French and English.
+
+## 1. Foundation (in progress)
+
+- [x] Rust workspace, domain models, structured errors, tests
+- [x] UniFFI interface, called from Kotlin in tests
+- [x] Focus session logic: start, pause, resume, end, restore
+- [x] French and English interface texts and documents
+- [x] CI configuration
+- [ ] First full Android build with the SDK
+- [ ] First run on a device: session, rotation, language change, TalkBack, large text
+
+## 2. Useful focus sessions
+
+- [ ] Focus history stored locally with Room, and a way to delete it
+- [ ] Daily focus time and weekly summary (`focus-analytics`)
+- [ ] Notification at the end of a session
+- [ ] Short introduction on first launch
+
+## 3. SOS and habits
+
+- [ ] SOS on the home screen: guided pause, breathing, supportive messages
+- [ ] Commitments and progress without streaks (`focus-habits`)
+
+## 4. Domain protection
+
+- [ ] Local DNS filter with `VpnService` (`focus-protection`)
+- [ ] User's own block and allow lists
+- [ ] Adult-domain lists with a compatible license
+- [ ] Honest status and diagnostics
+
+## 5. Usage awareness
+
+- [ ] Usage access, explained before it is requested
+- [ ] User-defined rules and reminders (`focus-rules`)
+- [ ] Optional network cut for chosen apps during a session
+
+## Later
+
+- Malagasy
+- Windows, Linux and macOS, each with its own adapter

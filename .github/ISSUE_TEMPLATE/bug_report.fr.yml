@@ -1,0 +1,35 @@
+name: Signaler un bug (français)
+description: Quelque chose ne fonctionne pas comme prévu
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "N'indiquez rien de personnel, comme les sites que vous consultez ou l'usage que vous faites de votre téléphone. Pour un problème de sécurité, consultez plutôt SECURITY.fr.md."
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ?
+      description: Et à quoi vous attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment reproduire le problème ?
+      placeholder: "1. "
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Appareil et version d'Android
+      placeholder: "Samsung Galaxy A15, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de FOCUS GUARD
+      placeholder: "0.1.0"
+    validations:
+      required: true

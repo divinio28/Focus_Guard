@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français. Chaque entrée doit aussi exister dans values/. Voir docs/development/translation.md. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_protection">Protection</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_progress">Progrès</string>
+    <string name="nav_settings">Réglages</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Reprenez le contrôle. Une décision à la fois.</string>
+    <string name="home_focus_idle_title">Envie de vous concentrer\u00A0?</string>
+    <string name="home_focus_idle_body">Choisissez une durée, posez votre téléphone et lancez-vous.</string>
+    <string name="home_focus_idle_action">Choisir une durée</string>
+    <string name="home_focus_running_title">Session en cours</string>
+    <string name="home_focus_paused_title">Session en pause</string>
+    <string name="home_focus_finished_title">Votre dernière session</string>
+    <string name="home_focus_open_action">Voir la session</string>
+    <string name="home_protection_title">La protection n\'est pas encore disponible</string>
+    <string name="home_protection_body">Cette version ne bloque aucun site ni aucune application.</string>
+
+    <!-- Focus -->
+    <string name="focus_title">Focus</string>
+    <string name="focus_choose_duration">Combien de temps souhaitez-vous vous concentrer\u00A0?</string>
+    <string name="focus_shorter">Raccourcir la session</string>
+    <string name="focus_longer">Allonger la session</string>
+    <string name="focus_start">Commencer</string>
+    <string name="focus_pause">Mettre en pause</string>
+    <string name="focus_resume">Reprendre</string>
+    <string name="focus_end">Terminer la session</string>
+    <string name="focus_new">Nouvelle session</string>
+    <string name="focus_status_running">Restez dans votre élan. Le reste peut attendre.</string>
+    <string name="focus_status_paused">En pause. Reprenez quand vous voudrez.</string>
+    <string name="focus_completed_title">Bravo</string>
+    <string name="focus_ended_title">Chaque minute compte</string>
+    <string name="focus_ended_under_minute">Vous avez pris le temps de commencer. Vous pourrez recommencer quand vous voudrez.</string>
+    <string name="focus_no_alert">Gardez un œil sur le minuteur\u00A0: cette version ne vous avertit pas à la fin de la session.</string>
+    <plurals name="focus_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="many">%d minutes</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="focus_minutes_left">
+        <item quantity="one">%d minute restante</item>
+        <item quantity="many">%d minutes restantes</item>
+        <item quantity="other">%d minutes restantes</item>
+    </plurals>
+    <plurals name="focus_minutes_done">
+        <item quantity="one">Vous avez tenu votre concentration pendant %d minute.</item>
+        <item quantity="many">Vous avez tenu votre concentration pendant %d minutes.</item>
+        <item quantity="other">Vous avez tenu votre concentration pendant %d minutes.</item>
+    </plurals>
+
+    <!-- Protection and Progress, until they are built -->
+    <string name="protection_unavailable_title">La protection n\'est pas encore disponible</string>
+    <string name="protection_unavailable_body">Dans cette version, FOCUS GUARD ne filtre rien. Cet écran indiquera toujours si la protection fonctionne réellement.</string>
+    <string name="progress_unavailable_title">Le suivi n\'est pas encore disponible</string>
+    <string name="progress_unavailable_body">Cette version ne conserve pas l\'historique de vos sessions. Quand ce sera le cas, il restera sur cet appareil.</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Comme l\'appareil</string>
+    <string name="settings_language_system_hint">Le français est utilisé si la langue de votre appareil n\'est pas prise en charge.</string>
+    <string name="settings_privacy">Votre vie privée</string>
+    <string name="settings_privacy_body">Ni compte, ni publicité, ni pistage. Cette version ne demande aucune autorisation, pas même l\'accès à Internet.</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version %s</string>
+    <string name="settings_license">Logiciel libre et gratuit, sous licence GNU AGPL 3.0.</string>
+    <string name="settings_disclaimer">FOCUS GUARD n\'est pas un traitement médical et ne remplace pas un accompagnement professionnel.</string>
+
+    <!-- Errors -->
+    <string name="error_duration">Choisissez une durée comprise entre %1$s et %2$s.</string>
+    <string name="error_action">Cette action n\'est pas possible pour le moment. Le minuteur est à jour.</string>
+    <string name="error_session_lost">Nous n\'avons pas pu retrouver votre dernière session. Vous pouvez en commencer une nouvelle.</string>
+    <string name="error_internal">Un problème est survenu de notre côté. Veuillez réessayer.</string>
+</resources>

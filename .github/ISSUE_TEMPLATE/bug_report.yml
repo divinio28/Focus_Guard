@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please leave out anything personal, such as sites you visit or how you use your phone. To report a security problem, read SECURITY.md instead."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      placeholder: "1. "
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Samsung Galaxy A15, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FOCUS GUARD version
+      placeholder: "0.1.0"
+    validations:
+      required: true

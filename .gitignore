@@ -1,0 +1,17 @@
+# Rust
+/target/
+# Gradle and Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+# Kotlin
+.kotlin/
+# Editors and systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
