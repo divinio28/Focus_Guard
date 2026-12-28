@@ -109,4 +109,14 @@
     <string name="notification_off">Notifications are off, so you won\'t be told when a session ends.</string>
     <string name="notification_late">The alert may arrive a few minutes late: exact alarms aren\'t allowed for this app.</string>
     <string name="notification_settings">Open settings</string>
+    <string name="intro_step">%1$d of %2$d</string>
+    <string name="intro_focus_title">One session at a time</string>
+    <string name="intro_focus_body">Choose a duration, put your phone down and focus. You can pause or stop whenever you need to.</string>
+    <string name="intro_private_title">It stays with you</string>
+    <string name="intro_private_body">Your sessions and your goal are kept on this device only. No account, no internet access. You can delete your history at any time.</string>
+    <string name="intro_limits_title">What it doesn\'t do yet</string>
+    <string name="intro_limits_body">This version doesn\'t block any site or app. It helps you keep track of the time you choose to focus.</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_start">Get started</string>
+    <string name="intro_skip">Skip</string>
 </resources>

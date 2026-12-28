@@ -108,4 +108,14 @@
     <string name="notification_off">Les notifications sont désactivées : vous ne serez pas prévenu à la fin d\'une session.</string>
     <string name="notification_late">L\'alerte peut arriver avec quelques minutes de retard : les alarmes exactes ne sont pas autorisées pour cette application.</string>
     <string name="notification_settings">Ouvrir les réglages</string>
+    <string name="intro_step">%1$d sur %2$d</string>
+    <string name="intro_focus_title">Une session à la fois</string>
+    <string name="intro_focus_body">Choisissez une durée, posez votre téléphone et concentrez-vous. Vous pouvez faire une pause ou arrêter quand vous en avez besoin.</string>
+    <string name="intro_private_title">Tout reste chez vous</string>
+    <string name="intro_private_body">Vos sessions et votre objectif sont conservés uniquement sur cet appareil. Ni compte, ni accès à Internet. Vous pouvez effacer votre historique à tout moment.</string>
+    <string name="intro_limits_title">Ce qu\'elle ne fait pas encore</string>
+    <string name="intro_limits_body">Cette version ne bloque aucun site ni aucune application. Elle vous aide à suivre le temps que vous choisissez de consacrer à une tâche.</string>
+    <string name="intro_next">Suivant</string>
+    <string name="intro_start">Commencer à l\'utiliser</string>
+    <string name="intro_skip">Passer</string>
 </resources>

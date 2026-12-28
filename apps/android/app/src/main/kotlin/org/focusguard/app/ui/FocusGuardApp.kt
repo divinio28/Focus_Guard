@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +44,8 @@ import org.focusguard.app.ui.components.shouldAskForNotifications
 import org.focusguard.app.ui.components.rememberToday
 import org.focusguard.app.ui.screens.FocusScreen
 import org.focusguard.app.ui.screens.HomeScreen
+import org.focusguard.app.ui.screens.IntroScreen
+import org.focusguard.app.ui.screens.IntroStore
 import org.focusguard.app.ui.screens.ProgressScreen
 import org.focusguard.app.ui.screens.SettingsScreen
 import org.focusguard.app.ui.screens.UnavailableScreen
@@ -90,6 +93,18 @@ fun FocusGuardApp(
 
     // A restart may follow at any time once the app is out of sight.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.checkpoint() }
+
+    val intro = remember { IntroStore(context) }
+    var introSeen by rememberSaveable { mutableStateOf(intro.seen) }
+    if (!introSeen) {
+        IntroScreen(
+            onDone = {
+                intro.seen = true
+                introSeen = true
+            },
+        )
+        return
+    }
 
     if (asking) NotificationPrompt(onClose = { asking = false })
 

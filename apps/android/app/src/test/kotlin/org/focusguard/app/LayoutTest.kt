@@ -1,6 +1,5 @@
 package org.focusguard.app
 
-import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
@@ -29,15 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 class LayoutTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    /** The one-time question about notifications would cover the screen. */
-    @Before
-    fun alreadyAsked() {
-        RuntimeEnvironment.getApplication()
-            .getSharedPreferences("notifications", Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean("asked", true)
-            .apply()
-    }
+    @Before fun skipFirstLaunch() = pastFirstLaunch()
 
     private fun launch(block: () -> Unit) =
         ActivityScenario.launch(MainActivity::class.java).use { block() }
