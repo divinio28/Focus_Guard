@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.focusguard.engine.FocusEngineException
 import org.focusguard.engine.FocusFailure
+import org.focusguard.engine.FocusPhase
 import org.focusguard.engine.FocusSession
 import org.focusguard.engine.FocusSessionEngine
 import org.focusguard.engine.FocusSnapshot
@@ -104,14 +105,24 @@ class FocusSessionController(
             block()
             if (!keepFailure) mutableState.update { it.copy(failure = null) }
         } catch (e: FocusEngineException) {
-            when (e.failure) {
+            val failure = e.failure
+            if (failure is FocusFailure.ActionNotPossible && failure.phase.isOver) {
+                // The tap raced the end of the session. Showing it finished says enough.
+                refresh()
+                mutableState.update { it.copy(failure = null) }
+                return
+            }
+            when (failure) {
                 // The session cannot be used any more, so do not keep failing on it.
                 FocusFailure.ClockWentBackwards, FocusFailure.InvalidStoredSession -> clear()
-                // Typically "pause" tapped just as the session completed.
+                // The screen was behind: show what the session is really doing.
                 is FocusFailure.ActionNotPossible -> refresh()
                 else -> Unit
             }
-            mutableState.update { it.copy(failure = e.failure) }
+            mutableState.update { it.copy(failure = failure) }
         }
     }
 }
+
+private val FocusPhase.isOver
+    get() = this == FocusPhase.COMPLETED || this == FocusPhase.ENDED_EARLY
