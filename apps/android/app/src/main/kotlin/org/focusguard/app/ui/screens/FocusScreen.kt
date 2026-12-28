@@ -1,10 +1,20 @@
 package org.focusguard.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -20,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusSessionController
@@ -38,22 +49,26 @@ private val presets = listOf(15, 25, 45, 60)
 
 @Composable
 fun FocusScreen(state: FocusState, controller: FocusSessionController) {
-    Page {
-        Heading(stringResource(R.string.focus_title))
-        state.failure?.let { failure ->
-            Text(
-                text = failureMessage(failure),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
+    // Measured here because a scrolling page has no height of its own.
+    BoxWithConstraints {
         val snapshot = state.snapshot
-        when (snapshot?.phase) {
-            null -> DurationPicker(state, controller)
-            FocusPhase.RUNNING, FocusPhase.PAUSED -> ActiveSession(snapshot, controller)
-            FocusPhase.COMPLETED, FocusPhase.ENDED_EARLY ->
-                FinishedSession(snapshot, controller::dismiss)
+        val active =
+            snapshot?.phase == FocusPhase.RUNNING || snapshot?.phase == FocusPhase.PAUSED
+        if (snapshot != null && active && maxWidth > maxHeight) {
+            WideSession(snapshot, state.failure, controller)
+        } else {
+            val height = maxHeight
+            Page {
+                Heading(stringResource(R.string.focus_title))
+                state.failure?.let { FailureText(it) }
+                when (snapshot?.phase) {
+                    null -> DurationPicker(state, controller)
+                    FocusPhase.RUNNING,
+                    FocusPhase.PAUSED -> ActiveSession(snapshot, controller, height)
+                    FocusPhase.COMPLETED,
+                    FocusPhase.ENDED_EARLY -> FinishedSession(snapshot, controller::dismiss)
+                }
+            }
         }
     }
 }
@@ -102,12 +117,54 @@ private fun StepButton(symbol: String, description: String, onClick: () -> Unit)
     }
 }
 
+/** Height the rest of the portrait page needs around the ring. */
+private val AROUND_RING = 320.dp
+
 @Composable
-private fun ActiveSession(snapshot: FocusSnapshot, controller: FocusSessionController) {
-    val paused = snapshot.phase == FocusPhase.PAUSED
+private fun ActiveSession(
+    snapshot: FocusSnapshot,
+    controller: FocusSessionController,
+    height: Dp,
+) {
+    // Smaller on a short screen, so that both buttons stay in view.
+    val ring = (height - AROUND_RING).coerceIn(160.dp, 300.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        CountdownRing(snapshot)
+        CountdownRing(snapshot, Modifier.widthIn(max = ring).fillMaxWidth().aspectRatio(1f))
     }
+    SessionControls(snapshot, controller)
+}
+
+/** A wide, short screen: the ring on the left, what to do on the right. */
+@Composable
+private fun WideSession(
+    snapshot: FocusSnapshot,
+    failure: FocusFailure?,
+    controller: FocusSessionController,
+) {
+    Row(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CountdownRing(
+            snapshot,
+            Modifier.heightIn(max = 300.dp)
+                .fillMaxHeight()
+                .aspectRatio(1f, matchHeightConstraintsFirst = true),
+        )
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            failure?.let { FailureText(it) }
+            SessionControls(snapshot, controller)
+        }
+    }
+}
+
+@Composable
+private fun SessionControls(snapshot: FocusSnapshot, controller: FocusSessionController) {
+    val paused = snapshot.phase == FocusPhase.PAUSED
     Text(
         text =
             stringResource(
@@ -123,6 +180,16 @@ private fun ActiveSession(snapshot: FocusSnapshot, controller: FocusSessionContr
         PrimaryButton(stringResource(R.string.focus_pause), controller::pause)
     }
     SecondaryButton(stringResource(R.string.focus_end), controller::end)
+}
+
+@Composable
+private fun FailureText(failure: FocusFailure) {
+    Text(
+        text = failureMessage(failure),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable

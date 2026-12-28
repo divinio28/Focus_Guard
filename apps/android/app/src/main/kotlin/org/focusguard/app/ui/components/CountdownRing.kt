@@ -2,10 +2,9 @@ package org.focusguard.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.focusguard.app.R
 import org.focusguard.app.focus.formatCountdown
 import org.focusguard.app.focus.minutesLeft
@@ -35,12 +35,7 @@ fun CountdownRing(snapshot: FocusSnapshot, modifier: Modifier = Modifier) {
     val progress = MaterialTheme.colorScheme.primary
     Box(
         contentAlignment = Alignment.Center,
-        modifier =
-            modifier
-                .widthIn(max = 300.dp)
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clearAndSetSemantics { contentDescription = description },
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val width = 10.dp.toPx()
@@ -55,6 +50,14 @@ fun CountdownRing(snapshot: FocusSnapshot, modifier: Modifier = Modifier) {
             text = formatCountdown(snapshot.remainingMs, LocalConfiguration.current.locales[0]),
             style = MaterialTheme.typography.displayLarge,
             maxLines = 1,
+            // A small ring or large text must not cut the figures.
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = 16.sp,
+                    maxFontSize = MaterialTheme.typography.displayLarge.fontSize,
+                    stepSize = 1.sp,
+                ),
+            modifier = Modifier.padding(horizontal = 24.dp),
         )
     }
 }
