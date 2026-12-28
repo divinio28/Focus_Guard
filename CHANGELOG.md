@@ -6,6 +6,8 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-29
+
 ### English
 
 - Focus sessions: choose a duration, start, pause, resume and end.
