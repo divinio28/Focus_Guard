@@ -12,6 +12,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
             engine = RustFocusSessionEngine(),
             storage = PreferencesSessionStorage(application),
             device = androidDevice(application),
+            alarm = AndroidSessionAlarm(application),
             history = databaseRecorder(application),
         )
 }

@@ -36,6 +36,7 @@ class FocusSessionController(
     private val engine: FocusSessionEngine,
     private val storage: SessionStorage,
     private val device: Device,
+    private val alarm: SessionAlarm,
     private val history: SessionRecorder,
 ) {
     private var session: FocusSession? = null
@@ -145,6 +146,12 @@ class FocusSessionController(
         storage.session =
             stored.copy(data = engine.encode(next), savedAtMs = now, pausedByRestart = byRestart)
         mutableState.update { it.copy(snapshot = snapshot, pausedByRestart = byRestart) }
+        when (snapshot.phase) {
+            FocusPhase.RUNNING -> alarm.schedule(stored.id, now + snapshot.remainingMs)
+            FocusPhase.PAUSED, FocusPhase.ENDED_EARLY -> alarm.cancel()
+            // Left to ring: it may be due this very instant.
+            FocusPhase.COMPLETED -> Unit
+        }
         record(snapshot)
     }
 
@@ -158,6 +165,7 @@ class FocusSessionController(
     }
 
     private fun clear() {
+        alarm.cancel()
         session = null
         storage.session = null
         mutableState.update { it.copy(snapshot = null, pausedByRestart = false) }

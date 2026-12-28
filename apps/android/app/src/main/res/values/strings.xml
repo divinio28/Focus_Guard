@@ -38,7 +38,6 @@
     <string name="focus_completed_title">Well done</string>
     <string name="focus_ended_title">Every minute counts</string>
     <string name="focus_ended_under_minute">You took the time to start. You can begin again whenever you like.</string>
-    <string name="focus_no_alert">Keep an eye on the timer: this version doesn\'t alert you when the session ends.</string>
     <plurals name="focus_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
@@ -63,7 +62,6 @@
     <string name="language_french" translatable="false">Français</string>
     <string name="language_english" translatable="false">English</string>
     <string name="settings_privacy">Your privacy</string>
-    <string name="settings_privacy_body">No account, no ads, no tracking. This version asks for no permissions, not even internet access.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_license">Free and open-source software under the GNU AGPL 3.0 license.</string>
@@ -101,4 +99,14 @@
     <string name="goal_more">Raise the goal</string>
     <string name="goal_today">Goal: %s</string>
     <string name="goal_reached">You reached today\'s goal.</string>
+    <string name="settings_privacy_body">No account, no ads, no tracking and no internet access. The only permissions are for telling you when a session ends: notifications, and alarms at the exact time.</string>
+    <string name="notification_channel">End of a session</string>
+    <string name="notification_title">Session finished</string>
+    <string name="notification_ask_title">Know when your session ends</string>
+    <string name="notification_ask_body">FOCUS GUARD can send one notification when a session ends, even with the screen off. Your session runs either way.</string>
+    <string name="notification_allow">Allow</string>
+    <string name="notification_not_now">Not now</string>
+    <string name="notification_off">Notifications are off, so you won\'t be told when a session ends.</string>
+    <string name="notification_late">The alert may arrive a few minutes late: exact alarms aren\'t allowed for this app.</string>
+    <string name="notification_settings">Open settings</string>
 </resources>

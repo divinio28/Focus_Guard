@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusSessionController
 import org.focusguard.app.focus.FocusState
+import org.focusguard.app.ui.components.AlertStatus
 import org.focusguard.app.ui.components.CountdownRing
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
@@ -48,7 +49,7 @@ import org.focusguard.engine.FocusSnapshot
 private val presets = listOf(15, 25, 45, 60)
 
 @Composable
-fun FocusScreen(state: FocusState, controller: FocusSessionController) {
+fun FocusScreen(state: FocusState, controller: FocusSessionController, onStart: () -> Unit) {
     // Measured here because a scrolling page has no height of its own.
     BoxWithConstraints {
         val snapshot = state.snapshot
@@ -62,7 +63,7 @@ fun FocusScreen(state: FocusState, controller: FocusSessionController) {
                 Heading(stringResource(R.string.focus_title))
                 state.failure?.let { FailureText(it) }
                 when (snapshot?.phase) {
-                    null -> DurationPicker(state, controller)
+                    null -> DurationPicker(state, controller, onStart)
                     FocusPhase.RUNNING,
                     FocusPhase.PAUSED ->
                         ActiveSession(snapshot, state.pausedByRestart, controller, height)
@@ -75,7 +76,11 @@ fun FocusScreen(state: FocusState, controller: FocusSessionController) {
 }
 
 @Composable
-private fun DurationPicker(state: FocusState, controller: FocusSessionController) {
+private fun DurationPicker(
+    state: FocusState,
+    controller: FocusSessionController,
+    onStart: () -> Unit,
+) {
     MutedText(stringResource(R.string.focus_choose_duration))
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -100,8 +105,8 @@ private fun DurationPicker(state: FocusState, controller: FocusSessionController
             )
         }
     }
-    PrimaryButton(stringResource(R.string.focus_start), controller::start)
-    MutedText(stringResource(R.string.focus_no_alert))
+    PrimaryButton(stringResource(R.string.focus_start), onStart)
+    AlertStatus()
 }
 
 @Composable
@@ -190,6 +195,7 @@ private fun SessionControls(
         PrimaryButton(stringResource(R.string.focus_pause), controller::pause)
     }
     SecondaryButton(stringResource(R.string.focus_end), controller::end)
+    AlertStatus()
 }
 
 @Composable

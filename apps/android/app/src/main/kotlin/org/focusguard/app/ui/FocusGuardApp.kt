@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,8 @@ import org.focusguard.app.R
 import org.focusguard.app.focus.FocusViewModel
 import org.focusguard.app.history.HistoryViewModel
 import org.focusguard.app.language.AppLanguage
+import org.focusguard.app.ui.components.NotificationPrompt
+import org.focusguard.app.ui.components.shouldAskForNotifications
 import org.focusguard.app.ui.components.rememberToday
 import org.focusguard.app.ui.screens.FocusScreen
 import org.focusguard.app.ui.screens.HomeScreen
@@ -65,6 +68,8 @@ fun FocusGuardApp(
     val controller = viewModel.controller
     val state by controller.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     val sessions by history.sessions.collectAsStateWithLifecycle()
     val today = rememberToday()
     val goal by history.goal.collectAsStateWithLifecycle()
@@ -86,6 +91,8 @@ fun FocusGuardApp(
     // A restart may follow at any time once the app is out of sight.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.checkpoint() }
 
+    if (asking) NotificationPrompt(onClose = { asking = false })
+
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
@@ -104,7 +111,15 @@ fun FocusGuardApp(
                         title = stringResource(R.string.protection_unavailable_title),
                         body = stringResource(R.string.protection_unavailable_body),
                     )
-                Tab.FOCUS -> FocusScreen(state = state, controller = controller)
+                Tab.FOCUS ->
+                    FocusScreen(
+                        state = state,
+                        controller = controller,
+                        onStart = {
+                            controller.start()
+                            asking = shouldAskForNotifications(context)
+                        },
+                    )
                 Tab.PROGRESS ->
                     ProgressScreen(
                         sessions = sessions,

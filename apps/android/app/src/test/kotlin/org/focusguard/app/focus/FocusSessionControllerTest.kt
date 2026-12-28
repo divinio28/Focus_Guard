@@ -29,8 +29,74 @@ class FocusSessionControllerTest {
 
     private val history = mutableListOf<SessionRecord>()
 
+    private class FakeAlarm : SessionAlarm {
+        var at: Long? = null
+
+        override fun schedule(id: String, atElapsedMs: Long) {
+            at = atElapsedMs
+        }
+
+        override fun cancel() {
+            at = null
+        }
+    }
+
+    private val alarm = FakeAlarm()
+
     private fun controller() =
-        FocusSessionController(RustFocusSessionEngine(), storage, device) { history += it }
+        FocusSessionController(RustFocusSessionEngine(), storage, device, alarm) { history += it }
+
+    private fun ring(id: String = "session-1") =
+        sessionEndedByAlarm(id, RustFocusSessionEngine(), storage, device, alarm)
+
+    @Test
+    fun `the alarm follows start, pause, resume and end`() {
+        val controller = controller()
+        controller.start()
+        assertEquals(now + 25 * minute, alarm.at)
+
+        now += 5 * minute
+        controller.pause()
+        assertNull(alarm.at)
+
+        now += 60 * minute
+        controller.resume()
+        assertEquals(now + 20 * minute, alarm.at)
+
+        controller.end()
+        assertNull(alarm.at)
+    }
+
+    @Test
+    fun `opening the app sets the alarm of a running session again`() {
+        controller().start()
+        val due = alarm.at
+        alarm.cancel() // A forced stop removes it.
+        now += minute
+        controller()
+        assertEquals(due, alarm.at)
+    }
+
+    @Test
+    fun `the alarm reports the session that ran out`() {
+        controller().start()
+        now += 25 * minute
+        assertEquals(25 * minute, ring()?.snapshot?.elapsedMs)
+    }
+
+    @Test
+    fun `an early alarm is set again and a stale one does nothing`() {
+        controller().start()
+        now += 24 * minute
+        alarm.cancel()
+        assertNull(ring())
+        assertEquals(now + minute, alarm.at)
+
+        now += minute
+        assertNull(ring("another session"))
+        boot += 1
+        assertNull(ring())
+    }
 
     @Test
     fun `a completed session enters the history once`() {
