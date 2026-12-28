@@ -16,11 +16,11 @@ There are no dates. A milestone is finished when its features work, are tested a
 
 ## 2. Useful focus sessions
 
-- [ ] Focus history stored locally with Room, and a way to delete it
-- [ ] Daily focus time and weekly summary (`focus-analytics`)
-- [ ] Notification at the end of a session
-- [ ] Short introduction on first launch
-- [ ] Keep the current session after the app is swiped away or the phone restarts, detecting a restart with `Settings.Global.BOOT_COUNT`
+- [x] Focus history stored locally with Room, and a way to delete it
+- [x] Daily focus time and weekly summary (`focus-analytics`)
+- [x] Notification at the end of a session
+- [x] Short introduction on first launch
+- [x] Keep the current session after the app is swiped away or the phone restarts, detecting a restart with `Settings.Global.BOOT_COUNT`
 
 ## 3. SOS and habits
 

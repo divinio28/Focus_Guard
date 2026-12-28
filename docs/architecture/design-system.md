@@ -30,6 +30,7 @@ Problems use a warm notice color, not an alarming red.
 
 ## Behavior
 
+- The week chart is drawn with boxes, and read aloud as one sentence.
 - One primary button per screen. Secondary buttons have a 1.5 dp outline and normal text color.
 - No animation for its own sake, no gradients, no badges or streaks.
 - Screen readers hear the time left in minutes, not every second.

@@ -3,8 +3,8 @@
 
     smoke_test.py APK EVIDENCE_DIR
 
-Runs a focus session, which goes through the Rust library, then switches the app to
-French. It needs a device in English with a fresh install, normally an emulator.
+Skips the introduction, runs a focus session, which goes through the Rust library,
+finds it in the history, then switches the app to French. It needs a device in English with a fresh install, normally an emulator.
 Screenshots and logs go to EVIDENCE_DIR.
 """
 
@@ -74,6 +74,18 @@ def wait_for(text):
     raise SmokeError(f"'{text}' did not appear")
 
 
+def wait_for_either(first, second):
+    """Waits for one of two texts and says which one showed up."""
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        screen = read_screen()
+        for text in (first, second):
+            if screen and center(screen, text):
+                return text
+        time.sleep(1)
+    raise SmokeError(f"neither '{first}' nor '{second}' appeared")
+
+
 def tap(text):
     x, y = wait_for(text)
     adb("shell", "input", "tap", str(x), str(y))
@@ -86,11 +98,16 @@ def run(apk, evidence):
     adb("logcat", "-b", "crash", "-c")
     adb("install", apk)
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}")
+    tap(app_text("intro_skip"))
     wait_for(app_text("home_tagline"))
     screenshot("1-home")
 
     tap(app_text("nav_focus"))
     tap(app_text("focus_start"))
+    # Android 13 and later ask about notifications at the first session.
+    question = app_text("notification_not_now")
+    if wait_for_either(question, app_text("focus_status_running")) == question:
+        tap(question)
     wait_for(app_text("focus_status_running"))
     screenshot("2-running")
     tap(app_text("focus_pause"))
@@ -100,10 +117,18 @@ def run(apk, evidence):
     wait_for(app_text("focus_ended_title"))
     screenshot("3-ended")
 
+    # The session is in the history, read back from the database.
+    tap(app_text("nav_progress"))
+    wait_for(app_text("progress_last_days"))
+    # The list starts below the fold on a small screen.
+    adb("shell", "input", "swipe", "300", "1000", "300", "200", "300")
+    wait_for(app_text("delete"))
+    screenshot("4-history")
+
     tap(app_text("nav_settings"))
     tap(app_text("language_french"))
     wait_for(app_text("settings_language", "values-fr"))
-    screenshot("4-french")
+    screenshot("5-french")
 
     adb("shell", "pidof", PACKAGE)  # Fails when the app is no longer running.
     if PACKAGE in adb("logcat", "-d", "-b", "crash"):
