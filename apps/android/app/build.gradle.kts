@@ -12,8 +12,8 @@ android {
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
-        // This cannot change once the app is published. Confirm it before the first release.
-        applicationId = "org.focusguard.app"
+        // Never change this: Android would treat a new one as a different app.
+        applicationId = "io.github.divinio28.focusguard"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
