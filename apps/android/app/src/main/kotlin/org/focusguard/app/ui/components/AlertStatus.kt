@@ -10,7 +10,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,10 +47,9 @@ fun NotificationPrompt(onClose: () -> Unit) {
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             remember()
         }
-    AlertDialog(
-        onDismissRequest = remember,
-        title = { Text(stringResource(R.string.notification_ask_title)) },
-        text = { Text(stringResource(R.string.notification_ask_body)) },
+    FocusDialog(
+        title = stringResource(R.string.notification_ask_title),
+        onDismiss = remember,
         confirmButton = {
             TextButton(
                 onClick = {
@@ -66,7 +64,9 @@ fun NotificationPrompt(onClose: () -> Unit) {
         dismissButton = {
             TextButton(onClick = remember) { Text(stringResource(R.string.notification_not_now)) }
         },
-    )
+    ) {
+        Text(stringResource(R.string.notification_ask_body))
+    }
 }
 
 private enum class Alert { ON_TIME, OFF, LATE }

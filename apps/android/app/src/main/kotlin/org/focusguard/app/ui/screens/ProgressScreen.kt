@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +37,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import org.focusguard.app.R
 import org.focusguard.app.history.SessionRecord
+import org.focusguard.app.ui.components.FocusDialog
 import org.focusguard.app.ui.components.FocusCard
 import org.focusguard.app.ui.components.GoalDialog
 import org.focusguard.app.ui.components.Heading
@@ -213,21 +213,19 @@ private fun SessionRow(session: SessionRecord, onDelete: () -> Unit) {
 
 @Composable
 private fun ConfirmDelete(all: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                stringResource(
-                    if (all) R.string.progress_confirm_all else R.string.progress_confirm_one,
-                ),
-            )
-        },
-        text = { Text(stringResource(R.string.progress_confirm_body)) },
+    FocusDialog(
+        title =
+            stringResource(
+                if (all) R.string.progress_confirm_all else R.string.progress_confirm_one,
+            ),
+        onDismiss = onDismiss,
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
-    )
+    ) {
+        Text(stringResource(R.string.progress_confirm_body))
+    }
 }

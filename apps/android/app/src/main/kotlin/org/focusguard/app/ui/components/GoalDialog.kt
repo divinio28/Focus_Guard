@@ -3,7 +3,6 @@ package org.focusguard.app.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
@@ -36,32 +35,9 @@ fun GoalDialog(current: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(current ?: DEFAULT) }
     val less = stringResource(R.string.goal_less)
     val more = stringResource(R.string.goal_more)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.goal_title)) },
-        text = {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedIconButton(
-                    onClick = { minutes = (minutes - STEP).coerceAtLeast(STEP) },
-                    modifier = Modifier.semantics { contentDescription = less },
-                ) {
-                    Text("−", Modifier.clearAndSetSemantics {})
-                }
-                Text(
-                    text = durationText(minutes * MS_PER_MINUTE),
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                    modifier =
-                        Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                OutlinedIconButton(
-                    onClick = { minutes = (minutes + STEP).coerceAtMost(MAX) },
-                    modifier = Modifier.semantics { contentDescription = more },
-                ) {
-                    Text("+", Modifier.clearAndSetSemantics {})
-                }
-            }
-        },
+    FocusDialog(
+        title = stringResource(R.string.goal_title),
+        onDismiss = onDismiss,
         confirmButton = {
             TextButton(onClick = { onSave(minutes) }) { Text(stringResource(R.string.save)) }
         },
@@ -75,5 +51,27 @@ fun GoalDialog(current: Int?, onSave: (Int?) -> Unit, onDismiss: () -> Unit) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
-    )
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedIconButton(
+                onClick = { minutes = (minutes - STEP).coerceAtLeast(STEP) },
+                modifier = Modifier.semantics { contentDescription = less },
+            ) {
+                Text("−", Modifier.clearAndSetSemantics {})
+            }
+            Text(
+                text = durationText(minutes * MS_PER_MINUTE),
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+                modifier =
+                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            OutlinedIconButton(
+                onClick = { minutes = (minutes + STEP).coerceAtMost(MAX) },
+                modifier = Modifier.semantics { contentDescription = more },
+            ) {
+                Text("+", Modifier.clearAndSetSemantics {})
+            }
+        }
+    }
 }
