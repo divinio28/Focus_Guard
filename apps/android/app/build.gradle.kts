@@ -18,7 +18,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         // docs/release-process.md explains when to change these two.
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.0-beta.1"
         ndk {
             // JNA's AAR contains more ABIs than the Rust library is built for.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
