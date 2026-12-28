@@ -24,6 +24,8 @@ Problems use a warm notice color, not an alarming red.
 - Countdown digits have equal width, so they don't shift.
 - 24 dp page margins, 20 dp between blocks, 20 dp card corners.
 - Buttons are at least 56 dp high. Every page scrolls, so large text is never cut off.
+- The navigation bar doesn't scroll. Its labels grow with the text size only as far as the longest one stays whole.
+- On a wide, short screen, a running session puts the countdown beside its buttons.
 
 ## Behavior
 

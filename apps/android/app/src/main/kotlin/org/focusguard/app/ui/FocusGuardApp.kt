@@ -3,8 +3,10 @@ package org.focusguard.app.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -16,9 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,25 +76,7 @@ fun FocusGuardApp(
     }
 
     Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { item ->
-                    NavigationBarItem(
-                        selected = item == tab,
-                        onClick = { tab = item },
-                        // The label next to it already says the same thing.
-                        icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                        label = {
-                            Text(
-                                text = stringResource(item.label),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        },
-                    )
-                }
-            }
-        },
+        bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
@@ -107,5 +96,47 @@ fun FocusGuardApp(
                     SettingsScreen(language = language, onLanguageChange = onLanguageChange)
             }
         }
+    }
+}
+
+/** The space NavigationBar leaves between two items, and a margin for rounding. */
+private val ITEM_GAP = 10.dp
+
+@Composable
+private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
+    BoxWithConstraints {
+        val labels = Tab.entries.associateWith { stringResource(it.label) }
+        val style = MaterialTheme.typography.labelMedium
+        val fittingStyle =
+            style.copy(
+                fontSize = fittingSize(labels.values, style, maxWidth / labels.size - ITEM_GAP),
+            )
+        NavigationBar {
+            Tab.entries.forEach { item ->
+                NavigationBarItem(
+                    selected = item == selected,
+                    onClick = { onSelect(item) },
+                    // The label next to it already says the same thing.
+                    icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                    label = {
+                        Text(text = labels.getValue(item), style = fittingStyle, maxLines = 1)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The user's text size, or the largest one at which the longest label stays whole.
+ * Five words side by side cannot all double in size on a phone.
+ */
+@Composable
+private fun fittingSize(labels: Collection<String>, style: TextStyle, room: Dp): TextUnit {
+    val measurer = rememberTextMeasurer()
+    val widest = labels.maxOf { measurer.measure(it, style, maxLines = 1).size.width }
+    return with(LocalDensity.current) {
+        val ratio = (room.toPx() / widest).coerceAtMost(1f)
+        (style.fontSize.toDp() * ratio).toSp()
     }
 }

@@ -4,7 +4,6 @@ import org.focusguard.engine.FocusFailure
 import org.focusguard.engine.FocusPhase
 import org.focusguard.engine.RustFocusSessionEngine
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -78,13 +77,44 @@ class FocusSessionControllerTest {
     }
 
     @Test
-    fun `pausing just after completion shows the completed session`() {
+    fun `pausing just after completion only shows the completed session`() {
         val controller = controller()
         controller.start()
         now += 25 * minute
         controller.pause()
         assertEquals(FocusPhase.COMPLETED, controller.state.value.snapshot?.phase)
-        assertNotNull(controller.state.value.failure)
+        assertNull(controller.state.value.failure)
+    }
+
+    @Test
+    fun `ending just after completion only shows the completed session`() {
+        val controller = controller()
+        controller.start()
+        now += 25 * minute
+        controller.end()
+        assertEquals(FocusPhase.COMPLETED, controller.state.value.snapshot?.phase)
+        assertNull(controller.state.value.failure)
+    }
+
+    @Test
+    fun `an action the running session refuses is still reported`() {
+        val controller = controller()
+        controller.start()
+        controller.resume()
+        assertEquals(
+            FocusFailure.ActionNotPossible(FocusPhase.RUNNING),
+            controller.state.value.failure,
+        )
+    }
+
+    @Test
+    fun `ending early keeps the focused time`() {
+        val controller = controller()
+        controller.start()
+        now += 3 * minute
+        controller.end()
+        assertEquals(FocusPhase.ENDED_EARLY, controller.state.value.snapshot?.phase)
+        assertEquals(3 * minute, controller.state.value.snapshot?.elapsedMs)
     }
 
     @Test
