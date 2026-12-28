@@ -8,12 +8,14 @@
 | App logic tests | Session flow, language choice, time formats, back button | `apps/android/app/src/test` |
 | Layout tests | Large text, small and landscape screens, simulated with Robolectric | `apps/android/app/src/test` |
 | Translation check | Same strings, placeholders and document sections | `scripts/check_i18n.py` |
+| Script tests | Release checks, APK checks, device test | `scripts/tests` |
+| Device smoke test | Install, session, language change, on emulators | `scripts/smoke_test.py`, release workflow |
 
 The Kotlin tests run on a computer, so they check the interface between the languages but not the Android builds of the library.
 
 ## Missing
 
 - Compose interface tests beyond the layout ones.
-- Tests on a device or emulator, including rotation, process death and TalkBack.
+- Automated tests for rotation, process death and TalkBack.
 
 Until these exist, check a change to the interface by hand, in French and in English, with the largest text size.

@@ -9,8 +9,10 @@ There are no dates. A milestone is finished when its features work, are tested a
 - [x] Focus session logic: start, pause, resume, end, restore
 - [x] French and English interface texts and documents
 - [x] CI configuration
-- [ ] First full Android build with the SDK
+- [x] Release workflow and process, not yet run on GitHub
+- [x] First full Android build with the SDK
 - [ ] First run on a device: session, rotation, language change, TalkBack, large text
+- [ ] Signing key, protected environment and first test release
 
 ## 2. Useful focus sessions
 
