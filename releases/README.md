@@ -27,7 +27,7 @@ sha256sum --check focus-guard-vX.Y.Z.apk.sha256
 apksigner verify --print-certs focus-guard-vX.Y.Z.apk
 ```
 
-The certificate's SHA-256 must match `signing-certificate.sha256` in this folder. That file will be added when the signing key is created.
+The certificate's SHA-256 must match `signing-certificate.sha256` in this folder. `apksigner` prints it in lowercase and without colons.
 
 ## Français
 
@@ -54,4 +54,4 @@ sha256sum --check focus-guard-vX.Y.Z.apk.sha256
 apksigner verify --print-certs focus-guard-vX.Y.Z.apk
 ```
 
-L'empreinte SHA-256 du certificat doit correspondre au fichier `signing-certificate.sha256` de ce dossier. Ce fichier sera ajouté à la création de la clé de signature.
+L'empreinte SHA-256 du certificat doit correspondre au fichier `signing-certificate.sha256` de ce dossier. `apksigner` l'affiche en minuscules et sans les deux-points.
