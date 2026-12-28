@@ -21,3 +21,7 @@
 **Session kept in saved state.** It survives rotation, a language change and process death. It doesn't survive swiping the app away or rebooting. History needs a database, which comes in the next milestone.
 
 **Libraries left out for now.** Room, DataStore, WorkManager, `tracing` and Tokio have no use yet. Each will come with the feature that needs it.
+
+**Signing outside Gradle.** The release build produces an unsigned APK. A separate job signs it with `apksigner`, so build scripts and dependencies never run next to the signing key.
+
+**Releases end as drafts.** GitHub creates an environment without protection if someone forgets to configure it. A draft stays private whatever the settings, so publishing is always a person's decision.

@@ -22,7 +22,7 @@ Thank you for your help. Issues, pull requests and reviews are welcome in Englis
 
 Every text users see exists in French and English, in the same pull request. If you only speak one of the two, say so and someone will help with the other. The [translation guide](docs/development/translation.md) covers tone and vocabulary.
 
-`README`, `CONTRIBUTING` and `SECURITY` also exist in both languages. Update both versions together.
+`README`, `CONTRIBUTING` and `SECURITY` also exist in both languages. Update both versions together. If users will notice your change, add it to `CHANGELOG.md` in both languages.
 
 ## Before you open a pull request
 
