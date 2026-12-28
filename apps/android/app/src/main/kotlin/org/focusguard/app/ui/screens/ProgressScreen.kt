@@ -39,6 +39,7 @@ import java.time.format.TextStyle
 import org.focusguard.app.R
 import org.focusguard.app.history.SessionRecord
 import org.focusguard.app.ui.components.FocusCard
+import org.focusguard.app.ui.components.GoalDialog
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
 import org.focusguard.app.ui.components.SecondaryButton
@@ -57,10 +58,13 @@ fun dayFocus(sessions: List<SessionRecord>) = sessions.map { DayFocus(it.day, it
 fun ProgressScreen(
     sessions: List<SessionRecord>?,
     today: Int,
+    goalMinutes: Int?,
+    onGoalChange: (Int?) -> Unit,
     onDelete: (String) -> Unit,
     onDeleteAll: () -> Unit,
 ) {
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingGoal by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
@@ -70,6 +74,7 @@ fun ProgressScreen(
         // Nothing is drawn before the database answers, so that "empty" is never a guess.
         if (sessions == null) return@LazyColumn
         item { WeekCard(sessions, today) }
+        item { GoalCard(goalMinutes, onEdit = { editingGoal = true }) }
         item {
             Heading(
                 stringResource(R.string.progress_sessions),
@@ -84,6 +89,16 @@ fun ProgressScreen(
                 SecondaryButton(stringResource(R.string.progress_delete_all)) { deleting = ALL }
             }
         }
+    }
+    if (editingGoal) {
+        GoalDialog(
+            current = goalMinutes,
+            onSave = {
+                onGoalChange(it)
+                editingGoal = false
+            },
+            onDismiss = { editingGoal = false },
+        )
     }
     deleting?.let { id ->
         ConfirmDelete(
@@ -144,6 +159,24 @@ private fun WeekCard(sessions: List<SessionRecord>, today: Int) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GoalCard(minutes: Int?, onEdit: () -> Unit) {
+    FocusCard {
+        Heading(stringResource(R.string.goal_title), MaterialTheme.typography.titleMedium)
+        MutedText(
+            if (minutes == null) {
+                stringResource(R.string.goal_none)
+            } else {
+                stringResource(R.string.goal_value, durationText(minutes * 60_000L))
+            },
+        )
+        SecondaryButton(
+            stringResource(if (minutes == null) R.string.goal_set else R.string.goal_change),
+            onEdit,
+        )
     }
 }
 

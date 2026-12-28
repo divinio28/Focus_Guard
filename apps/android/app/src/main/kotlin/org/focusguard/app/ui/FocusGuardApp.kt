@@ -67,6 +67,7 @@ fun FocusGuardApp(
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     val sessions by history.sessions.collectAsStateWithLifecycle()
     val today = rememberToday()
+    val goal by history.goal.collectAsStateWithLifecycle()
 
     // Refresh only while a session runs and the app is visible.
     val running = state.snapshot?.phase == FocusPhase.RUNNING
@@ -95,6 +96,7 @@ fun FocusGuardApp(
                         state = state,
                         sessions = sessions,
                         today = today,
+                        goalMinutes = goal,
                         onOpenFocus = { tab = Tab.FOCUS },
                     )
                 Tab.PROTECTION ->
@@ -107,6 +109,8 @@ fun FocusGuardApp(
                     ProgressScreen(
                         sessions = sessions,
                         today = today,
+                        goalMinutes = goal,
+                        onGoalChange = history::setGoal,
                         onDelete = history::delete,
                         onDeleteAll = history::deleteAll,
                     )

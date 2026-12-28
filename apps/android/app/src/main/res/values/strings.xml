@@ -90,4 +90,15 @@
     <string name="progress_confirm_one">Delete this session?</string>
     <string name="progress_confirm_all">Delete all history?</string>
     <string name="progress_confirm_body">This can\'t be undone.</string>
+    <string name="save">Save</string>
+    <string name="goal_title">Daily goal</string>
+    <string name="goal_none">No goal set. It\'s optional.</string>
+    <string name="goal_value">%s a day</string>
+    <string name="goal_set">Set a goal</string>
+    <string name="goal_change">Change goal</string>
+    <string name="goal_remove">Remove</string>
+    <string name="goal_less">Lower the goal</string>
+    <string name="goal_more">Raise the goal</string>
+    <string name="goal_today">Goal: %s</string>
+    <string name="goal_reached">You reached today\'s goal.</string>
 </resources>

@@ -29,6 +29,7 @@ fun HomeScreen(
     state: FocusState,
     sessions: List<SessionRecord>?,
     today: Int,
+    goalMinutes: Int?,
     onOpenFocus: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -40,7 +41,7 @@ fun HomeScreen(
         MutedText(date)
         Heading(stringResource(R.string.home_tagline))
         SessionCard(state, onOpenFocus)
-        sessions?.let { TodayCard(it, today) }
+        sessions?.let { TodayCard(it, today, goalMinutes) }
         FocusCard {
             Text(
                 text = stringResource(R.string.home_protection_title),
@@ -52,11 +53,13 @@ fun HomeScreen(
 }
 
 @Composable
-private fun TodayCard(sessions: List<SessionRecord>, today: Int) {
-    val total =
-        remember(sessions, today) {
-            FocusAnalytics.summarize(dayFocus(sessions), today, days = 1).totalMs
+private fun TodayCard(sessions: List<SessionRecord>, today: Int, goalMinutes: Int?) {
+    val goalMs = goalMinutes?.let { it * 60_000L }
+    val summary =
+        remember(sessions, today, goalMs) {
+            FocusAnalytics.summarize(dayFocus(sessions), today, days = 1, goalMs = goalMs)
         }
+    val total = summary.totalMs
     FocusCard {
         Text(
             text = stringResource(R.string.home_today_title),
@@ -66,6 +69,16 @@ private fun TodayCard(sessions: List<SessionRecord>, today: Int) {
             MutedText(stringResource(R.string.home_today_none))
         } else {
             Text(text = durationText(total), style = MaterialTheme.typography.headlineMedium)
+        }
+        // Only the goal and, once it is met, that it is. Never what is missing.
+        if (goalMs != null) {
+            MutedText(
+                if (summary.daysGoalReached > 0) {
+                    stringResource(R.string.goal_reached)
+                } else {
+                    stringResource(R.string.goal_today, durationText(goalMs))
+                },
+            )
         }
     }
 }
