@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 import protection_test
@@ -20,7 +21,7 @@ import smoke_test
 from smoke_test import SmokeError, adb, app_text, tap, wait_for
 
 PROBE = "test.probe"
-MANIFEST = Path(__file__).with_name("probe") / "AndroidManifest.xml"
+SOURCES = Path(__file__).with_name("probe")
 
 
 def tool(path):
@@ -38,42 +39,67 @@ def build_probe(folder):
     key, unaligned, apk = folder / "key", folder / "unaligned.apk", folder / "probe.apk"
     java = os.environ.get("JAVA_HOME")
     keytool = str(Path(java, "bin", "keytool")) if java else "keytool"
+    javac = str(Path(java, "bin", "javac")) if java else "javac"
+    classes = folder / "classes"
     password = "throwaway"
     commands = [
         [keytool, "-genkeypair", "-keystore", key, "-storepass", password, "-keypass", password,
          "-alias", "probe", "-keyalg", "RSA", "-validity", "1", "-dname", "CN=probe"],
-        [tool(build_tools / "aapt2"), "link", "-I", platform, "--manifest", MANIFEST,
-         "-o", unaligned],
-        [tool(build_tools / "zipalign"), "4", unaligned, apk],
-        [tool(build_tools / "apksigner"), "sign", "--ks", key, "--ks-pass", f"pass:{password}",
-         apk],
+        [javac, "--release", "8", "-classpath", platform, "-d", classes, SOURCES / "Main.java"],
+        [tool(build_tools / "d8"), "--min-api", "26", "--lib", platform, "--output", folder,
+         classes / "test" / "probe" / "Main.class"],
+        [tool(build_tools / "aapt2"), "link", "-I", platform, "--manifest",
+         SOURCES / "AndroidManifest.xml", "-o", unaligned],
     ]
+    sign = [tool(build_tools / "apksigner"), "sign", "--ks", key, "--ks-pass",
+            f"pass:{password}", apk]
     for command in commands:
-        subprocess.run(command, check=True, capture_output=True, timeout=180)
+        run_tool(command)
+    with zipfile.ZipFile(unaligned, "a") as archive:
+        archive.write(folder / "classes.dex", "classes.dex")
+    run_tool([tool(build_tools / "zipalign"), "4", unaligned, apk])
+    run_tool(sign)
     return apk
+
+
+def run_tool(command):
+    subprocess.run(command, check=True, capture_output=True, timeout=180)
 
 
 def version_key(name):
     return [int(part) if part.isdigit() else 0 for part in name.split(".")]
 
 
-def answer(as_probe):
-    """What a web server answers to the shell, or to the probe. Empty if nothing."""
+def shell_answer():
+    """What a web server answers to the shell, which is never cut. Empty if nothing."""
     # The input stays open for a moment: closing it at once makes nc drop the answer.
     script = (
         "(printf 'GET / HTTP/1.0\\r\\nHost: example.com\\r\\n\\r\\n'; sleep 4)"
         " | timeout 10 nc example.com 80 2>&1 | head -1"
     )
-    if as_probe:
-        script = f'run-as {PROBE} sh -c "{script}"'
     return adb("shell", script).strip()
 
 
-def expect_answer(as_probe, reached, why):
-    deadline = time.monotonic() + 60
+def probe_answer(package):
+    """Starts the probe afresh, waits for what it got, and comes back to the app."""
+    number = str(time.monotonic_ns())
+    adb("shell", "am", "start", "-S", "-n", f"{PROBE}/.Main", "--es", "n", number)
+    line = ""
+    deadline = time.monotonic() + 30
+    while not line and time.monotonic() < deadline:
+        time.sleep(1)
+        for entry in adb("logcat", "-d", "-s", "FocusProbe").splitlines():
+            if f"#{number} " in entry:
+                line = entry.split(f"#{number} ", 1)[1].strip()
+    adb("shell", "am", "start", "-W", "-n", f"{package}/{smoke_test.ACTIVITY}")
+    return line
+
+
+def expect_answer(ask, reached, why):
+    deadline = time.monotonic() + 90
     while True:
-        line = answer(as_probe)
-        if line.startswith("HTTP/") if reached else "refused" in line:
+        line = ask()
+        if line.startswith("HTTP/") if reached else "ConnectException" in line:
             print(f"ok: {why}")
             return
         if time.monotonic() > deadline:
@@ -117,7 +143,8 @@ def run(apk, evidence, package, folder):
         return
 
     adb("install", str(build_probe(folder)))
-    expect_answer(True, True, "the probe reaches the Internet before the cut")
+    probe = lambda: probe_answer(package)
+    expect_answer(probe, True, "the probe reaches the Internet before the cut")
     checked = protection_test.has_text("protection_active_title")
     working = app_text("protection_active_title" if checked else "protection_running_title")
     tap(app_text("protection_turn_on"))
@@ -135,13 +162,13 @@ def run(apk, evidence, package, folder):
     protection_test.scroll_to(app_text("apps_cutting"))
     screenshot("apps-cut")
 
-    expect_answer(True, False, "the chosen app is cut")
-    expect_answer(False, True, "other apps keep the Internet")
+    expect_answer(probe, False, "the chosen app is cut")
+    expect_answer(shell_answer, True, "other apps keep the Internet")
     protection_test.expect(["example.org"], True, "names still resolve during the cut")
 
     protection_test.scroll_to(app_text("apps_stop"), down=False)
     tap(app_text("apps_stop"))
-    expect_answer(True, True, "the app gets the Internet back when the cut stops")
+    expect_answer(probe, True, "the app gets the Internet back when the cut stops")
     if package in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
 
