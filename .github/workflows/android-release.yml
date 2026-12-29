@@ -43,6 +43,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Reuses what CI saved on main, so that little is left to download.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
       - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
       - run: cargo install cargo-ndk --version 4.1.2 --locked
       - name: Install the pinned SDK and NDK
@@ -52,7 +56,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$sdk" "ndk;$ndk" < <(yes)
       - name: Build
         working-directory: apps/android
-        run: ./gradlew :app:lintRelease :app:assembleRelease
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :app:lintRelease :app:assembleRelease
       - uses: actions/upload-artifact@v7
         with:
           name: unsigned-apk
@@ -80,10 +84,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          : "${KEYSTORE_BASE64:?The signing secrets are not configured}"
           keystore="$RUNNER_TEMP/release.keystore"
           trap 'rm -f "$keystore"' EXIT
-          (umask 077 && printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore")
+          bash scripts/decode_keystore.sh "$keystore"
           mkdir signed
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
             --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
