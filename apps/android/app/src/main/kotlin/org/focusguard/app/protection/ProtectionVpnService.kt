@@ -27,6 +27,15 @@ private const val MTU = 4096
 /** Waits before setting the filter up again after it failed. */
 private val RETRY_DELAYS_MS = longArrayOf(1_000, 5_000, 30_000)
 
+/** Waits before trying again after the VPN was removed for doing harm; then it stays off. */
+private val RESUME_DELAYS_MS = longArrayOf(30_000, 120_000, 600_000)
+
+/** How soon to look again when there is no working network to try on. */
+private const val RESUME_WAIT_MS = 30_000L
+
+/** After this long without trouble, what happened before is forgotten. */
+private const val STABLE_MS = 300_000L
+
 /** Network changes arrive in bursts: act once they settle. */
 private const val SETTLE_MS = 700L
 private const val REVOKED_SETTLE_MS = 2_000L
@@ -61,6 +70,11 @@ class ProtectionVpnService : VpnService() {
     private val upstreamHealth = UpstreamHealth()
     private val watchdog = Watchdog(upstreamHealth)
     private val check = Runnable { checkFilter() }
+    /** The VPN was removed for doing harm, and is not to come back before [resume]. */
+    private var paused = false
+    private var removals = 0
+    private val resume = Runnable { resume() }
+    private val stable = Runnable { recovered() }
 
     override fun onCreate() {
         super.onCreate()
@@ -78,7 +92,7 @@ class ProtectionVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                store.stalled = false
+                forgetRemovals()
                 turnOff()
                 return START_NOT_STICKY
             }
@@ -100,7 +114,7 @@ class ProtectionVpnService : VpnService() {
             // The user's button, or Android's always-on VPN.
             else -> {
                 store.wanted = true
-                store.stalled = false
+                forgetRemovals()
                 store.revoked = false
                 failures = 0
             }
@@ -156,6 +170,7 @@ class ProtectionVpnService : VpnService() {
         ProtectionGuardService.stop(this)
         handler.removeCallbacksAndMessages(null)
         closeTunnel()
+        paused = false
         report { Snapshot() }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -163,7 +178,7 @@ class ProtectionVpnService : VpnService() {
 
     /** Brings the VPN to what the settings allow, then checks that it works. */
     private fun evaluate() {
-        if (!store.wanted || store.revoked) return
+        if (!store.wanted || store.revoked || paused) return
         if (networks.strictPrivateDns()) {
             // With it, a VPN that only takes lookups would stop every name from resolving.
             closeTunnel()
@@ -338,7 +353,10 @@ class ProtectionVpnService : VpnService() {
         }
         val state = protectionState(this, ProtectionStatus.observed.value)
         alertProtection(this, state)
-        if (store.wanted && !store.revoked) updateRunningNotification(this, NOTIFICATION, state)
+        if (store.wanted && !store.revoked) {
+            val waiting = ProtectionStatus.observed.value.waitingForNetwork
+            updateRunningNotification(this, NOTIFICATION, state, waiting)
+        }
     }
 
     private fun showNotification() {
@@ -397,6 +415,7 @@ class ProtectionVpnService : VpnService() {
         tunnel = null
         handler.removeCallbacks(check)
         running.close()
+        ProtectionStatus.report { it.copy(waitingForNetwork = false) }
     }
 
     private fun watch() {
@@ -414,21 +433,81 @@ class ProtectionVpnService : VpnService() {
             handler.post {
                 if (tunnel !== current) return@post
                 val now = System.nanoTime() / 1_000_000
-                if (watchdog.stalled(answered, networks.works(), now)) {
-                    giveUp()
-                } else {
-                    // After a silence, ask again at once rather than a period later.
-                    handler.postDelayed(check, if (answered) WATCH_PERIOD_MS else RECHECK_MS)
+                val verdict = watchdog.judge(answered, networks.works(), now)
+                if (verdict == Verdict.REMOVE) {
+                    remove()
+                    return@post
                 }
+                if (verdict == Verdict.CHECK_NETWORK) checkNetwork()
+                val waiting = verdict != Verdict.FINE
+                if (waiting != ProtectionStatus.observed.value.waitingForNetwork) {
+                    report { it.copy(waitingForNetwork = waiting) }
+                }
+                // After a silence, ask again at once rather than a period later.
+                handler.postDelayed(check, if (answered) WATCH_PERIOD_MS else RECHECK_MS)
             }
         }
     }
 
-    /** The Internet matters more than the filter: the VPN goes, and the user is told. */
-    private fun giveUp() {
-        store.stalled = true
-        turnOff()
-        alertStalled(this)
+    /** Asks Android to test the network again, so that its verdict is a fresh one. */
+    private fun checkNetwork() {
+        val network = networks.best()?.first ?: return
+        getSystemService(ConnectivityManager::class.java).reportNetworkConnectivity(network, false)
+    }
+
+    /**
+     * The Internet matters more than the filter: the VPN goes, and the user is told, once. It is
+     * tried again later, a few times.
+     */
+    private fun remove() {
+        handler.removeCallbacks(stable)
+        closeTunnel()
+        if (locked()) {
+            // Without a VPN nothing would get through at all: set a new one up instead.
+            handler.postDelayed(reevaluate, RETRY_DELAYS_MS[0])
+            return
+        }
+        if (!store.stalled) {
+            store.stalled = true
+            alertStalled(this)
+        }
+        val delay = RESUME_DELAYS_MS.getOrNull(removals++)
+        if (delay == null) {
+            turnOff()
+            return
+        }
+        paused = true
+        report { it.copy(starting = false, tunnelUp = false, witnessBlocked = null) }
+        handler.postDelayed(resume, delay)
+    }
+
+    /** Whether Android blocks every connection made outside the VPN. */
+    private fun locked() =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockdownEnabled
+
+    private fun resume() {
+        if (!networks.works()) {
+            // Nothing to try on: this does not count as a try.
+            handler.postDelayed(resume, RESUME_WAIT_MS)
+            return
+        }
+        paused = false
+        evaluate()
+        handler.postDelayed(stable, STABLE_MS)
+    }
+
+    private fun recovered() {
+        if (tunnel == null) return
+        forgetRemovals()
+    }
+
+    private fun forgetRemovals() {
+        handler.removeCallbacks(resume)
+        handler.removeCallbacks(stable)
+        paused = false
+        removals = 0
+        store.stalled = false
+        cancelStalledAlert(this)
     }
 
     companion object {

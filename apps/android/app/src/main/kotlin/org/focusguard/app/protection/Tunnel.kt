@@ -18,7 +18,8 @@ import org.focusguard.engine.FilterResult
 import org.focusguard.engine.SiteFilter
 import org.focusguard.engine.UpstreamQuery
 
-private const val WORKERS = 16
+// A slow network holds each of them for seconds.
+private const val WORKERS = 32
 private const val WAITING = 128
 private const val CLOSE_WAIT_MS = 1_000L
 

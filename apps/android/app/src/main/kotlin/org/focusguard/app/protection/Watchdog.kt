@@ -14,8 +14,12 @@ const val RECHECK_MS = 1_000L
 
 private const val PROBE_TIMEOUT_MS = 3_000
 private const val SILENT_PROBES = 2
+/** Unanswered lookups in a row before Android is asked to look at the network again. */
+private const val DOUBTFUL_LOOKUPS = 2
 private const val FAILED_LOOKUPS = 3
 private const val FAILING_FOR_MS = 10_000L
+/** How long Android gets to take its verdict back before the filter is blamed. */
+private const val VERDICT_WAIT_MS = 15_000L
 
 /**
  * Whether the DNS servers of the network still answer what the filter passes on. Fed by
@@ -24,10 +28,16 @@ private const val FAILING_FOR_MS = 10_000L
 class UpstreamHealth {
     private var failures = 0
     private var failingSince = 0L
+    private var answered = 0L
+
+    /** How many answers came, to tell whether one did since a given moment. */
+    val answers: Long
+        @Synchronized get() = answered
 
     @Synchronized
     fun answered() {
         failures = 0
+        answered++
     }
 
     /** A lookup that was asked at [askedAt] got no answer. */
@@ -36,6 +46,10 @@ class UpstreamHealth {
         if (failures == 0 || askedAt < failingSince) failingSince = askedAt
         failures++
     }
+
+    /** Several lookups in a row got nothing. */
+    @Synchronized
+    fun doubtful(): Boolean = failures >= DOUBTFUL_LOOKUPS
 
     /** Nothing has been answered for a while, although several lookups were tried. */
     @Synchronized
@@ -48,28 +62,73 @@ class UpstreamHealth {
     }
 }
 
+enum class Verdict {
+    /** Nothing to do. */
+    FINE,
+
+    /** Lookups get no answer: Android is to look at the network again. */
+    CHECK_NETWORK,
+
+    /** The network is too weak, or not judged yet. Removing the VPN would not help. */
+    WAITING,
+
+    /** The VPN does harm: it is to be removed. */
+    REMOVE,
+}
+
 /**
- * Decides when the VPN is doing harm: it takes the lookups and nothing comes back, although the
- * network under it works. About ten seconds of silence are enough.
+ * Tells apart three failures. A filter that no longer answers is removed whatever the network. DNS
+ * servers that are silent to the filter, on a network Android still finds working after looking
+ * again, mean the filter is in the way: it is removed too. On a network Android finds broken, it is
+ * kept, and waits.
  */
 class Watchdog(private val upstream: UpstreamHealth) {
     private var silent = 0
+    private var waiting = false
+    private var answers = 0L
+    private var networkWorked = true
+    private var checkedAt: Long? = null
 
-    /** Call after each probe. True when the VPN is to be removed. */
-    fun stalled(filterAnswered: Boolean, networkWorks: Boolean, now: Long): Boolean {
-        if (!networkWorks) {
-            // Without a network, silence says nothing about the filter.
-            silent = 0
-            upstream.reset()
-            return false
-        }
+    /** Call after each probe. [networkWorks] is Android's own verdict on the network. */
+    fun judge(filterAnswered: Boolean, networkWorks: Boolean, now: Long): Verdict {
         silent = if (filterAnswered) 0 else silent + 1
-        return silent >= SILENT_PROBES || upstream.stalled(now)
+        if (silent >= SILENT_PROBES) return Verdict.REMOVE
+        if (upstream.answers != answers) {
+            answers = upstream.answers
+            waiting = false
+            checkedAt = null
+        }
+        if (!networkWorks) {
+            if (upstream.doubtful()) waiting = true
+            networkWorked = false
+            checkedAt = null
+            return if (waiting) Verdict.WAITING else Verdict.FINE
+        }
+        if (!networkWorked) {
+            // What failed while the network was broken says nothing about it now.
+            networkWorked = true
+            upstream.reset()
+        }
+        val checked = checkedAt
+        if (checked == null) {
+            if (upstream.doubtful()) {
+                checkedAt = now
+                waiting = true
+                return Verdict.CHECK_NETWORK
+            }
+        } else if (now - checked >= VERDICT_WAIT_MS && upstream.stalled(now)) {
+            return Verdict.REMOVE
+        }
+        return if (waiting) Verdict.WAITING else Verdict.FINE
     }
 
     fun reset() {
         silent = 0
+        waiting = false
+        networkWorked = true
+        checkedAt = null
         upstream.reset()
+        answers = upstream.answers
     }
 }
 

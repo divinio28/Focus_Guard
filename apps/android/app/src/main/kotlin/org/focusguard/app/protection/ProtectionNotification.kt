@@ -16,6 +16,7 @@ private const val CHANNEL = "protection"
 private const val ALERTS = "protection_alerts"
 private const val ALERT_NOTIFICATION = 3
 private const val RELAY_NOTIFICATION = 4
+private const val STALLED_NOTIFICATION = 5
 
 /** Title of what the app says about protection. */
 fun stateTitle(state: ProtectionState): Int =
@@ -30,6 +31,14 @@ fun stateTitle(state: ProtectionState): Int =
         ProtectionState.STRICT_PRIVATE_DNS -> R.string.protection_strict_title
         ProtectionState.NOT_VERIFIED -> R.string.protection_unverified_title
         ProtectionState.INTERNET_BLOCKED -> R.string.protection_lockdown_title
+    }
+
+/** A network too weak to answer is said as such: protection itself is fine. */
+fun stateTitle(state: ProtectionState, waiting: Boolean): Int =
+    if (waiting && state == ProtectionState.ACTIVE) {
+        R.string.protection_waiting_title
+    } else {
+        stateTitle(state)
     }
 
 /** What that state means for the user. */
@@ -50,10 +59,11 @@ fun stateBody(state: ProtectionState): Int =
 /** The same intent as the launcher icon, so that it brings the app's task forward. */
 /** A check waits for a network: saying so beats a check that never ends. */
 fun stateBody(state: ProtectionState, seen: Snapshot): Int =
-    if (state == ProtectionState.CHECKING && !seen.online) {
-        R.string.protection_offline_body
-    } else {
-        stateBody(state)
+    when {
+        state == ProtectionState.CHECKING && !seen.online -> R.string.protection_offline_body
+        state == ProtectionState.ACTIVE && seen.waitingForNetwork ->
+            R.string.protection_waiting_body
+        else -> stateBody(state)
     }
 
 internal fun openApp(context: Context): PendingIntent =
@@ -79,7 +89,11 @@ private fun channel(context: Context, id: String, name: Int, importance: Int) {
 }
 
 /** Shown while the service lives, with a way to turn protection off. */
-internal fun runningNotification(context: Context, state: ProtectionState): Notification {
+internal fun runningNotification(
+    context: Context,
+    state: ProtectionState,
+    waiting: Boolean = false,
+): Notification {
     channel(context, CHANNEL, R.string.nav_protection, NotificationManager.IMPORTANCE_LOW)
     val stop =
         PendingIntent.getService(
@@ -90,7 +104,7 @@ internal fun runningNotification(context: Context, state: ProtectionState): Noti
         )
     return Notification.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_protection)
-        .setContentTitle(words(context).getString(stateTitle(state)))
+        .setContentTitle(words(context).getString(stateTitle(state, waiting)))
         .setContentIntent(openApp(context))
         .setOngoing(true)
         .addAction(
@@ -121,12 +135,12 @@ internal fun alertRelayFailed(context: Context) {
     )
 }
 
-/** Says that protection turned itself off, so that the Internet would come back. */
+/** Says that protection stepped aside, so that the Internet would come back. */
 internal fun alertStalled(context: Context) {
     channel(context, ALERTS, R.string.protection_alerts_channel, NotificationManager.IMPORTANCE_DEFAULT)
     val body = words(context).getString(R.string.protection_stalled)
     context.getSystemService(NotificationManager::class.java).notify(
-        ALERT_NOTIFICATION,
+        STALLED_NOTIFICATION,
         Notification.Builder(context, ALERTS)
             .setSmallIcon(R.drawable.ic_protection)
             .setContentTitle(words(context).getString(R.string.nav_protection))
@@ -136,6 +150,10 @@ internal fun alertStalled(context: Context) {
             .setAutoCancel(true)
             .build(),
     )
+}
+
+internal fun cancelStalledAlert(context: Context) {
+    context.getSystemService(NotificationManager::class.java).cancel(STALLED_NOTIFICATION)
 }
 
 /**
@@ -160,10 +178,15 @@ internal fun alertStoppedAtBoot(context: Context) {
 }
 
 /** Updates the permanent notification of a running service. */
-internal fun updateRunningNotification(context: Context, id: Int, state: ProtectionState) {
+internal fun updateRunningNotification(
+    context: Context,
+    id: Int,
+    state: ProtectionState,
+    waiting: Boolean,
+) {
     context
         .getSystemService(NotificationManager::class.java)
-        .notify(id, runningNotification(context, state))
+        .notify(id, runningNotification(context, state, waiting))
 }
 
 /**
@@ -173,6 +196,8 @@ internal fun updateRunningNotification(context: Context, id: Int, state: Protect
 internal fun alertProtection(context: Context, state: ProtectionState) {
     val store = ProtectionStore(context)
     val manager = context.getSystemService(NotificationManager::class.java)
+    // A removal was already said, once: "stopped" would say it twice.
+    if (store.stalled && state == ProtectionState.STOPPED) return
     when (state) {
         ProtectionState.OFF, ProtectionState.ACTIVE -> {
             store.alerted = null
