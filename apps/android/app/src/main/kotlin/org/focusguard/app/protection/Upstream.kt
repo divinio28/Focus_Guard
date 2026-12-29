@@ -25,16 +25,23 @@ class Upstream(
     private val prepareTcp: (Socket) -> Unit = {},
     private val port: Int = DNS_PORT,
     private val timeoutMs: Int = TIMEOUT_MS,
+    val health: UpstreamHealth = UpstreamHealth(),
+    private val now: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     /** The first answer, or null if no server gave one. */
-    fun ask(message: ByteArray, tcp: Boolean): ByteArray? =
-        servers().take(MAX_SERVERS).firstNotNullOfOrNull { server ->
-            try {
-                if (tcp) overTcp(server, message) else overUdp(server, message)
-            } catch (error: IOException) {
-                null
+    fun ask(message: ByteArray, tcp: Boolean): ByteArray? {
+        val askedAt = now()
+        val answer =
+            servers().take(MAX_SERVERS).firstNotNullOfOrNull { server ->
+                try {
+                    if (tcp) overTcp(server, message) else overUdp(server, message)
+                } catch (error: IOException) {
+                    null
+                }
             }
-        }
+        if (answer == null) health.unanswered(askedAt) else health.answered()
+        return answer
+    }
 
     private fun overUdp(server: InetAddress, message: ByteArray): ByteArray =
         DatagramSocket().use { socket ->

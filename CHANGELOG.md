@@ -13,6 +13,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - An adult-site list, shipped with the app and off by default, and the import of your own list from a file, without network.
 - Protection comes back after a restart when Android allows it, and says so when it can't. Help for the optional always-on VPN.
 - A diagnosis you can copy, without any site or app name.
+- If the filter or the DNS servers stop answering while the network works, protection turns itself off to give the Internet back, and says so.
 - The app now asks for internet access, to pass the lookups you haven't blocked to your network's usual DNS servers.
 
 ### Français
@@ -22,6 +23,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - Une liste de sites pour adultes, livrée avec l'application et désactivée par défaut, et l'import de votre propre liste depuis un fichier, sans réseau.
 - La protection reprend après un redémarrage quand Android le permet, et le dit sinon. Aide pour le VPN permanent, facultatif.
 - Un diagnostic que vous pouvez copier, sans aucun nom de site ni d'application.
+- Si le filtre ou les serveurs DNS ne répondent plus alors que le réseau marche, la protection s'arrête d'elle-même pour rendre Internet, et le dit.
 - L'application demande désormais l'accès à Internet, pour transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées.
 
 ### English

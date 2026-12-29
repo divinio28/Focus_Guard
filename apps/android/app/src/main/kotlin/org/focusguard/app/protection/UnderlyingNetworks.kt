@@ -96,6 +96,11 @@ class UnderlyingNetworks(context: Context, private val onChange: () -> Unit = {}
         return chosen
     }
 
+    /** Whether Android has seen the network under the VPN reach the Internet. */
+    fun works(): Boolean =
+        best()?.first?.let(manager::getNetworkCapabilities)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+
     /**
      * Whether the device is set to send its lookups to a private DNS server of its choosing. Its
      * lookups would then not be answered by the filter. Android 9 introduced the setting.

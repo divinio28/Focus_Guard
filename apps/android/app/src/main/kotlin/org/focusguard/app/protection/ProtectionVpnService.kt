@@ -58,6 +58,10 @@ class ProtectionVpnService : VpnService() {
     private var checkAgain = false
     private val reevaluate = Runnable { evaluate() }
 
+    private val upstreamHealth = UpstreamHealth()
+    private val watchdog = Watchdog(upstreamHealth)
+    private val check = Runnable { checkFilter() }
+
     override fun onCreate() {
         super.onCreate()
         alive = true
@@ -74,6 +78,7 @@ class ProtectionVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                store.stalled = false
                 turnOff()
                 return START_NOT_STICKY
             }
@@ -95,6 +100,7 @@ class ProtectionVpnService : VpnService() {
             // The user's button, or Android's always-on VPN.
             else -> {
                 store.wanted = true
+                store.stalled = false
                 store.revoked = false
                 failures = 0
             }
@@ -207,6 +213,7 @@ class ProtectionVpnService : VpnService() {
                 return
             }
             tunnel = running
+            watch()
             report {
                 it.copy(
                     starting = false,
@@ -373,6 +380,7 @@ class ProtectionVpnService : VpnService() {
 
     private fun upstream() =
         Upstream(
+            health = upstreamHealth,
             servers = { networks.best()?.second?.dnsServers.orEmpty() },
             prepare = { socket ->
                 protect(socket)
@@ -387,7 +395,39 @@ class ProtectionVpnService : VpnService() {
     private fun closeTunnel() {
         val running = tunnel ?: return
         tunnel = null
+        handler.removeCallbacks(check)
         running.close()
+    }
+
+    private fun watch() {
+        handler.removeCallbacks(check)
+        watchdog.reset()
+        handler.postDelayed(check, WATCH_PERIOD_MS)
+    }
+
+    /** Asks the filter for an answer, away from the main thread, which a frozen filter may hold. */
+    private fun checkFilter() {
+        val current = tunnel ?: return
+        thread(name = "watchdog") {
+            val name = SiteFilter.witnessName(random.nextLong())
+            val answered = filterAnswers(SiteFilter.addresses().serverV4, name)
+            handler.post {
+                if (tunnel !== current) return@post
+                val now = System.nanoTime() / 1_000_000
+                if (watchdog.stalled(answered, networks.works(), now)) {
+                    giveUp()
+                } else {
+                    handler.postDelayed(check, WATCH_PERIOD_MS)
+                }
+            }
+        }
+    }
+
+    /** The Internet matters more than the filter: the VPN goes, and the user is told. */
+    private fun giveUp() {
+        store.stalled = true
+        turnOff()
+        alertStalled(this)
     }
 
     companion object {

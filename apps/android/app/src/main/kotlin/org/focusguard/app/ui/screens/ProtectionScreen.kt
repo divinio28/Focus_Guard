@@ -181,6 +181,9 @@ fun ProtectionScreen() {
         FocusCard {
             Heading(stringResource(stateTitle(state)), MaterialTheme.typography.titleMedium)
             MutedText(stringResource(stateBody(state, seen)))
+            if (state == ProtectionState.OFF && store.stalled) {
+                Text(stringResource(R.string.protection_stalled))
+            }
             when (state) {
                 ProtectionState.OFF ->
                     PrimaryButton(stringResource(R.string.protection_turn_on), turnOn)
