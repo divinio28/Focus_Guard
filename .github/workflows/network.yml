@@ -1,0 +1,70 @@
+# Protection on slow and unstable networks: it must never give up there.
+name: Protection on bad networks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/android/app/src/main/kotlin/org/focusguard/app/protection/**"
+      - "scripts/network_test.py"
+      - ".github/workflows/network.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  network:
+    name: Bad networks on Android API ${{ matrix.api }} (${{ matrix.code }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 34, 36] # Android 10, 14 and 16.
+        code: [current]
+        include:
+          # To compare with: the check as it was before it told a weak network apart.
+          - { api: 34, code: before }
+    continue-on-error: ${{ matrix.code == 'before' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Take the sources to compare with
+        if: matrix.code == 'before'
+        run: git checkout 20b3ef4 -- apps/android/app/src/main
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Install the pinned SDK and NDK
+        run: |
+          ndk=$(sed -n 's/^ndk = "\(.*\)"/\1/p' apps/android/gradle/libs.versions.toml)
+          sdk=$(sed -n 's/^compileSdk = "\(.*\)"/\1/p' apps/android/gradle/libs.versions.toml)
+          # A pipe from `yes` would fail under pipefail once sdkmanager exits.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$sdk" "ndk;$ndk" < <(yes)
+      - name: Build the APK
+        working-directory: apps/android
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :app:assembleDebug
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          heap-size: 512M
+          ram-size: 3072M
+          script: python3 scripts/network_test.py apps/android/app/build/outputs/apk/debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: network-evidence-api-${{ matrix.api }}-${{ matrix.code }}
+          path: evidence/
