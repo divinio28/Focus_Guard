@@ -13,6 +13,11 @@ class ProtectionStore(context: Context) {
         get() = preferences.getBoolean(WANTED, false)
         set(value) = preferences.edit().putBoolean(WANTED, value).apply()
 
+    /** The filter stopped answering, and protection was turned off to give the Internet back. */
+    var stalled: Boolean
+        get() = preferences.getBoolean(STALLED, false)
+        set(value) = preferences.edit().putBoolean(STALLED, value).apply()
+
     /** Another VPN, or the user in Android's settings, took ours away. */
     var revoked: Boolean
         get() = preferences.getBoolean(REVOKED, false)
@@ -76,6 +81,7 @@ class ProtectionStore(context: Context) {
     private companion object {
         const val WANTED = "wanted"
         const val REVOKED = "revoked"
+        const val STALLED = "stalled"
         const val ALERTED = "alerted"
         const val ADULT_LIST = "adult_list"
         const val CUT_APPS = "cut_apps"
