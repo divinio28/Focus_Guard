@@ -73,16 +73,37 @@ def scroll_to(text, down=True):
     raise SmokeError(f"could not scroll to '{text}'")
 
 
+def type_text(text):
+    """Types into the focused field, and again if a slow emulator dropped a letter."""
+    for _ in range(3):
+        adb("shell", "input", "text", text)
+        time.sleep(1)
+        if shown(text):
+            return
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * (len(text) + 2))
+        time.sleep(1)
+    raise SmokeError(f"could not type '{text}'")
+
+
 def add_site(field, button, site):
     scroll_to(app_text(button))
     tap(app_text(field))
-    adb("shell", "input", "text", site)
-    adb("shell", "input", "keyevent", "BACK")  # Closes the keyboard.
-    time.sleep(1)
+    type_text(site)
+    close_keyboard()
     tap(app_text(button))
     # The running filter takes the new list a moment later, and Android would keep for
     # minutes an address found before that.
     time.sleep(3)
+
+
+def close_keyboard():
+    """Closes the keyboard if it is open. Going back without one would leave the app."""
+    for _ in range(10):
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "BACK")
+            break
+        time.sleep(0.5)
+    time.sleep(1)
 
 
 def answer_dialogs(until):
