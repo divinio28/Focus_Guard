@@ -9,6 +9,9 @@ import java.net.InetSocketAddress
 /** How often the filter is checked while the VPN is up. A sleeping phone checks nothing. */
 const val WATCH_PERIOD_MS = 4_000L
 
+/** How soon a filter that stayed silent is asked again. */
+const val RECHECK_MS = 1_000L
+
 private const val PROBE_TIMEOUT_MS = 3_000
 private const val SILENT_PROBES = 2
 private const val FAILED_LOOKUPS = 3

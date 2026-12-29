@@ -417,7 +417,8 @@ class ProtectionVpnService : VpnService() {
                 if (watchdog.stalled(answered, networks.works(), now)) {
                     giveUp()
                 } else {
-                    handler.postDelayed(check, WATCH_PERIOD_MS)
+                    // After a silence, ask again at once rather than a period later.
+                    handler.postDelayed(check, if (answered) WATCH_PERIOD_MS else RECHECK_MS)
                 }
             }
         }
