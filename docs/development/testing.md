@@ -11,6 +11,8 @@
 | Layout tests | Large text, small and landscape screens, simulated with Robolectric | `apps/android/app/src/test` |
 | Translation check | Same strings, placeholders and document sections | `scripts/check_i18n.py` |
 | Script tests | Release checks, APK checks, device test | `scripts/tests` |
+| Protection on emulators | Sites blocked and allowed, strict private DNS, network loss, turning off; then one app cut while others keep the Internet. Android 8, 10, 13 and 16 | `scripts/protection_test.py`, `scripts/apps_cut_test.py`, CI |
+| Fuzzing, by hand | Lookups and DNS streams, the engine, list files, the packet relay | `crates/focus-protection/fuzz` |
 | Device smoke test | Install, introduction, session, history, language change, on emulators | `scripts/smoke_test.py`, release workflow |
 
 The Kotlin tests run on a computer, so they check the interface between the languages but not the Android builds of the library.

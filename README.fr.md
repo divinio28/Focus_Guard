@@ -22,10 +22,11 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 | Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
 | Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, pas encore testé sur un vrai téléphone |
 | État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
+| Couper d'Internet les applications choisies, pendant les sessions de focus ou jusqu'à l'arrêt (Android 10 et plus) | Écrit, pas encore testé sur un vrai téléphone |
 | Règles d'usage, habitudes | Non reliées à l'application |
-| Blocage d'applications, SOS | Pas commencé |
+| SOS | Pas commencé |
 
-**Elle ne bloque aucune application, et aucun filtre de sites n'est complet.**
+**Aucun filtre de sites ni aucune coupure d'application n'est complet.** Couper une application lui retire Internet ; cela ne la ferme pas.
 
 ### Limites
 
@@ -34,6 +35,7 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 - Sans autorisation d'envoyer des notifications, ou de programmer des alarmes exactes sur Android 12, la fin d'une session n'est pas annoncée, ou l'est en retard. L'application le signale.
 - L'historique reste uniquement sur cet appareil : ni sauvegarde ni export, et désinstaller l'application l'efface.
 - Le blocage de sites refuse seulement leurs adresses. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un autre VPN le contournent.
+- Pendant la coupure d'applications, Internet peut être plus lent et la batterie se vider plus vite. Une application coupée peut encore chercher des adresses et envoyer des pings, et la recherche d'appareils sur votre Wi-Fi peut ne plus fonctionner.
 - L'usage avec un lecteur d'écran n'a pas encore été vérifié.
 
 Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
@@ -51,9 +53,9 @@ Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 | --- | --- |
 | Notifications (Android 13 et plus) | Pour signaler la fin d'une session, ou l'arrêt de la protection. Demandée à la première session ou activation ; l'application fonctionne sans |
 | Alarmes exactes (Android 12 et plus) | Pour la signaler à l'heure. Accordée par Android ; sur Android 12, vous pouvez la retirer |
-| Internet et état du réseau | Protection seulement : transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées |
+| Internet et état du réseau | Protection seulement : transmettre ce que vous n'avez pas bloqué. Sites : les demandes d'adresses, aux serveurs DNS habituels de votre réseau. Pendant la coupure d'applications : le trafic des autres applications, vers sa destination |
 | Service au premier plan | Garder le filtre en marche, avec une notification visible |
-| VPN, demandé par Android quand vous activez la protection | Voir les demandes d'adresses de sites, dans le téléphone |
+| VPN, demandé par Android quand vous activez la protection | Voir les demandes d'adresses de sites, et tout le trafic pendant la coupure d'applications, dans le téléphone |
 
 Détails dans [données et vie privée](docs/privacy/data.md) (en anglais).
 
