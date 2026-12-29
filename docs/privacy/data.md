@@ -7,7 +7,7 @@
 | Current session: duration, time focused, running or not, start day and time | The app's private preferences | The session is dismissed, or the app is uninstalled or its data is cleared |
 | History: for each finished session, its day, start time, planned and focused time | A database private to the app | You delete it in Progress, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
-| Whether another VPN took over, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
+| Whether Android took the VPN away, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
 | The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
 
 Nothing else is stored, and nothing is sent to us: there is no server of ours. Android backup and device transfer are turned off.

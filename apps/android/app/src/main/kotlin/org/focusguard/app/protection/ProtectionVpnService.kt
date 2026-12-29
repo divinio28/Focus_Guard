@@ -26,6 +26,7 @@ private val RETRY_DELAYS_MS = longArrayOf(1_000, 5_000, 30_000)
 
 /** Network changes arrive in bursts: act once they settle. */
 private const val SETTLE_MS = 700L
+private const val REVOKED_SETTLE_MS = 2_000L
 private const val WITNESS_ATTEMPTS = 3
 
 /**
@@ -85,7 +86,8 @@ class ProtectionVpnService : VpnService() {
             }
         }
         showNotification()
-        ProtectionCheckReceiver.schedule(this)
+        ProtectionCheckJob.schedule(this)
+        ProtectionGuardService.start(this)
         networks.start()
         evaluate()
         return START_STICKY
@@ -95,10 +97,18 @@ class ProtectionVpnService : VpnService() {
     override fun onRevoke() {
         // Starting again on our own would fight the other VPN.
         store.revoked = true
+        ProtectionGuardService.stop(this)
         closeTunnel()
-        report { Snapshot() }
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        // Another VPN shows up a moment after ours is revoked: wait before saying which it was.
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed(
+            {
+                report { Snapshot() }
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            },
+            REVOKED_SETTLE_MS,
+        )
     }
 
     override fun onDestroy() {
@@ -119,7 +129,8 @@ class ProtectionVpnService : VpnService() {
     private fun turnOff() {
         store.wanted = false
         store.revoked = false
-        ProtectionCheckReceiver.cancel(this)
+        ProtectionCheckJob.cancel(this)
+        ProtectionGuardService.stop(this)
         handler.removeCallbacksAndMessages(null)
         closeTunnel()
         report { Snapshot() }

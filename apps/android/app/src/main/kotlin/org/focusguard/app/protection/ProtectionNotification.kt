@@ -23,7 +23,8 @@ fun stateTitle(state: ProtectionState): Int =
         ProtectionState.NEEDS_CONSENT -> R.string.protection_consent_title
         ProtectionState.CHECKING -> R.string.protection_checking_title
         ProtectionState.ACTIVE -> R.string.protection_active_title
-        ProtectionState.REVOKED -> R.string.protection_revoked_title
+        ProtectionState.OTHER_VPN -> R.string.protection_replaced_title
+        ProtectionState.TURNED_OFF -> R.string.protection_turned_off_title
         ProtectionState.STOPPED -> R.string.protection_stopped_title
         ProtectionState.STRICT_PRIVATE_DNS -> R.string.protection_strict_title
         ProtectionState.NOT_VERIFIED -> R.string.protection_unverified_title
@@ -37,7 +38,8 @@ fun stateBody(state: ProtectionState): Int =
         ProtectionState.NEEDS_CONSENT -> R.string.protection_consent_body
         ProtectionState.CHECKING -> R.string.protection_checking_body
         ProtectionState.ACTIVE -> R.string.protection_active_body
-        ProtectionState.REVOKED -> R.string.protection_revoked_body
+        ProtectionState.OTHER_VPN -> R.string.protection_replaced_body
+        ProtectionState.TURNED_OFF -> R.string.protection_turned_off_body
         ProtectionState.STOPPED -> R.string.protection_stopped_body
         ProtectionState.STRICT_PRIVATE_DNS -> R.string.protection_strict_body
         ProtectionState.NOT_VERIFIED -> R.string.protection_unverified_body

@@ -119,8 +119,10 @@ pub fn witness_name(nonce: u64) -> String {
 pub struct ProtectionObservation {
     /// The user turned protection on.
     pub wanted: bool,
-    /// Another VPN or the user took ours away.
+    /// The system took our VPN away.
     pub revoked: bool,
+    /// A VPN that is not ours is active.
+    pub other_vpn: bool,
     /// The system's consent for the VPN is in place.
     pub consent: bool,
     /// Strict private DNS is set.
@@ -144,8 +146,10 @@ pub enum Protection {
     Checking,
     /// Verified to work.
     Active,
-    /// Another VPN or the user took it away.
-    Revoked,
+    /// Another VPN is active in its place.
+    OtherVpn,
+    /// The consent was withdrawn or the VPN removed.
+    TurnedOff,
     /// The filter is not running.
     Stopped,
     /// Strict private DNS prevents filtering.
@@ -162,6 +166,7 @@ pub fn protection_state(seen: ProtectionObservation) -> Protection {
     let state = ProtectionState::observe(Observation {
         wanted: seen.wanted,
         revoked: seen.revoked,
+        other_vpn: seen.other_vpn,
         consent: seen.consent,
         strict_private_dns: seen.strict_private_dns,
         tunnel_up: seen.tunnel_up,
@@ -178,7 +183,8 @@ pub fn protection_state(seen: ProtectionObservation) -> Protection {
         ProtectionState::Checking => Protection::Checking,
         ProtectionState::Active => Protection::Active,
         ProtectionState::Degraded(reason) => match reason {
-            DegradedReason::ConsentRevoked => Protection::Revoked,
+            DegradedReason::OtherVpn => Protection::OtherVpn,
+            DegradedReason::TurnedOff => Protection::TurnedOff,
             DegradedReason::ServiceStopped => Protection::Stopped,
             DegradedReason::StrictPrivateDns => Protection::StrictPrivateDns,
             DegradedReason::NotVerified => Protection::NotVerified,

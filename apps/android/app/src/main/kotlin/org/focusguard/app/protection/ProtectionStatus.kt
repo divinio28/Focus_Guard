@@ -37,13 +37,22 @@ object ProtectionStatus {
 fun protectionState(context: Context, seen: Snapshot): ProtectionState {
     val store = ProtectionStore(context)
     val wanted = store.wanted
+    val tunnelUp = seen.tunnelUp || seen.starting
+    val revoked = store.revoked
+    val otherVpn = wanted && !tunnelUp && otherVpnActive(context)
+    // Asking Android for the consent is not a passive question: once given, VpnService.prepare
+    // takes the VPN's place back and disconnects the one in use. Only ask when nothing is there
+    // to disconnect and the answer matters.
+    val consent =
+        !wanted || revoked || otherVpn || tunnelUp || VpnService.prepare(context) == null
     return Observed(
         wanted = wanted,
-        revoked = store.revoked,
-        consent = !wanted || VpnService.prepare(context) == null,
+        revoked = revoked,
+        otherVpn = otherVpn,
+        consent = consent,
         strictPrivateDns = seen.strictPrivateDns,
         // While it is being set up, it is neither working nor stopped.
-        tunnelUp = seen.tunnelUp || seen.starting,
+        tunnelUp = tunnelUp,
         lockdown = seen.lockdown,
         witnessBlocked = seen.witnessBlocked.takeIf { seen.tunnelUp },
     )

@@ -15,7 +15,8 @@ enum class ProtectionState {
     NEEDS_CONSENT,
     CHECKING,
     ACTIVE,
-    REVOKED,
+    OTHER_VPN,
+    TURNED_OFF,
     STOPPED,
     STRICT_PRIVATE_DNS,
     NOT_VERIFIED,
@@ -26,6 +27,7 @@ enum class ProtectionState {
 data class Observed(
     val wanted: Boolean,
     val revoked: Boolean,
+    val otherVpn: Boolean,
     val consent: Boolean,
     val strictPrivateDns: Boolean,
     val tunnelUp: Boolean,
@@ -38,6 +40,7 @@ data class Observed(
             ProtectionObservation(
                 wanted,
                 revoked,
+                otherVpn,
                 consent,
                 strictPrivateDns,
                 tunnelUp,
@@ -49,7 +52,8 @@ data class Observed(
             Protection.NEEDS_CONSENT -> ProtectionState.NEEDS_CONSENT
             Protection.CHECKING -> ProtectionState.CHECKING
             Protection.ACTIVE -> ProtectionState.ACTIVE
-            Protection.REVOKED -> ProtectionState.REVOKED
+            Protection.OTHER_VPN -> ProtectionState.OTHER_VPN
+            Protection.TURNED_OFF -> ProtectionState.TURNED_OFF
             Protection.STOPPED -> ProtectionState.STOPPED
             Protection.STRICT_PRIVATE_DNS -> ProtectionState.STRICT_PRIVATE_DNS
             Protection.NOT_VERIFIED -> ProtectionState.NOT_VERIFIED

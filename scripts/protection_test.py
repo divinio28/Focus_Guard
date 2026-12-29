@@ -49,7 +49,8 @@ def expect(names, resolved, why):
 
 
 def tunnel_up():
-    return "tun0" in adb("shell", "ip -o link show")
+    # Listing every link is refused to the shell on recent versions; asking for one is not.
+    return "inet " in adb("shell", "ip addr show tun0 2>&1; true")
 
 
 def shown(text):
@@ -75,6 +76,9 @@ def add_site(field, button, site):
     adb("shell", "input", "keyevent", "BACK")  # Closes the keyboard.
     time.sleep(1)
     tap(app_text(button))
+    # The running filter takes the new list a moment later, and Android would keep for
+    # minutes an address found before that.
+    time.sleep(3)
 
 
 def answer_dialogs(until):

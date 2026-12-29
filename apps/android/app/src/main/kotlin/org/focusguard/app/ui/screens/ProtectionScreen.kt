@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -86,9 +85,7 @@ fun ProtectionScreen() {
     var blocked by remember { mutableStateOf(store.blocked) }
     var allowed by remember { mutableStateOf(store.allowed) }
     var explaining by rememberSaveable { mutableStateOf<Explanation?>(null) }
-    // The user may come back from Android's settings, where anything can have changed.
-    var resumed by remember { mutableIntStateOf(0) }
-    val state = remember(seen, resumed) { protectionState(context, seen) }
+    val state = remember(seen) { protectionState(context, seen) }
 
     val start = { send(context, ProtectionVpnService.ACTION_START) }
     val notifications =
@@ -118,13 +115,8 @@ fun ProtectionScreen() {
     }
 
     LifecycleResumeEffect(Unit) {
-        resumed++
-        if (store.wanted && !store.revoked) {
-            if (ProtectionVpnService.alive) {
-                send(context, ProtectionVpnService.ACTION_CHECK)
-            } else if (VpnService.prepare(context) == null) {
-                send(context, ProtectionVpnService.ACTION_RESTART)
-            }
+        if (store.wanted && !store.revoked && ProtectionVpnService.alive) {
+            send(context, ProtectionVpnService.ACTION_CHECK)
         }
         onPauseOrDispose {}
     }
@@ -191,7 +183,8 @@ fun ProtectionScreen() {
             when (state) {
                 ProtectionState.OFF ->
                     PrimaryButton(stringResource(R.string.protection_turn_on), turnOn)
-                ProtectionState.REVOKED,
+                ProtectionState.OTHER_VPN,
+                ProtectionState.TURNED_OFF,
                 ProtectionState.STOPPED,
                 ProtectionState.NEEDS_CONSENT,
                 ProtectionState.NOT_VERIFIED,
@@ -238,7 +231,7 @@ fun ProtectionScreen() {
                 changed()
             },
         )
-        DiagnosisCard(seen, resumed)
+        DiagnosisCard(seen)
         FocusCard {
             Heading(
                 stringResource(R.string.protection_limits_title),
@@ -258,9 +251,9 @@ private fun openVpnSettings(context: Context) {
 }
 
 @Composable
-private fun DiagnosisCard(seen: Snapshot, resumed: Int) {
+private fun DiagnosisCard(seen: Snapshot) {
     val context = LocalContext.current
-    val lines = remember(seen, resumed) { diagnosis(context, seen) }
+    val lines = remember(seen) { diagnosis(context, seen) }
     FocusCard {
         Heading(
             stringResource(R.string.diagnosis_title),

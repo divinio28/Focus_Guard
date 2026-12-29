@@ -61,8 +61,10 @@
     <string name="protection_offline_body">On attend un réseau pour vérifier le filtre.</string>
     <string name="protection_active_title">La protection est active</string>
     <string name="protection_active_body">Vérifié\u00A0: un site témoin a été refusé. Aucun filtre n\'est parfait, voir les limites plus bas.</string>
-    <string name="protection_revoked_title">La protection a été remplacée</string>
-    <string name="protection_revoked_body">Un autre VPN, ou les réglages d\'Android, a arrêté le nôtre. Aucun site n\'est filtré.</string>
+    <string name="protection_replaced_title">La protection a été remplacée</string>
+    <string name="protection_replaced_body">Un autre VPN est actif, et Android n\'en permet qu\'un. Aucun site n\'est filtré.</string>
+    <string name="protection_turned_off_title">La protection a été arrêtée</string>
+    <string name="protection_turned_off_body">L\'accord VPN a été retiré, ou le VPN supprimé dans les réglages Android. Aucun site n\'est filtré.</string>
     <string name="protection_stopped_title">La protection s\'est arrêtée</string>
     <string name="protection_stopped_body">Aucun site n\'est filtré. Internet fonctionne normalement. Vous pouvez réessayer.</string>
     <string name="protection_strict_title">Le DNS privé empêche le filtrage</string>
@@ -110,7 +112,7 @@
     <string name="protection_remove">Retirer</string>
     <string name="protection_remove_site">Retirer %s</string>
     <string name="protection_limits_title">Ce qu\'il ne peut pas faire</string>
-    <string name="protection_limits_body">Il refuse seulement les adresses de sites. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un changement de VPN le contournent. Un changement dans vos listes peut mettre quelques minutes à s\'appliquer.</string>
+    <string name="protection_limits_body">Il refuse seulement les adresses de sites. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un changement de VPN le contournent. Un changement dans vos listes peut mettre quelques minutes à s\'appliquer. Si vous forcez l\'arrêt de FOCUS GUARD dans les réglages d\'Android, la protection reste arrêtée jusqu\'à la prochaine ouverture de l\'application.</string>
 
     <!-- Settings -->
     <string name="settings_language">Langue</string>

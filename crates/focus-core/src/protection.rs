@@ -21,8 +21,10 @@ pub enum ProtectionState {
 /// Why protection is not fully working.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DegradedReason {
-    /// The user withdrew consent, or another app took over the VPN slot.
-    ConsentRevoked,
+    /// Another VPN is active in place of ours.
+    OtherVpn,
+    /// The user withdrew consent or removed the VPN in the system's settings.
+    TurnedOff,
     /// The system stopped the filtering service.
     ServiceStopped,
     /// The device sends its lookups to a private DNS server of its own choosing.
@@ -50,8 +52,10 @@ pub enum Witness {
 pub struct Observation {
     /// The user turned protection on.
     pub wanted: bool,
-    /// Another VPN or the user took ours away.
+    /// The system took our VPN away.
     pub revoked: bool,
+    /// A VPN that is not ours is active.
+    pub other_vpn: bool,
     /// The system's consent for the VPN is in place.
     pub consent: bool,
     /// Strict private DNS is set.
@@ -70,8 +74,10 @@ impl ProtectionState {
         use DegradedReason as Reason;
         if !seen.wanted {
             Self::Off
+        } else if seen.other_vpn && !seen.tunnel_up {
+            Self::Degraded(Reason::OtherVpn)
         } else if seen.revoked {
-            Self::Degraded(Reason::ConsentRevoked)
+            Self::Degraded(Reason::TurnedOff)
         } else if !seen.consent {
             Self::NeedsConsent
         } else if seen.strict_private_dns {
@@ -102,6 +108,7 @@ mod tests {
     const WORKING: Observation = Observation {
         wanted: true,
         revoked: false,
+        other_vpn: false,
         consent: true,
         strict_private_dns: false,
         tunnel_up: true,
@@ -120,6 +127,26 @@ mod tests {
         ] {
             assert!(!state.is_filtering());
         }
+    }
+
+    #[test]
+    fn says_replaced_only_when_another_vpn_is_active() {
+        let gone = Observation {
+            revoked: true,
+            tunnel_up: false,
+            ..WORKING
+        };
+        assert_eq!(
+            ProtectionState::observe(gone),
+            ProtectionState::Degraded(DegradedReason::TurnedOff)
+        );
+        assert_eq!(
+            ProtectionState::observe(Observation {
+                other_vpn: true,
+                ..gone
+            }),
+            ProtectionState::Degraded(DegradedReason::OtherVpn)
+        );
     }
 
     #[test]

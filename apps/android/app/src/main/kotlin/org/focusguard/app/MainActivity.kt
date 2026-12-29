@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import org.focusguard.app.language.LanguageStore
 import org.focusguard.app.language.localeOverride
+import org.focusguard.app.protection.ProtectionStatus
+import org.focusguard.app.protection.recoverProtection
 import org.focusguard.app.ui.FocusGuardApp
 import org.focusguard.app.ui.theme.FocusGuardTheme
 
@@ -17,6 +19,14 @@ class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         applyOverrideConfiguration(localeOverride(newBase))
+    }
+
+    // After a forced stop, opening the app is the first chance to bring protection back.
+    override fun onResume() {
+        super.onResume()
+        recoverProtection(this)
+        // Anything may have changed in Android's settings or in another app meanwhile.
+        ProtectionStatus.report { it }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

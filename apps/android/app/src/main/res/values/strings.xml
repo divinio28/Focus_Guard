@@ -60,8 +60,10 @@
     <string name="protection_offline_body">Waiting for a network to check the filter.</string>
     <string name="protection_active_title">Protection is active</string>
     <string name="protection_active_body">Checked: a witness site was refused. No filter is perfect, see the limits below.</string>
-    <string name="protection_revoked_title">Protection was taken over</string>
-    <string name="protection_revoked_body">Another VPN, or Android\'s settings, turned ours off. No site is filtered.</string>
+    <string name="protection_replaced_title">Protection was replaced</string>
+    <string name="protection_replaced_body">Another VPN is active, and Android allows only one. No site is filtered.</string>
+    <string name="protection_turned_off_title">Protection was turned off</string>
+    <string name="protection_turned_off_body">The VPN agreement was withdrawn, or the VPN removed in Android\'s settings. No site is filtered.</string>
     <string name="protection_stopped_title">Protection has stopped</string>
     <string name="protection_stopped_body">No site is filtered. Your internet works normally. You can try again.</string>
     <string name="protection_strict_title">Private DNS is in the way</string>
@@ -109,7 +111,7 @@
     <string name="protection_remove">Remove</string>
     <string name="protection_remove_site">Remove %s</string>
     <string name="protection_limits_title">What it can\'t do</string>
-    <string name="protection_limits_body">It only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or a change of VPN gets around it. A change to your lists can take a few minutes to apply.</string>
+    <string name="protection_limits_body">It only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or a change of VPN gets around it. A change to your lists can take a few minutes to apply. If you force-stop FOCUS GUARD in Android\'s settings, protection stays off until you open the app again.</string>
 
     <!-- Settings -->
     <string name="settings_language">Language</string>

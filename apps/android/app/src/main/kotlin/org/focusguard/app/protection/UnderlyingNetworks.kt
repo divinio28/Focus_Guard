@@ -7,8 +7,22 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
+import android.os.Process
 import java.net.Inet6Address
 import java.util.concurrent.ConcurrentHashMap
+
+/** Whether a VPN that is not ours is active. To be asked while ours is down. */
+fun otherVpnActive(context: Context): Boolean {
+    val manager = context.getSystemService(ConnectivityManager::class.java)
+    @Suppress("DEPRECATION")
+    return manager.allNetworks.any { network ->
+        val capabilities = manager.getNetworkCapabilities(network) ?: return@any false
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+            // From Android 11, ours can be told apart while it is being taken down.
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+                capabilities.ownerUid != Process.myUid())
+    }
+}
 
 /** The networks under the VPN, and their DNS servers. [onChange] may be called often. */
 class UnderlyingNetworks(context: Context, private val onChange: () -> Unit = {}) {
