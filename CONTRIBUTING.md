@@ -17,6 +17,7 @@ Thank you for your help. Issues, pull requests and reviews are welcome in Englis
 - A new dependency or Android permission needs a reason in the pull request.
 - Code that affects security or privacy needs tests.
 - Prefer the simplest code that works. Add an abstraction when a second use needs it.
+- No emoji anywhere: code, app texts, notifications, documents, commits, branches, tags, pull requests, issues and release notes. Use words, or the app's vector icons. The CI checks the files.
 
 ## Languages
 
@@ -31,6 +32,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 python3 scripts/check_i18n.py
+python3 scripts/check_no_emoji.py
 cd apps/android && ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
 ```
 

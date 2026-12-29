@@ -16,6 +16,12 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - On a slow or unstable network, lookups wait longer and are sent again, and protection says it is waiting for a network.
 - If the filter stops answering, or the DNS servers go silent to it while the network works, protection pauses to give the Internet back, says so once, and tries again a few times.
 - The app now asks for internet access, to pass the lookups you haven't blocked to your network's usual DNS servers.
+- History of your sessions, kept on this device. Delete one session or all of them.
+- Today's focus time, the last 7 days, and an optional daily goal.
+- A notification when a session ends, even with the screen off or the app closed.
+- A session survives closing the app, and comes back paused after a restart.
+- A short introduction on first launch.
+- The selected tab and the secondary buttons are easier to see.
 
 ### Français
 
@@ -27,18 +33,6 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - Sur un réseau lent ou instable, les recherches attendent plus longtemps et sont renvoyées, et la protection dit qu'elle attend un réseau.
 - Si le filtre ne répond plus, ou si les serveurs DNS se taisent pour lui alors que le réseau marche, la protection se met en pause pour rendre Internet, le dit une seule fois, et réessaie quelques fois.
 - L'application demande désormais l'accès à Internet, pour transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées.
-
-### English
-
-- History of your sessions, kept on this device. Delete one session or all of them.
-- Today's focus time, the last 7 days, and an optional daily goal.
-- A notification when a session ends, even with the screen off or the app closed.
-- A session survives closing the app, and comes back paused after a restart.
-- A short introduction on first launch.
-- The selected tab and the secondary buttons are easier to see.
-
-### Français
-
 - Historique de vos sessions, conservé sur cet appareil. Supprimez-en une ou toutes.
 - Temps de focus du jour, des 7 derniers jours, et un objectif quotidien facultatif.
 - Une notification à la fin d'une session, même écran éteint ou application fermée.
