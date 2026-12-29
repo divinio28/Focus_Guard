@@ -70,13 +70,17 @@ def restart():
     before = boot_count()
     shell("cmd appops write-settings")
     # The connection may drop before the command returns.
-    asked = subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
-    if b"SecurityException" in asked.stdout + asked.stderr:
-        time.sleep(5)  # Lets the app's own writes reach the file system.
+    subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
+
+    def restarted():
+        return boot_count() not in ("", before)
+
+    if not until(restarted, 60):
+        # Refused, without a word in adb's output.
         shell("sync")
         adb("reboot")
-    if not until(lambda: boot_count() not in ("", before), 180):
-        raise Inconclusive("the device did not restart")
+        if not until(restarted, 180):
+            raise Inconclusive("the device did not restart")
     smoke_test.wait_for_boot()
     shell("input keyevent WAKEUP")
     shell("wm dismiss-keyguard")
