@@ -8,6 +8,7 @@
 //! and an app that uses its own encrypted DNS is not affected by it.
 
 pub mod dns;
+pub mod engine;
 mod list;
 pub mod packet;
 
@@ -66,6 +67,32 @@ impl Domain {
             }
         }
         Ok(Self(name.to_ascii_lowercase()))
+    }
+
+    /// Reads what a person typed: a domain, or a whole address.
+    ///
+    /// The scheme, path and port are left out, as is a leading `www.`, so that
+    /// the entry covers the whole site. A single word or an IP address is
+    /// refused: neither names a site.
+    pub fn from_user_input(input: &str) -> Result<Self, DomainError> {
+        let input = input.trim();
+        let address = input.split_once("://").map_or(input, |(_, rest)| rest);
+        let host = address.split(['/', '?', '#']).next().unwrap_or_default();
+        let host = match host.rsplit_once(':') {
+            Some((name, port)) if port.bytes().all(|b| b.is_ascii_digit()) => name,
+            _ => host,
+        };
+        let mut domain = Self::parse(host)?;
+        if let Some(rest) = domain.0.strip_prefix("www.")
+            && rest.contains('.')
+        {
+            domain.0 = rest.to_owned();
+        }
+        let last = domain.0.rsplit('.').next().unwrap_or_default();
+        if !domain.0.contains('.') || last.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(DomainError::InvalidLabel);
+        }
+        Ok(domain)
     }
 
     /// The normalized name.
@@ -170,6 +197,32 @@ mod tests {
             ("exämple.com", DomainError::InvalidCharacter),
         ] {
             assert_eq!(Domain::parse(input), Err(error), "{input}");
+        }
+    }
+
+    #[test]
+    fn reads_what_a_person_types() {
+        for (input, expected) in [
+            ("example.com", "example.com"),
+            (" https://www.Example.com/a/b?c=1#d ", "example.com"),
+            ("http://news.example.com:8080", "news.example.com"),
+            ("www.example", "www.example"),
+        ] {
+            assert_eq!(
+                Domain::from_user_input(input).map(|d| d.0),
+                Ok(expected.to_owned()),
+                "{input}"
+            );
+        }
+        for input in [
+            "",
+            "com",
+            "https://",
+            "192.168.0.1",
+            "a b.com",
+            "me@example.com",
+        ] {
+            assert!(Domain::from_user_input(input).is_err(), "{input}");
         }
     }
 

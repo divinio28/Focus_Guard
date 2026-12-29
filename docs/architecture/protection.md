@@ -2,7 +2,7 @@
 
 Site blocking and per-app network cut. The study was done in December 2026 with a throwaway prototype on an Android 14 emulator. The prototype is not part of the repository.
 
-`focus-protection` holds the decision logic and reads DNS packets. The app filters nothing yet.
+Built so far: blocking the user's own sites through the local VPN, with exceptions. The rest of this page also covers what is still to come.
 
 ## Design
 
@@ -33,12 +33,15 @@ A name whose first labels are unusual, such as `two words.blocked.com`, is judge
 
 `packet` reads and writes UDP over IPv4 and IPv6. `TcpMessages` splits a TCP stream into DNS messages.
 
-**Open point for the VPN.** The DNS server of a VPN receives raw packets, so answering over TCP also needs something that handles TCP segments. Nothing does yet. Android retries over TCP when an answer is truncated, so this has to be chosen with the VPN step: a TCP library limited to port 53, or code of our own.
+**TCP.** The DNS server of a VPN receives raw packets, and Android retries over TCP when an answer is truncated. `smoltcp` (0BSD) handles the segments, for port 53 only: eight connections at once, closed after ten seconds without an exchange. On an Android 14 emulator, queries sent with `nc` to the IPv4 and IPv6 addresses were answered, blocked or forwarded, including two in one stream.
+
+`engine::Engine` puts this together. It takes packets and returns packets to write and queries to forward; Kotlin owns the VPN and the sockets.
 
 Both parsers have property tests, and fuzz targets in `crates/focus-protection/fuzz`:
 
 ```sh
 cd crates/focus-protection
+cargo +nightly fuzz run engine
 cargo +nightly fuzz run traffic
 cargo +nightly fuzz run list
 ```

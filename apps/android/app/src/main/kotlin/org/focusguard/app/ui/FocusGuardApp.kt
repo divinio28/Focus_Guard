@@ -47,8 +47,8 @@ import org.focusguard.app.ui.screens.HomeScreen
 import org.focusguard.app.ui.screens.IntroScreen
 import org.focusguard.app.ui.screens.IntroStore
 import org.focusguard.app.ui.screens.ProgressScreen
+import org.focusguard.app.ui.screens.ProtectionScreen
 import org.focusguard.app.ui.screens.SettingsScreen
-import org.focusguard.app.ui.screens.UnavailableScreen
 import org.focusguard.engine.FocusPhase
 
 private const val REFRESH_MS = 250L
@@ -120,12 +120,9 @@ fun FocusGuardApp(
                         today = today,
                         goalMinutes = goal,
                         onOpenFocus = { tab = Tab.FOCUS },
+                        onOpenProtection = { tab = Tab.PROTECTION },
                     )
-                Tab.PROTECTION ->
-                    UnavailableScreen(
-                        title = stringResource(R.string.protection_unavailable_title),
-                        body = stringResource(R.string.protection_unavailable_body),
-                    )
+                Tab.PROTECTION -> ProtectionScreen()
                 Tab.FOCUS ->
                     FocusScreen(
                         state = state,

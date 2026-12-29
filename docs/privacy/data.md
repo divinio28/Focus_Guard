@@ -7,12 +7,26 @@
 | Current session: duration, time focused, running or not, start day and time | The app's private preferences | The session is dismissed, or the app is uninstalled or its data is cleared |
 | History: for each finished session, its day, start time, planned and focused time | A database private to the app | You delete it in Progress, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
+| The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
 
-Nothing else is stored, and nothing is sent. Android backup and device transfer are turned off.
+Nothing else is stored, and nothing is sent to us: there is no server of ours. Android backup and device transfer are turned off.
+
+## What protection sends
+
+While protection is on, only the requests for the address of a site go through the app. A blocked one is answered on the phone. The others are passed, unchanged, to the DNS servers of the network you are on, which receive them without the app as well. No other server is contacted. Neither the sites asked nor the apps asking are recorded or logged.
 
 ## Permissions
 
-The manifest does not request `INTERNET`. It requests these, all to say that a session has ended:
+For protection:
+
+| Permission | Why | When |
+| --- | --- | --- |
+| `INTERNET` | Pass allowed lookups to the network's DNS servers | Granted at installation |
+| `ACCESS_NETWORK_STATE` | Know which servers those are | Granted at installation |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` | Keep the filter running with a visible notification | Granted at installation |
+| VPN consent (`BIND_VPN_SERVICE`) | Receive the requests for site addresses | Explained, then asked by Android when you turn protection on. Can be withdrawn at any time |
+
+These say that a session has ended:
 
 | Permission | Why | When |
 | --- | --- | --- |
@@ -27,5 +41,5 @@ Google Play only accepts `USE_EXACT_ALARM` from apps whose core function needs i
 - Data stays on the device unless the user exports it.
 - Usage history is sensitive. Store totals rather than detailed events when totals are enough.
 - Never log domains, app names or notes, even in debug builds.
-- Domain filtering will need the `INTERNET` permission to forward allowed lookups. Explain it in the app when it arrives.
+- `INTERNET` is for passing DNS lookups only. Any other use needs to be explained here and in the app first.
 - Every kind of stored data needs a way to delete it.

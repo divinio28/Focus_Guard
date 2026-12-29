@@ -3,10 +3,12 @@ package org.focusguard.app.ui.screens
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -15,11 +17,13 @@ import org.focusguard.app.focus.FocusState
 import org.focusguard.app.focus.minutesDone
 import org.focusguard.app.focus.minutesLeft
 import org.focusguard.app.history.SessionRecord
+import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.ui.components.FocusCard
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
 import org.focusguard.app.ui.components.Page
 import org.focusguard.app.ui.components.PrimaryButton
+import org.focusguard.app.ui.components.SecondaryButton
 import org.focusguard.app.ui.components.durationText
 import org.focusguard.engine.FocusAnalytics
 import org.focusguard.engine.FocusPhase
@@ -31,6 +35,7 @@ fun HomeScreen(
     today: Int,
     goalMinutes: Int?,
     onOpenFocus: () -> Unit,
+    onOpenProtection: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val date =
@@ -42,13 +47,20 @@ fun HomeScreen(
         Heading(stringResource(R.string.home_tagline))
         SessionCard(state, onOpenFocus)
         sessions?.let { TodayCard(it, today, goalMinutes) }
-        FocusCard {
-            Text(
-                text = stringResource(R.string.home_protection_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            MutedText(stringResource(R.string.home_protection_body))
-        }
+        ProtectionCard(onOpenProtection)
+    }
+}
+
+@Composable
+private fun ProtectionCard(onOpen: () -> Unit) {
+    val state by ProtectionStatus.filter.collectAsStateWithLifecycle()
+    FocusCard {
+        Text(
+            text = stringResource(filterTitle(state)),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        MutedText(stringResource(filterBody(state)))
+        SecondaryButton(stringResource(R.string.home_protection_action), onOpen)
     }
 }
 

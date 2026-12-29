@@ -20,11 +20,16 @@ LIBRARIES = ["libfocus_ffi.so", "libjnidispatch.so"]
 PAGE_16_KB = 16 * 1024
 
 # Android permissions the app may request. Each one must be explained in
-# docs/privacy/data.md. All three serve the end-of-session alert.
+# docs/privacy/data.md. The first three serve the end-of-session alert, the others
+# protection.
 ALLOWED_PERMISSIONS = {
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.SCHEDULE_EXACT_ALARM",
     "android.permission.USE_EXACT_ALARM",
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
 }
 
 

@@ -16,6 +16,7 @@ const RECURSION_DESIRED: u16 = 0x0100;
 const RECURSION_AVAILABLE: u16 = 0x0080;
 
 const FORMAT_ERROR: u16 = 1;
+const SERVER_FAILURE: u16 = 2;
 const NAME_ERROR: u16 = 3;
 const NOT_IMPLEMENTED: u16 = 4;
 
@@ -71,6 +72,21 @@ pub fn handle_query(policy: &DomainPolicy, message: &[u8]) -> Verdict {
         Some(&message[HEADER_LEN..question.end]),
         edns,
     ))
+}
+
+/// Whether `answer` can be the network's answer to `query`: a response with the
+/// same identifier.
+pub(crate) fn answers(answer: &[u8], query: &[u8]) -> bool {
+    answer.len() >= HEADER_LEN && query.get(..2) == answer.get(..2) && answer[2] & 0x80 != 0
+}
+
+/// The error to give when the network did not answer a forwarded query.
+pub(crate) fn server_failure(query: &[u8]) -> Vec<u8> {
+    let question = read_question(query).map(|q| &query[HEADER_LEN..q.end]);
+    match query.first_chunk::<HEADER_LEN>() {
+        Some(header) => reply(header, SERVER_FAILURE, question, false),
+        None => Vec::new(),
+    }
 }
 
 struct Question<'a> {

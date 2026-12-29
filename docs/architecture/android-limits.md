@@ -1,6 +1,6 @@
 # What Android allows
 
-This is the feasibility analysis for planned features. None of them is built yet. Google Play policies change, so check them again before each release.
+This is the feasibility analysis behind the features that need special access. Site filtering is partly built; see the [protection study and design](protection.md). Google Play policies change, so check them again before each release.
 
 ## Domain filtering with `VpnService`
 

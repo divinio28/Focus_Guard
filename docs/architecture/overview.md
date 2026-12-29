@@ -26,7 +26,7 @@ The result comes back the same way as a `FocusSnapshot`, and Compose draws it.
 | `platforms/android/engine` | Turn bindings into ordinary Kotlin types | Expose generated types to the app |
 | `apps/android/app` | Screens, translations, Android lifecycle | Reimplement core logic |
 
-Only `focus-core` and `focus-ffi` are connected to the app. The other crates are tested but not used yet.
+`focus-core`, `focus-analytics`, `focus-protection` and `focus-ffi` are connected to the app. The other crates are tested but not used yet.
 
 ## Time
 

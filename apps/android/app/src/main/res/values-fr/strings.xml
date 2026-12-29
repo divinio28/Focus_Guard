@@ -17,8 +17,7 @@
     <string name="home_focus_paused_title">Session en pause</string>
     <string name="home_focus_finished_title">Votre dernière session</string>
     <string name="home_focus_open_action">Voir la session</string>
-    <string name="home_protection_title">La protection n\'est pas encore disponible</string>
-    <string name="home_protection_body">Cette version ne bloque aucun site ni aucune application.</string>
+    <string name="home_protection_action">Ouvrir la protection</string>
 
     <!-- Focus -->
     <string name="focus_title">Focus</string>
@@ -52,9 +51,34 @@
         <item quantity="other">Vous avez tenu votre concentration pendant %d minutes.</item>
     </plurals>
 
-    <!-- Protection and Progress, until they are built -->
-    <string name="protection_unavailable_title">La protection n\'est pas encore disponible</string>
-    <string name="protection_unavailable_body">Dans cette version, FOCUS GUARD ne filtre rien. Cet écran indiquera toujours si la protection fonctionne réellement.</string>
+    <!-- Protection -->
+    <string name="protection_off_title">La protection est arrêtée</string>
+    <string name="protection_off_body">Aucun site n\'est filtré.</string>
+    <string name="protection_starting_title">Démarrage…</string>
+    <string name="protection_starting_body">Le filtre se met en place.</string>
+    <string name="protection_running_title">Filtre en marche</string>
+    <string name="protection_running_body">Les applications qui demandent à Android l\'adresse d\'un site se voient refuser ceux que vous bloquez. Cette version ne vérifie pas encore que cela fonctionne vraiment.</string>
+    <string name="protection_failed_title">Le filtre s\'est arrêté</string>
+    <string name="protection_failed_body">Un problème est survenu et aucun site n\'est filtré. Vous pouvez réessayer.</string>
+    <string name="protection_turn_on">Activer</string>
+    <string name="protection_turn_off">Arrêter</string>
+    <string name="protection_ask_title">Avant la question d\'Android</string>
+    <string name="protection_ask_body">Android va vous demander d\'autoriser FOCUS GUARD à créer un VPN. Ce VPN reste dans votre téléphone.\n\n• Seules les demandes d\'adresse de sites le traversent.\n• Les sites bloqués sont refusés. Les autres sont transmis aux serveurs DNS habituels de votre réseau.\n• Nous n\'avons aucun serveur, et rien n\'est journalisé.\n\nVous pouvez l\'arrêter à tout moment. Android n\'accepte qu\'un VPN à la fois\u00A0: une autre application VPN sera déconnectée.</string>
+    <string name="protection_continue">Continuer</string>
+    <string name="protection_blocked_title">Sites bloqués</string>
+    <string name="protection_blocked_hint">Un site couvre aussi ses sous-domaines.</string>
+    <string name="protection_block_field">Site à bloquer</string>
+    <string name="protection_block_add">Bloquer ce site</string>
+    <string name="protection_allowed_title">Exceptions</string>
+    <string name="protection_allowed_hint">Toujours autorisés, même à l\'intérieur d\'un site bloqué.</string>
+    <string name="protection_allow_field">Site à autoriser</string>
+    <string name="protection_allow_add">Ajouter une exception</string>
+    <string name="protection_invalid">Ce n\'est pas une adresse de site. Exemple\u00A0: exemple.com</string>
+    <string name="protection_list_empty">Aucun pour le moment.</string>
+    <string name="protection_remove">Retirer</string>
+    <string name="protection_remove_site">Retirer %s</string>
+    <string name="protection_limits_title">Ce qu\'il ne peut pas faire</string>
+    <string name="protection_limits_body">Il refuse seulement les adresses de sites. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un changement de VPN le contournent. Un changement dans vos listes peut mettre quelques minutes à s\'appliquer.</string>
 
     <!-- Settings -->
     <string name="settings_language">Langue</string>
@@ -98,7 +122,7 @@
     <string name="goal_more">Augmenter l\'objectif</string>
     <string name="goal_today">Objectif : %s</string>
     <string name="goal_reached">Objectif du jour atteint.</string>
-    <string name="settings_privacy_body">Ni compte, ni publicité, ni suivi, et aucun accès à Internet. Les seules autorisations servent à vous prévenir de la fin d\'une session : notifications et alarmes à l\'heure exacte.</string>
+    <string name="settings_privacy_body">Ni compte, ni publicité, ni suivi, et nous n\'avons aucun serveur. L\'accès à Internet sert seulement à la protection\u00A0: les demandes pour les sites que vous n\'avez pas bloqués sont transmises aux serveurs DNS habituels de votre réseau, et rien n\'est journalisé. Les autres autorisations gardent le filtre en marche et vous préviennent de la fin d\'une session.</string>
     <string name="notification_channel">Fin de session</string>
     <string name="notification_title">Session terminée</string>
     <string name="notification_ask_title">Être prévenu à la fin</string>
@@ -112,9 +136,9 @@
     <string name="intro_focus_title">Une session à la fois</string>
     <string name="intro_focus_body">Choisissez une durée, posez votre téléphone et concentrez-vous. Vous pouvez faire une pause ou arrêter quand vous en avez besoin.</string>
     <string name="intro_private_title">Tout reste chez vous</string>
-    <string name="intro_private_body">Vos sessions et votre objectif sont conservés uniquement sur cet appareil. Ni compte, ni accès à Internet. Vous pouvez effacer votre historique à tout moment.</string>
+    <string name="intro_private_body">Vos sessions, votre objectif et vos listes de sites sont conservés uniquement sur cet appareil. Aucun compte, et rien sur vous ne nous est envoyé. Vous pouvez effacer votre historique à tout moment.</string>
     <string name="intro_limits_title">Ce qu\'elle ne fait pas encore</string>
-    <string name="intro_limits_body">Cette version ne bloque aucun site ni aucune application. Elle vous aide à suivre le temps que vous choisissez de consacrer à une tâche.</string>
+    <string name="intro_limits_body">Si vous activez la protection, elle refuse les sites de votre liste. Elle ne bloque aucune application, et aucun filtre n\'est parfait.</string>
     <string name="intro_next">Suivant</string>
     <string name="intro_start">Commencer à l\'utiliser</string>
     <string name="intro_skip">Passer</string>
