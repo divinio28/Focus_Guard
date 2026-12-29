@@ -10,6 +10,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 - Protection: block the sites you list, with exceptions, through a local VPN that only handles requests for site addresses. No server of ours, and nothing is logged.
 - Protection says it is active only after checking that a witness site is refused. It warns you, once, when it stops: another VPN, a failure, strict private DNS, or “Block connections without VPN”.
+- Protection comes back after a restart when Android allows it, and says so when it can't. Help for the optional always-on VPN.
 - A diagnosis you can copy, without any site or app name.
 - The app now asks for internet access, to pass the lookups you haven't blocked to your network's usual DNS servers.
 
@@ -17,6 +18,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 - Protection : bloquer les sites de votre liste, avec des exceptions, grâce à un VPN local qui ne traite que les demandes d'adresses de sites. Aucun serveur à nous, et rien n'est journalisé.
 - La protection ne s'annonce active qu'après avoir vérifié qu'un site témoin est refusé. Elle vous prévient, une fois, quand elle s'arrête : autre VPN, panne, DNS privé strict ou « Bloquer les connexions sans VPN ».
+- La protection reprend après un redémarrage quand Android le permet, et le dit sinon. Aide pour le VPN permanent, facultatif.
 - Un diagnostic que vous pouvez copier, sans aucun nom de site ni d'application.
 - L'application demande désormais l'accès à Internet, pour transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées.
 

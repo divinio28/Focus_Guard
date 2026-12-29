@@ -30,6 +30,7 @@ ALLOWED_PERMISSIONS = {
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
 }
 
 

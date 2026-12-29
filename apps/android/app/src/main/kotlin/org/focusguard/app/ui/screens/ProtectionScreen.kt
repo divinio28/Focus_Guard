@@ -231,6 +231,7 @@ fun ProtectionScreen() {
                 changed()
             },
         )
+        AlwaysOnCard()
         DiagnosisCard(seen)
         FocusCard {
             Heading(
@@ -248,6 +249,22 @@ private fun openNetworkSettings(context: Context) {
 
 private fun openVpnSettings(context: Context) {
     context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+}
+
+/** Android's permanent VPN: offered, never turned on by the app. */
+@Composable
+private fun AlwaysOnCard() {
+    val context = LocalContext.current
+    FocusCard {
+        Heading(
+            stringResource(R.string.protection_always_on_title),
+            MaterialTheme.typography.titleMedium,
+        )
+        MutedText(stringResource(R.string.protection_always_on_body))
+        SecondaryButton(stringResource(R.string.protection_vpn_settings)) {
+            openVpnSettings(context)
+        }
+    }
 }
 
 @Composable

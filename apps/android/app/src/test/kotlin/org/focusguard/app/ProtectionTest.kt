@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import org.focusguard.app.protection.ProtectionStatus
+import org.focusguard.app.protection.ProtectionBootReceiver
 import org.focusguard.app.protection.ProtectionStore
 import org.focusguard.app.protection.ProtectionVpnService
 import org.focusguard.app.protection.Snapshot
@@ -178,6 +179,31 @@ class ProtectionTest {
             ProtectionVpnService.ACTION_RESTART,
             shadowOf(context).nextStartedService.action,
         )
+    }
+
+    @Test
+    fun `takes protection up again after the phone starts`() {
+        ShadowVpnService.setPrepareResult(null)
+        ProtectionStore(context).wanted = true
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertEquals(
+            ProtectionVpnService.ACTION_RESTART,
+            shadowOf(context).nextStartedService.action,
+        )
+    }
+
+    @Test
+    fun `says after a restart that the agreement is needed again`() {
+        ShadowVpnService.setPrepareResult(Intent("android.net.vpn.CONSENT"))
+        ProtectionStore(context).wanted = true
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertNull(shadowOf(context).nextStartedService)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assertEquals(1, shadowOf(manager).size())
     }
 
     @Test

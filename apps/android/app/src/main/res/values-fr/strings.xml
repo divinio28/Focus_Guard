@@ -52,6 +52,8 @@
     </plurals>
 
     <!-- Protection -->
+    <string name="protection_always_on_title">VPN permanent (facultatif)</string>
+    <string name="protection_always_on_body">Après un redémarrage, Android peut redemander votre accord\u00A0: ouvrez l\'application pour vérifier. Pour que le filtre démarre tout seul, vous pouvez ouvrir les réglages VPN, puis FOCUS GUARD, et activer «\u00A0VPN permanent\u00A0».\n\nN\'activez jamais «\u00A0Bloquer les connexions sans VPN\u00A0»\u00A0: cela couperait Internet.\n\nPour arrêter la protection pour de bon, désactivez aussi «\u00A0VPN permanent\u00A0».</string>
     <string name="protection_off_title">La protection est arrêtée</string>
     <string name="protection_off_body">Aucun site n\'est filtré. Activez-la quand vous voulez.</string>
     <string name="protection_consent_title">Votre accord est nécessaire</string>

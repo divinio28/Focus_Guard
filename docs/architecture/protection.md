@@ -87,6 +87,10 @@ The Rust core derives the state from what was observed (`ProtectionState::observ
 - `VpnService.prepare` is never called just to know the state while another VPN is active: with an agreement already given, it takes the VPN's place back and disconnects the other one.
 - Each problem is notified once, until it is solved or changes.
 
+## After a restart
+
+The app is woken when the phone starts and after an update. If the agreement still holds, the VPN is set up again; otherwise a notification says that nothing is filtered. Android's always-on VPN is offered with its way in, never imposed, with a warning against "Block connections without VPN".
+
 ## Why a guard service
 
 `START_STICKY` alone does not bring a VPN service back. When the process dies, the VPN interface disappears before the system has recorded the death. `Vpn.interfaceRemoved` then unbinds the service, meets a `DeadObjectException`, and the service is dropped from the list of services to restart, so no restart is scheduled. `ProtectionGuardService`, a started service that nothing binds, is restarted as usual and sets the VPN up again. Android delays repeated restarts longer each time, which the periodic job covers.
