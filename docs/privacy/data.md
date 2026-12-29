@@ -7,6 +7,7 @@
 | Current session: duration, time focused, running or not, start day and time | The app's private preferences | The session is dismissed, or the app is uninstalled or its data is cleared |
 | History: for each finished session, its day, start time, planned and focused time | A database private to the app | You delete it in Progress, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
+| Whether another VPN took over, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
 | The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
 
 Nothing else is stored, and nothing is sent to us: there is no server of ours. Android backup and device transfer are turned off.
@@ -14,6 +15,8 @@ Nothing else is stored, and nothing is sent to us: there is no server of ours. A
 ## What protection sends
 
 While protection is on, only the requests for the address of a site go through the app. A blocked one is answered on the phone. The others are passed, unchanged, to the DNS servers of the network you are on, which receive them without the app as well. No other server is contacted. Neither the sites asked nor the apps asking are recorded or logged.
+
+The diagnosis in Protection can be copied to the clipboard when you ask for it. It holds versions, settings and counts, and no site, app, server or network name.
 
 ## Permissions
 
@@ -26,7 +29,7 @@ For protection:
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` | Keep the filter running with a visible notification | Granted at installation |
 | VPN consent (`BIND_VPN_SERVICE`) | Receive the requests for site addresses | Explained, then asked by Android when you turn protection on. Can be withdrawn at any time |
 
-These say that a session has ended:
+These say that a session has ended. `POST_NOTIFICATIONS` also serves to warn that protection stopped:
 
 | Permission | Why | When |
 | --- | --- | --- |

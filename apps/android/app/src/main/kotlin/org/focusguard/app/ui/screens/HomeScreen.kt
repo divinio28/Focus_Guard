@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +19,9 @@ import org.focusguard.app.focus.minutesDone
 import org.focusguard.app.focus.minutesLeft
 import org.focusguard.app.history.SessionRecord
 import org.focusguard.app.protection.ProtectionStatus
+import org.focusguard.app.protection.protectionState
+import org.focusguard.app.protection.stateBody
+import org.focusguard.app.protection.stateTitle
 import org.focusguard.app.ui.components.FocusCard
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
@@ -53,13 +57,15 @@ fun HomeScreen(
 
 @Composable
 private fun ProtectionCard(onOpen: () -> Unit) {
-    val state by ProtectionStatus.filter.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val seen by ProtectionStatus.observed.collectAsStateWithLifecycle()
+    val state = protectionState(context, seen)
     FocusCard {
         Text(
-            text = stringResource(filterTitle(state)),
+            text = stringResource(stateTitle(state)),
             style = MaterialTheme.typography.titleMedium,
         )
-        MutedText(stringResource(filterBody(state)))
+        MutedText(stringResource(stateBody(state, seen)))
         SecondaryButton(stringResource(R.string.home_protection_action), onOpen)
     }
 }

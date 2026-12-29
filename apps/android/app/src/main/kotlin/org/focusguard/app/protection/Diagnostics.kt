@@ -1,0 +1,46 @@
+package org.focusguard.app.protection
+
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import org.focusguard.app.BuildConfig
+import org.focusguard.app.R
+import org.focusguard.app.language.localeOverride
+
+/**
+ * What the diagnosis shows and what the user may copy. It names no site, no application, no server
+ * and no network.
+ */
+fun diagnosis(context: Context, seen: Snapshot): List<Pair<String, String>> {
+    val words = context.createConfigurationContext(localeOverride(context))
+    val text = { id: Int -> words.getString(id) }
+    val yesNo = { value: Boolean? ->
+        when (value) {
+            true -> text(R.string.answer_yes)
+            false -> text(R.string.answer_no)
+            null -> text(R.string.answer_unknown)
+        }
+    }
+    val notifications =
+        context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    return listOf(
+        text(R.string.diagnosis_state) to text(stateTitle(protectionState(context, seen))),
+        text(R.string.diagnosis_vpn) to yesNo(seen.tunnelUp),
+        text(R.string.diagnosis_witness) to yesNo(seen.witnessBlocked.takeIf { seen.tunnelUp }),
+        text(R.string.diagnosis_private_dns) to yesNo(seen.strictPrivateDns),
+        text(R.string.diagnosis_network) to
+            yesNo(seen.online.takeIf { seen.tunnelUp }),
+        text(R.string.diagnosis_dns_servers) to seen.dnsServers.toString(),
+        text(R.string.diagnosis_ipv6) to yesNo(seen.ipv6.takeIf { seen.tunnelUp }),
+        text(R.string.diagnosis_always_on) to yesNo(seen.alwaysOn),
+        text(R.string.diagnosis_lockdown) to yesNo(seen.lockdown.takeIf { seen.tunnelUp }),
+        text(R.string.diagnosis_notifications) to yesNo(notifications),
+    )
+}
+
+/** The summary to copy, with the versions needed to make sense of it. */
+fun diagnosisSummary(context: Context, seen: Snapshot): String =
+    buildString {
+        appendLine("FOCUS GUARD ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}")
+        diagnosis(context, seen).forEach { (label, value) -> appendLine("$label: $value") }
+    }

@@ -39,7 +39,13 @@ class Tunnel(
             .apply { allowCoreThreadTimeOut(true) }
     private val reader = thread(name = "dns-filter") { run() }
 
-    fun setRules(blocked: Set<String>, allowed: Set<String>) = filter.setRules(blocked, allowed)
+    @Synchronized
+    fun setRules(blocked: Set<String>, allowed: Set<String>) {
+        if (!closed) filter.setRules(blocked, allowed)
+    }
+
+    @Synchronized
+    fun sawWitness(name: String): Boolean = !closed && filter.sawWitness(name)
 
     fun close() {
         closed = true

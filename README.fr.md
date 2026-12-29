@@ -20,6 +20,7 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 | Notification à la fin d'une session, même application fermée | Écrit |
 | Courte présentation au premier lancement, français et anglais | Écrit |
 | Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
+| État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
 | Liste de sites pour adultes, règles d'usage, habitudes | Non reliées à l'application |
 | Blocage d'applications, SOS | Pas commencé |
 
@@ -47,7 +48,7 @@ Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 
 | Autorisation | Pourquoi |
 | --- | --- |
-| Notifications (Android 13 et plus) | Pour signaler la fin d'une session. Demandée à la première session ; l'application fonctionne sans |
+| Notifications (Android 13 et plus) | Pour signaler la fin d'une session, ou l'arrêt de la protection. Demandée à la première session ou activation ; l'application fonctionne sans |
 | Alarmes exactes (Android 12 et plus) | Pour la signaler à l'heure. Accordée par Android ; sur Android 12, vous pouvez la retirer |
 | Internet et état du réseau | Protection seulement : transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées |
 | Service au premier plan | Garder le filtre en marche, avec une notification visible |

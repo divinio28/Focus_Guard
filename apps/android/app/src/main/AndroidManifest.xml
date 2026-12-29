@@ -47,6 +47,10 @@
         </service>
 
         <receiver
+            android:name=".protection.ProtectionCheckReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notifications.SessionEndReceiver"
             android:exported="false" />
     </application>

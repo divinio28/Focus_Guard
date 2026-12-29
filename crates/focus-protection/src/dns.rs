@@ -82,11 +82,25 @@ pub(crate) fn answers(answer: &[u8], query: &[u8]) -> bool {
 
 /// The error to give when the network did not answer a forwarded query.
 pub(crate) fn server_failure(query: &[u8]) -> Vec<u8> {
+    error_answer(query, SERVER_FAILURE)
+}
+
+fn error_answer(query: &[u8], code: u16) -> Vec<u8> {
     let question = read_question(query).map(|q| &query[HEADER_LEN..q.end]);
     match query.first_chunk::<HEADER_LEN>() {
-        Some(header) => reply(header, SERVER_FAILURE, question, false),
+        Some(header) => reply(header, code, question, false),
         None => Vec::new(),
     }
+}
+
+/// The longest valid parent of the name a query asks about.
+pub(crate) fn question_domain(query: &[u8]) -> Option<Domain> {
+    valid_parent(&read_question(query)?.labels).map(|(domain, _)| domain)
+}
+
+/// The answer that says the name asked about does not exist.
+pub(crate) fn name_error(query: &[u8]) -> Vec<u8> {
+    error_answer(query, NAME_ERROR)
 }
 
 struct Question<'a> {
@@ -124,17 +138,22 @@ fn read_question(message: &[u8]) -> Option<Question<'_>> {
 /// DNS allows any byte in a label. Judging only fully valid names would let
 /// `any thing.blocked.com` through.
 fn is_blocked(policy: &DomainPolicy, labels: &[&[u8]]) -> bool {
+    let Some((domain, whole)) = valid_parent(labels) else {
+        return false;
+    };
+    (domain.as_str() == CANARY && whole) || policy.decide(&domain) == Decision::Block
+}
+
+/// The longest run of valid labels at the end of a name, and whether it is all of it.
+fn valid_parent(labels: &[&[u8]]) -> Option<(Domain, bool)> {
     let mut valid: Vec<&str> = labels
         .iter()
         .rev()
         .map_while(|label| std::str::from_utf8(label).ok().filter(|l| is_host_label(l)))
         .collect();
     valid.reverse();
-    let Ok(domain) = Domain::parse(&valid.join(".")) else {
-        return false;
-    };
-    (domain.as_str() == CANARY && valid.len() == labels.len())
-        || policy.decide(&domain) == Decision::Block
+    let domain = Domain::parse(&valid.join(".")).ok()?;
+    Some((domain, valid.len() == labels.len()))
 }
 
 /// The label rules of [`Domain::parse`], for a label that may contain anything.

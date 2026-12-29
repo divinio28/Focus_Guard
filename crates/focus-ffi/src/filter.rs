@@ -3,6 +3,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use focus_core::{DegradedReason, Observation, ProtectionState, Witness};
 use focus_protection::Domain;
 use focus_protection::engine::{self, Engine, Output, policy_of};
 
@@ -78,6 +79,11 @@ impl DnsFilter {
         self.engine().tick(now_ms).into()
     }
 
+    /// Whether a query for this witness name reached the filter.
+    pub fn saw_witness(&self, name: String) -> bool {
+        self.engine().saw_witness(&name)
+    }
+
     /// Milliseconds until [`DnsFilter::tick`] is useful, or nothing for now.
     pub fn next_tick_ms(&self, now_ms: u64) -> Option<u64> {
         self.engine().next_tick(now_ms)
@@ -99,6 +105,85 @@ pub fn filter_addresses() -> FilterAddresses {
         server_v4: engine::SERVER_V4.to_string(),
         device_v6: engine::DEVICE_V6.to_string(),
         server_v6: engine::SERVER_V6.to_string(),
+    }
+}
+
+/// The witness name for one verification. `nonce` should be new each time.
+#[uniffi::export]
+pub fn witness_name(nonce: u64) -> String {
+    format!("{nonce:016x}.{}", engine::WITNESS_SUFFIX)
+}
+
+/// What the platform has observed, to decide what to tell the user.
+#[derive(Debug, Clone, Copy, uniffi::Record)]
+pub struct ProtectionObservation {
+    /// The user turned protection on.
+    pub wanted: bool,
+    /// Another VPN or the user took ours away.
+    pub revoked: bool,
+    /// The system's consent for the VPN is in place.
+    pub consent: bool,
+    /// Strict private DNS is set.
+    pub strict_private_dns: bool,
+    /// The VPN is established and the filter reads it.
+    pub tunnel_up: bool,
+    /// Connections outside the VPN are blocked.
+    pub lockdown: bool,
+    /// Nothing yet, or whether the filter refused the witness.
+    pub witness_blocked: Option<bool>,
+}
+
+/// What to show. Only [`Protection::Active`] means filtering works.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Protection {
+    /// Not turned on.
+    Off,
+    /// The system's consent is needed.
+    NeedsConsent,
+    /// Being verified.
+    Checking,
+    /// Verified to work.
+    Active,
+    /// Another VPN or the user took it away.
+    Revoked,
+    /// The filter is not running.
+    Stopped,
+    /// Strict private DNS prevents filtering.
+    StrictPrivateDns,
+    /// The witness was not refused.
+    NotVerified,
+    /// The system blocks everything outside the VPN.
+    InternetBlocked,
+}
+
+/// The state that follows from what was observed.
+#[uniffi::export]
+pub fn protection_state(seen: ProtectionObservation) -> Protection {
+    let state = ProtectionState::observe(Observation {
+        wanted: seen.wanted,
+        revoked: seen.revoked,
+        consent: seen.consent,
+        strict_private_dns: seen.strict_private_dns,
+        tunnel_up: seen.tunnel_up,
+        lockdown: seen.lockdown,
+        witness: match seen.witness_blocked {
+            None => Witness::Pending,
+            Some(true) => Witness::Blocked,
+            Some(false) => Witness::NotBlocked,
+        },
+    });
+    match state {
+        ProtectionState::Off => Protection::Off,
+        ProtectionState::NeedsConsent => Protection::NeedsConsent,
+        ProtectionState::Checking => Protection::Checking,
+        ProtectionState::Active => Protection::Active,
+        ProtectionState::Degraded(reason) => match reason {
+            DegradedReason::ConsentRevoked => Protection::Revoked,
+            DegradedReason::ServiceStopped => Protection::Stopped,
+            DegradedReason::StrictPrivateDns => Protection::StrictPrivateDns,
+            DegradedReason::NotVerified => Protection::NotVerified,
+            DegradedReason::InternetBlocked => Protection::InternetBlocked,
+        },
     }
 }
 

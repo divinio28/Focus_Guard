@@ -68,11 +68,21 @@ Not tested: a real phone, battery use, other Android versions, IPv6, DNS over TC
 | Strict private DNS, forwarder | The filter is bypassed | Yes |
 | App with its own DNS resolver | The filter is bypassed | Generally not |
 | Address already known, DNS-only route | Traffic passes | No |
-| VPN process dies | Traffic is unfiltered; it did not restart within 50 s | Only when the app runs again |
+| VPN process dies | Traffic is unfiltered; Android did not restart the service (seen on Android 14) | At the next periodic check, or when the app is opened |
 | Another VPN takes over | Ours is revoked | Yes, `onRevoke` |
 | Reboot without always-on VPN | Consent had been withdrawn (seen twice on the emulator) | Yes |
 | Always-on VPN | Started at boot and restarted after a crash | Not tested |
-| "Block connections without VPN" | No internet at all while the VPN is down | Not tested |
+| "Block connections without VPN" | No internet, even while the DNS-only filter runs: everything outside the VPN is refused (seen on Android 14) | Yes, `isLockdownEnabled` (Android 10) |
+
+## Real state
+
+The Rust core derives the state from what was observed (`ProtectionState::observe`). "Active" needs a VPN that is set up and a witness name, different each time, that Android fails to resolve and that the filter saw. A network change, a return to the app and the periodic check start a new verification.
+
+- Strict private DNS removes the VPN and keeps the service waiting; filtering resumes when the setting changes back.
+- A revoked VPN is never restarted on its own, which would fight the other VPN.
+- A failed filter is set up again after 1, 5 and 30 seconds.
+- An inexact alarm looks about every quarter of an hour, with a notification if protection stopped. Android may delay it, and a forced stop of the app cancels it.
+- Each problem is notified once, until it is solved or changes.
 
 ## Requirements for the next steps
 

@@ -2,8 +2,61 @@ package org.focusguard.engine
 
 import org.focusguard.ffi.DnsFilter
 import org.focusguard.ffi.FilterOutput
+import org.focusguard.ffi.Protection
+import org.focusguard.ffi.ProtectionObservation
 import org.focusguard.ffi.domainFromInput
 import org.focusguard.ffi.filterAddresses
+import org.focusguard.ffi.protectionState
+import org.focusguard.ffi.witnessName as ffiWitnessName
+
+/** What to tell the user. Only [ACTIVE] means that filtering works. */
+enum class ProtectionState {
+    OFF,
+    NEEDS_CONSENT,
+    CHECKING,
+    ACTIVE,
+    REVOKED,
+    STOPPED,
+    STRICT_PRIVATE_DNS,
+    NOT_VERIFIED,
+    INTERNET_BLOCKED,
+}
+
+/** What Android was observed to do. [witnessBlocked] is null until a check ends. */
+data class Observed(
+    val wanted: Boolean,
+    val revoked: Boolean,
+    val consent: Boolean,
+    val strictPrivateDns: Boolean,
+    val tunnelUp: Boolean,
+    val lockdown: Boolean,
+    val witnessBlocked: Boolean?,
+) {
+    /** The Rust core decides what follows. */
+    fun state(): ProtectionState {
+        val observation =
+            ProtectionObservation(
+                wanted,
+                revoked,
+                consent,
+                strictPrivateDns,
+                tunnelUp,
+                lockdown,
+                witnessBlocked,
+            )
+        return when (protectionState(observation)) {
+            Protection.OFF -> ProtectionState.OFF
+            Protection.NEEDS_CONSENT -> ProtectionState.NEEDS_CONSENT
+            Protection.CHECKING -> ProtectionState.CHECKING
+            Protection.ACTIVE -> ProtectionState.ACTIVE
+            Protection.REVOKED -> ProtectionState.REVOKED
+            Protection.STOPPED -> ProtectionState.STOPPED
+            Protection.STRICT_PRIVATE_DNS -> ProtectionState.STRICT_PRIVATE_DNS
+            Protection.NOT_VERIFIED -> ProtectionState.NOT_VERIFIED
+            Protection.INTERNET_BLOCKED -> ProtectionState.INTERNET_BLOCKED
+        }
+    }
+}
 
 /** Addresses of the VPN: the device's own, and the DNS servers it announces. */
 data class VpnAddresses(
@@ -36,6 +89,9 @@ class SiteFilter(blocked: Set<String>, allowed: Set<String>, seed: Long, nowMs: 
 
     fun tick(nowMs: Long) = result(filter.tick(nowMs.toULong()))
 
+    /** Whether a query for this witness name reached the filter. */
+    fun sawWitness(name: String): Boolean = filter.sawWitness(name)
+
     /** Null while there is nothing to wait for. */
     fun nextTickMs(nowMs: Long): Long? = filter.nextTickMs(nowMs.toULong())?.toLong()
 
@@ -52,6 +108,9 @@ class SiteFilter(blocked: Set<String>, allowed: Set<String>, seed: Long, nowMs: 
             filterAddresses().let {
                 VpnAddresses(it.deviceV4, it.serverV4, it.deviceV6, it.serverV6)
             }
+
+        /** A name whose refusal by the filter proves that lookups reach it. */
+        fun witnessName(nonce: Long): String = ffiWitnessName(nonce.toULong())
 
         /** The domain for what a person typed, or null if it does not name a site. */
         fun domainFrom(input: String): String? = domainFromInput(input)
