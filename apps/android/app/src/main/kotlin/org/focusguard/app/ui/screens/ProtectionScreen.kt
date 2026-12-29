@@ -231,6 +231,8 @@ fun ProtectionScreen() {
                 changed()
             },
         )
+        AdultListCard(::changed)
+        PersonalListCard(::changed)
         DiagnosisCard(seen)
         FocusCard {
             Heading(

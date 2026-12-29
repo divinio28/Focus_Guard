@@ -111,6 +111,8 @@ The [VpnService policy](https://support.google.com/googleplay/android-developer/
 
 ## Adult-domain list
 
+The app ships the porn-only variant of StevenBlack/hosts, off by default, with its source and attributions in `apps/android/app/src/main/assets/adult-domains.NOTICE.txt`: 76,855 domains in 615 KB, and none of the 347 legitimate sites blocked, which the tests check on every run. Compared with OISD NSFW (510,028 domains, 29 December 2026), which is not distributed, it covers 4.2% of that list's domains; 50.3% of its own are covered by OISD. Domain counts are not traffic: this says nothing about how often a person would meet an unlisted site.
+
 A list is compiled into sorted 64-bit fingerprints (`DomainList`). Measured on a Windows PC, against the 347 legitimate sites in `crates/focus-protection/tests/false_positives.rs`:
 
 | List | Entries | Memory, compact | Memory, set of strings | Compressed, compact | Legitimate sites blocked |

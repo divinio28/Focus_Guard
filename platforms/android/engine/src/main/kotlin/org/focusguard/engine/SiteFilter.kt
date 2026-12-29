@@ -5,7 +5,9 @@ import org.focusguard.ffi.FilterOutput
 import org.focusguard.ffi.Protection
 import org.focusguard.ffi.ProtectionObservation
 import org.focusguard.ffi.domainFromInput
+import org.focusguard.ffi.compileList
 import org.focusguard.ffi.filterAddresses
+import org.focusguard.ffi.listEntries
 import org.focusguard.ffi.protectionState
 import org.focusguard.ffi.witnessName as ffiWitnessName
 
@@ -62,6 +64,9 @@ data class Observed(
     }
 }
 
+/** A list in compact form, and how many domains it holds. */
+class Compiled(val bytes: ByteArray, val entries: Int)
+
 /** Addresses of the VPN: the device's own, and the DNS servers it announces. */
 data class VpnAddresses(
     val deviceV4: String,
@@ -93,6 +98,9 @@ class SiteFilter(blocked: Set<String>, allowed: Set<String>, seed: Long, nowMs: 
 
     fun tick(nowMs: Long) = result(filter.tick(nowMs.toULong()))
 
+    /** Replaces the large lists, in the form [compile] returns. */
+    fun setLists(compiled: List<ByteArray>) = filter.setLists(compiled)
+
     /** Whether a query for this witness name reached the filter. */
     fun sawWitness(name: String): Boolean = filter.sawWitness(name)
 
@@ -112,6 +120,13 @@ class SiteFilter(blocked: Set<String>, allowed: Set<String>, seed: Long, nowMs: 
             filterAddresses().let {
                 VpnAddresses(it.deviceV4, it.serverV4, it.deviceV6, it.serverV6)
             }
+
+        /** Compiles a list of domains, one per line or in the form of a hosts file. */
+        fun compile(source: ByteArray): Compiled =
+            compileList(source).let { Compiled(it.bytes, it.entries.toInt()) }
+
+        /** How many domains a compiled list holds, or null if it can't be read. */
+        fun entries(compiled: ByteArray): Int? = listEntries(compiled)?.toInt()
 
         /** A name whose refusal by the filter proves that lookups reach it. */
         fun witnessName(nonce: Long): String = ffiWitnessName(nonce.toULong())

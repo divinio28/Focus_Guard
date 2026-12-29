@@ -8,7 +8,8 @@
 mod filter;
 
 pub use filter::{
-    DnsFilter, FilterAddresses, FilterOutput, Protection, ProtectionObservation, UpstreamQuery,
+    CompiledList, DnsFilter, FilterAddresses, FilterOutput, Protection, ProtectionObservation,
+    UpstreamQuery,
 };
 use focus_analytics as analytics;
 use focus_core as core;

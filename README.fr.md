@@ -20,8 +20,9 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 | Notification à la fin d'une session, même application fermée | Écrit |
 | Courte présentation au premier lancement, français et anglais | Écrit |
 | Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
+| Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, pas encore testé sur un vrai téléphone |
 | État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
-| Liste de sites pour adultes, règles d'usage, habitudes | Non reliées à l'application |
+| Règles d'usage, habitudes | Non reliées à l'application |
 | Blocage d'applications, SOS | Pas commencé |
 
 **Elle ne bloque aucune application, et aucun filtre de sites n'est complet.**

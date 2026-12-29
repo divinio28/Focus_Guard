@@ -32,8 +32,8 @@ There are no dates. A milestone is finished when its features work, are tested a
 
 - [x] Local DNS filter with `VpnService` (`focus-protection`)
 - [x] User's own block and allow lists
-- [ ] Import of a personal list from a file, without network
-- [ ] Adult-domain lists with a compatible license
+- [x] Import of a personal list from a file, without network
+- [x] Adult-domain lists with a compatible license
 - [x] Honest status and diagnostics
 
 ## 5. Usage awareness
