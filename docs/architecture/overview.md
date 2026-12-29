@@ -19,7 +19,7 @@ The result comes back the same way as a `FocusSnapshot`, and Compose draws it.
 | --- | --- | --- |
 | `focus-core` | Sessions, goals, usage events, protection states | Read a clock, store data, contain user-facing text |
 | `focus-rules` | Evaluate rules the user wrote | Claim to predict behavior |
-| `focus-protection` | Decide whether to block a domain | Touch the network |
+| `focus-protection` | Decide whether to block a domain, read and answer DNS packets | Touch the network |
 | `focus-habits` | Progress without streaks | Treat a missing day as a failure |
 | `focus-analytics` | Daily and weekly focus totals | Know which apps or sites were used |
 | `focus-ffi` | Stable, validated interface for platforms | Contain domain logic |

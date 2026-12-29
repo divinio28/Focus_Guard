@@ -2,7 +2,7 @@
 
 Site blocking and per-app network cut. The study was done in December 2026 with a throwaway prototype on an Android 14 emulator. The prototype is not part of the repository.
 
-Only the decision logic in `focus-protection` exists so far. The app filters nothing yet.
+`focus-protection` holds the decision logic and reads DNS packets. The app filters nothing yet.
 
 ## Design
 
@@ -14,6 +14,36 @@ One local `VpnService`, whose rules are decided in Rust.
 | Apps cut (not decided yet) | All traffic, through a packet forwarder |
 
 Android applies its per-app lists to a whole VPN, so filtering sites for every app while cutting a few apps needs a forwarder. Whether to build it, and with which library, will be decided after the adult list is in, from measurements on a real phone. Until then, the DNS engine must stay independent of how packets arrive: it takes a DNS message and returns either an answer or "forward it", so that both routes can call it.
+
+## The DNS engine
+
+It works on bytes and knows no server address.
+
+| Message from an app | Result |
+| --- | --- |
+| Query for a blocked name | `NXDOMAIN`, for every record type |
+| Query for `use-application-dns.net` | `NXDOMAIN` |
+| Any other readable query | Forwarded unchanged |
+| Query that cannot be read | Error answer, never forwarded |
+| Not a query | Ignored |
+
+A name whose first labels are unusual, such as `two words.blocked.com`, is judged on its longest valid parent.
+
+`NXDOMAIN` for the canary is what makes Firefox leave its encrypted DNS off, according to [Mozilla](https://support.mozilla.org/kb/canary-domain-use-application-dnsnet). It has no effect on someone who turned encrypted DNS on themselves.
+
+`packet` reads and writes UDP over IPv4 and IPv6. `TcpMessages` splits a TCP stream into DNS messages.
+
+**Open point for the VPN.** The DNS server of a VPN receives raw packets, so answering over TCP also needs something that handles TCP segments. Nothing does yet. Android retries over TCP when an answer is truncated, so this has to be chosen with the VPN step: a TCP library limited to port 53, or code of our own.
+
+Both parsers have property tests, and fuzz targets in `crates/focus-protection/fuzz`:
+
+```sh
+cd crates/focus-protection
+cargo +nightly fuzz run traffic
+cargo +nightly fuzz run list
+```
+
+On Windows, the folder of `clang_rt.asan_dynamic-x86_64.dll`, from the Visual Studio build tools, must be on `PATH`. CI does not run them.
 
 ## What the prototype showed
 
