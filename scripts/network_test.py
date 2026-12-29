@@ -27,7 +27,6 @@ from protection_test import (
 from smoke_test import SmokeError, adb, app_text, tap, wait_for
 
 SECONDS = 180
-OUTAGE_SECONDS = 30
 # Delay and loss are put on what the device sends: a delay adds that much to each exchange.
 PROFILES = [
     ("latency 2 s", "delay 2000ms 200ms"),
@@ -36,7 +35,8 @@ PROFILES = [
     ("loss 30 %", "delay 200ms loss 30%"),
     ("2G", "delay 800ms 300ms loss 2% rate 50kbit"),
 ]
-OUTAGES = f"outages of {OUTAGE_SECONDS} s"
+# Cut for so long, then back for as long, again and again.
+OUTAGES = [("outages of 30 s", 30), ("outages of 2 min", 120)]
 
 
 class Inconclusive(Exception):
@@ -107,18 +107,20 @@ def lookups(seconds):
     )
 
 
-def measure(name, rule):
+def measure(rule, outage=None):
     """Returns how many times the VPN went away while the network was bad."""
     removals = 0
     up = True
-    traffic = lookups(SECONDS)
+    seconds = SECONDS if outage is None else max(SECONDS, 2 * outage)
+    traffic = lookups(seconds)
     start = time.monotonic()
     broken = None
     try:
-        while time.monotonic() - start < SECONDS:
-            if rule is None:
-                # Outages: cut for a while, then normal for as long.
-                cut = int((time.monotonic() - start) // OUTAGE_SECONDS) % 2 == 0
+        if outage is None:
+            shape(rule)
+        while time.monotonic() - start < seconds:
+            if outage is not None:
+                cut = int((time.monotonic() - start) // outage) % 2 == 0
                 if cut != broken:
                     shape("loss 100%" if cut else None)
                     broken = cut
@@ -171,9 +173,11 @@ def run(apk, package):
     turn_on()
     expect(["a.neverssl.com"], False, "a listed site is refused")
     results = []
-    for name, rule in [*PROFILES, (OUTAGES, None)]:
+    cases = [(name, rule, None) for name, rule in PROFILES]
+    cases += [(name, None, seconds) for name, seconds in OUTAGES]
+    for name, rule, outage in cases:
         print(f"profile: {name}", flush=True)
-        results.append((name, measure(name, rule)))
+        results.append((name, measure(rule, outage)))
         print(f"{name}: {results[-1][1]} unjustified removal(s)", flush=True)
         # A removed VPN comes back by itself after half a minute.
         settle()

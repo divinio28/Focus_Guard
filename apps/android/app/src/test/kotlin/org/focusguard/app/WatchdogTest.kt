@@ -40,8 +40,11 @@ class WatchdogTest {
         assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 8_000))
         fail(1, 2_000)
         // Android has not had the time to take its verdict back.
-        assertEquals(Verdict.FINE, watchdog.judge(true, true, 20_000))
-        assertEquals(Verdict.REMOVE, watchdog.judge(true, true, 23_000))
+        // Asked a second time, halfway.
+        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 28_000))
+        // A network cut for half a minute must not get the filter removed.
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 38_000))
+        assertEquals(Verdict.REMOVE, watchdog.judge(true, true, 48_000))
     }
 
     @Test

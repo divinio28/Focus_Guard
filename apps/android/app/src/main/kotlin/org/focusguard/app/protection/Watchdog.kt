@@ -18,10 +18,14 @@ private const val SILENT_PROBES = 2
 private const val DOUBTFUL_LOOKUPS = 2
 private const val FAILED_LOOKUPS = 3
 private const val FAILING_FOR_MS = 10_000L
-/** How long Android gets to take its verdict back before the filter is blamed. */
-private const val VERDICT_WAIT_MS = 15_000L
+/**
+ * How long the silence has to outlast Android's verdict before the filter is blamed. Android was
+ * measured to still call a cut network working after 25 seconds, so it is asked twice.
+ */
+private const val VERDICT_WAIT_MS = 40_000L
+private const val SECOND_ASK_MS = 20_000L
 /** A verdict asked for longer ago than this is asked for again. */
-private const val VERDICT_FRESH_MS = 60_000L
+private const val VERDICT_FRESH_MS = 90_000L
 
 /**
  * Whether the DNS servers of the network still answer what the filter passes on. Fed by
@@ -90,6 +94,7 @@ class Watchdog(private val upstream: UpstreamHealth) {
     private var answers = 0L
     private var networkWorked = true
     private var checkedAt: Long? = null
+    private var askedTwice = false
 
     /** Call after each probe. [networkWorks] is Android's own verdict on the network. */
     fun judge(filterAnswered: Boolean, networkWorks: Boolean, now: Long): Verdict {
@@ -116,8 +121,12 @@ class Watchdog(private val upstream: UpstreamHealth) {
         if (checked == null || now - checked > VERDICT_FRESH_MS) {
             if (upstream.doubtful()) {
                 checkedAt = now
+                askedTwice = false
                 return Verdict.CHECK_NETWORK
             }
+        } else if (!askedTwice && now - checked >= SECOND_ASK_MS && upstream.doubtful()) {
+            askedTwice = true
+            return Verdict.CHECK_NETWORK
         } else if (now - checked >= VERDICT_WAIT_MS && upstream.stalled(now)) {
             return Verdict.REMOVE
         }
