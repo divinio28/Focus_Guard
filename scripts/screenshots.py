@@ -150,11 +150,6 @@ def scrolled_shot(name, language, text):
     shot(name, language)
 
 
-def scrolled_shot(name, language, text):
-    reach(words(text, language))
-    shot(name, language)
-
-
 def take_all(language):
     page("nav_settings", language)
     top()
