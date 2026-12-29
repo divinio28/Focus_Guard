@@ -4,6 +4,12 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.SystemClock
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ActivityScenario
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.focusguard.app.focus.AndroidSessionAlarm
@@ -14,17 +20,23 @@ import org.focusguard.app.history.HistoryDatabase
 import org.focusguard.app.notifications.SessionEndReceiver
 import org.focusguard.engine.RustFocusSessionEngine
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SessionEndTest {
+    @get:Rule val compose = createEmptyComposeRule()
+
     private val context = RuntimeEnvironment.getApplication()
     private val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
@@ -64,5 +76,27 @@ class SessionEndTest {
         assertEquals(123_000L, alarms.scheduledAlarms.single().triggerAtMs)
         alarm.cancel()
         assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    @Test
+    @Config(sdk = [31], qualifiers = "en")
+    fun `refused exact alarms give an approximate one, and the screen says so`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+
+        AndroidSessionAlarm(context).schedule("a", 123_000)
+
+        val scheduled = alarms.scheduledAlarms.single()
+        assertEquals(123_000L, scheduled.triggerAtMs)
+        assertTrue(scheduled.isAllowWhileIdle)
+        assertNotEquals("the alarm is exact", 0L, scheduled.windowLengthMs)
+
+        pastFirstLaunch()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            compose.onNodeWithText("Focus").performClick()
+            compose
+                .onNodeWithText(context.getString(R.string.notification_late))
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
     }
 }
