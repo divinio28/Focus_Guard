@@ -1,0 +1,79 @@
+# Protection: study and design
+
+Site blocking and per-app network cut. The study was done in December 2026 with a throwaway prototype on an Android 14 emulator. The prototype is not part of the repository.
+
+Only the decision logic in `focus-protection` exists so far. The app filters nothing yet.
+
+## Design
+
+One local `VpnService`, whose rules are decided in Rust.
+
+| Situation | What goes through the VPN |
+| --- | --- |
+| Sites only | DNS requests |
+| Apps cut (not decided yet) | All traffic, through a packet forwarder |
+
+Android applies its per-app lists to a whole VPN, so filtering sites for every app while cutting a few apps needs a forwarder. Whether to build it, and with which library, will be decided after the adult list is in, from measurements on a real phone. Until then, the DNS engine must stay independent of how packets arrive: it takes a DNS message and returns either an answer or "forward it", so that both routes can call it.
+
+## What the prototype showed
+
+- A blocked domain and its subdomains stop resolving; others still do.
+- With a forwarder, filtering and cutting one app work together, for TCP and UDP.
+- Connections opened before the VPN is set up are destroyed, for every app, each time the VPN is reconfigured.
+- Filtering survived switching between Wi-Fi and mobile data, and airplane mode.
+- Launchable apps can be listed with a `<queries>` element, without `QUERY_ALL_PACKAGES`.
+- Throughput was unchanged with DNS only, and about 30% lower through the forwarder. This is an emulator figure.
+- Per-app cut needs `getConnectionOwnerUid`, added in Android 10. Site filtering does not.
+
+Not tested: a real phone, battery use, other Android versions, IPv6, DNS over TCP, a full browser's encrypted DNS, HTTP/3, long runs, and malformed packets against the forwarder.
+
+## Limits
+
+| Situation | Effect | Can the app tell? |
+| --- | --- | --- |
+| Strict private DNS, DNS-only route | No name resolves at all | Yes, from `LinkProperties` |
+| Strict private DNS, forwarder | The filter is bypassed | Yes |
+| App with its own DNS resolver | The filter is bypassed | Generally not |
+| Address already known, DNS-only route | Traffic passes | No |
+| VPN process dies | Traffic is unfiltered; it did not restart within 50 s | Only when the app runs again |
+| Another VPN takes over | Ours is revoked | Yes, `onRevoke` |
+| Reboot without always-on VPN | Consent had been withdrawn (seen twice on the emulator) | Yes |
+| Always-on VPN | Started at boot and restarted after a crash | Not tested |
+| "Block connections without VPN" | No internet at all while the VPN is down | Not tested |
+
+## Requirements for the next steps
+
+- Keep the DNS servers of the user's network and add none. Nothing is logged.
+- Handle IPv6 and DNS over TCP.
+- Answer the canary domain `use-application-dns.net` so Firefox does not turn on its own encrypted DNS.
+- If strict private DNS is turned on while filtering, stop the filter cleanly and tell the user, without cutting the internet.
+- If the filter fails, try to restart it. A periodic check notifies the user if protection stopped.
+- When the filter cannot run, traffic passes and the user is warned. Always-on VPN is offered, not imposed.
+- Show "active" only when the VPN is established, a probe name is blocked by our filter and strict private DNS is off. Never promise complete blocking.
+- The pull request that adds the `INTERNET` permission also updates every text saying the app has no internet access.
+- Per-app cut is offered from Android 10; site filtering on every supported version.
+
+## Google Play
+
+The [VpnService policy](https://support.google.com/googleplay/android-developer/answer/12564964) lists allowed uses whose wording assumes a remote server. A local-only VPN is not addressed. GitHub releases come first; ask Play support before aiming for the store.
+
+## Adult-domain list
+
+A list is compiled into sorted 64-bit fingerprints (`DomainList`). Measured on a Windows PC, against the 347 legitimate sites in `crates/focus-protection/tests/false_positives.rs`:
+
+| List | Entries | Memory, compact | Memory, set of strings | Compressed, compact | Legitimate sites blocked |
+| --- | --- | --- | --- | --- | --- |
+| OISD NSFW | 510,032 | 4.1 MB | 34.5 MB | 3.9 MB | 0 |
+| HaGeZi NSFW | 314,423 | 2.5 MB | 17.8 MB | 2.4 MB | 2 (sex education) |
+| StevenBlack porn-only | 76,855 | 0.6 MB | 4.5 MB | 0.6 MB | 0 |
+| Sinfonietta | 61,163 | 0.5 MB | 4.3 MB | 0.5 MB | 0 |
+
+A lookup took under 0.2 µs. No site blocked in this sample does not mean no false positives, and coverage of adult sites was not measured.
+
+### Licences
+
+**OISD** ([repository](https://github.com/sjhgvr/oisd)) is published under GPL-3.0, which can be combined with AGPL-3.0. Its [NSFW sources](https://oisd.nl/includedlists/nsfw) are more than 30 providers, of which the page labels a licence for only 3, and part of the list is extracted from third-party websites. The provenance of the whole list therefore cannot be established. The other providers' repositories were not checked one by one.
+
+**StevenBlack porn-only** ([repository](https://github.com/StevenBlack/hosts)) is built from six sources, and the project records a licence for each: MIT or CC BY 4.0. Both are compatible, CC BY 4.0 with attribution. These records were not checked in the upstream repositories.
+
+Which list to ship is still open. Whichever it is, the pull request that adds it must also add its notices, the source version used and the command that compiled it.
