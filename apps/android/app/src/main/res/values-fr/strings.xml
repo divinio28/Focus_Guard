@@ -52,6 +52,23 @@
     </plurals>
 
     <!-- Protection -->
+    <string name="apps_title">Couper des applications d\'Internet</string>
+    <string name="apps_needs_android_10">Il faut Android 10 ou plus récent\u00A0: les versions précédentes ne permettent pas à un VPN de savoir à quelle application appartient une connexion. Le blocage de sites fonctionne sur votre téléphone.</string>
+    <string name="apps_body">Faites une pause avec certaines applications\u00A0: elles perdent Internet, les autres le gardent. Ce n\'est pas parfait, et vous pouvez arrêter à tout moment.</string>
+    <string name="apps_choose">Choisir les applications (%1$d)</string>
+    <string name="apps_needs_protection">Activez d\'abord la protection.</string>
+    <string name="apps_during_focus">Pendant les sessions de focus</string>
+    <string name="apps_cut_now">Couper maintenant</string>
+    <string name="apps_stop">Arrêter la coupure</string>
+    <string name="apps_cutting">Les applications choisies sont coupées en ce moment.</string>
+    <string name="apps_failed">Les applications n\'ont pas pu être coupées. Internet fonctionne, et les sites restent filtrés.</string>
+    <string name="apps_ask_title">Avant de couper des applications</string>
+    <string name="apps_ask_body">Pendant la coupure, tout votre trafic passe par FOCUS GUARD, sur votre téléphone\u00A0:\n\n• Internet peut être plus lent\u00A0;\n• la batterie peut se vider plus vite\u00A0;\n• les connexions sont brièvement interrompues au début et à la fin\u00A0;\n• la recherche d\'appareils sur votre Wi-Fi peut ne plus fonctionner.\n\nRien n\'est journalisé ni envoyé.</string>
+    <string name="apps_pick_title">Applications à couper</string>
+    <string name="apps_never">Le téléphone, les messages, les urgences, les réglages et FOCUS GUARD ne sont jamais coupés.</string>
+    <string name="apps_done">Terminé</string>
+    <string name="diagnosis_apps_cut">Applications coupées en ce moment</string>
+    <string name="diagnosis_apps_chosen">Applications choisies</string>
     <string name="protection_adult_title">Sites pour adultes</string>
     <string name="protection_adult_body">Refuse environ %1$d adresses de sites pour adultes, d\'après une liste gardée dans l\'application. Elle ne les connaît pas tous, et vous pouvez ajouter une exception pour un site refusé par erreur.</string>
     <string name="protection_adult_sources">Liste\u00A0: StevenBlack/hosts (MIT), avec BigDargon, Clefspeare13 et Sinfonietta (MIT), brijrajparmar27 et Tiuxo (CC BY 4.0).</string>

@@ -28,6 +28,21 @@ class ProtectionStore(context: Context) {
         get() = preferences.getBoolean(ADULT_LIST, false)
         set(value) = preferences.edit().putBoolean(ADULT_LIST, value).apply()
 
+    /** The package names chosen to be cut. */
+    var cutApps: Set<String>
+        get() = read(CUT_APPS)
+        set(value) = write(CUT_APPS, value)
+
+    /** Cut until the user stops. */
+    var cutNow: Boolean
+        get() = preferences.getBoolean(CUT_NOW, false)
+        set(value) = preferences.edit().putBoolean(CUT_NOW, value).apply()
+
+    /** Cut while a focus session runs. */
+    var cutDuringFocus: Boolean
+        get() = preferences.getBoolean(CUT_DURING_FOCUS, false)
+        set(value) = preferences.edit().putBoolean(CUT_DURING_FOCUS, value).apply()
+
     val blocked: Set<String>
         get() = read(BLOCKED)
 
@@ -63,6 +78,9 @@ class ProtectionStore(context: Context) {
         const val REVOKED = "revoked"
         const val ALERTED = "alerted"
         const val ADULT_LIST = "adult_list"
+        const val CUT_APPS = "cut_apps"
+        const val CUT_NOW = "cut_now"
+        const val CUT_DURING_FOCUS = "cut_during_focus"
         const val BLOCKED = "blocked"
         const val ALLOWED = "allowed"
     }
