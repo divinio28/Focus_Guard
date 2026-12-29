@@ -55,6 +55,10 @@ def tunnel_up():
 
 def shown(text):
     screen = smoke_test.read_screen()
+    # A window about another app would hide the text for as long as it stays.
+    while screen and smoke_test.close_not_responding(screen):
+        time.sleep(1)
+        screen = smoke_test.read_screen()
     return bool(screen) and smoke_test.center(screen, text) is not None
 
 
