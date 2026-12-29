@@ -11,7 +11,7 @@ One local `VpnService`, whose rules are decided in Rust.
 | Situation | What goes through the VPN |
 | --- | --- |
 | Sites only | DNS requests |
-| Apps cut (not decided yet) | All traffic, through a packet forwarder |
+| Apps cut (put off) | All traffic, through a packet forwarder |
 
 Android applies its per-app lists to a whole VPN, so filtering sites for every app while cutting a few apps needs a forwarder. Whether to build it, and with which library, will be decided after the adult list is in, from measurements on a real phone. Until then, the DNS engine must stay independent of how packets arrive: it takes a DNS message and returns either an answer or "forward it", so that both routes can call it.
 
@@ -111,6 +111,8 @@ To trigger the periodic check by hand: `adb shell cmd jobscheduler run -f <packa
 - Per-app cut is offered from Android 10; site filtering on every supported version.
 
 ## The packet relay
+
+**Not in the published app.** Only a build made with `-Pfocusguard.appCut=true` can start it. In two emulator runs (Android 10 and 16), no lookup sent to the VPN was answered for minutes once apps were cut, the whole device with it, and the fallback below did not happen. The cause is not known yet. What follows describes the code that is kept.
 
 Cutting an app needs all of the device's traffic: Android gives no way to cut an app while taking only its lookups. So there are two regimes. With sites alone, the VPN takes the lookups and nothing else. While apps are being cut, it takes every packet, and the relay (`focus-protection::relay`) passes on what is not refused.
 

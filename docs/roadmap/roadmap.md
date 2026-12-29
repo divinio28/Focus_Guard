@@ -40,7 +40,7 @@ There are no dates. A milestone is finished when its features work, are tested a
 
 - [ ] Usage access, explained before it is requested
 - [ ] User-defined rules and reminders (`focus-rules`)
-- [x] Optional network cut for chosen apps, during a session or until stopped (from Android 10, under Domain protection)
+- [ ] Network cut for chosen apps (from Android 10). **Put off:** written, but not in the app. In two emulator runs, the relay it needs stopped answering and cut the whole device off the Internet, without falling back on its own. Offered again only once the cause is proven, a test fails without the fix, and 200 cycles pass on each Android version.
 - [ ] Test protection on a real phone. **Required before any beta.**
 
 ### Next batch: a pause when an app opens, and usage reminders

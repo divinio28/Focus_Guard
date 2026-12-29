@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.focusguard.app.BuildConfig
 import org.focusguard.app.R
 import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.protection.ProtectionStore
@@ -231,7 +232,7 @@ fun ProtectionScreen() {
                 changed()
             },
         )
-        AppCutCard(seen, state != ProtectionState.OFF, ::changed)
+        if (BuildConfig.APP_CUT) AppCutCard(seen, state != ProtectionState.OFF, ::changed)
         AdultListCard(::changed)
         PersonalListCard(::changed)
         AlwaysOnCard()
