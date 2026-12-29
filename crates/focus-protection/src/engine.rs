@@ -9,7 +9,7 @@
 
 mod tcp;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 
 use crate::dns::{self, Verdict};
@@ -26,6 +26,11 @@ pub const DEVICE_V6: Ipv6Addr = Ipv6Addr::new(0xfd00, 0xf0c5, 0, 0, 0, 0, 0, 1);
 pub const SERVER_V6: Ipv6Addr = Ipv6Addr::new(0xfd00, 0xf0c5, 0, 0, 0, 0, 0, 2);
 
 const DNS_PORT: u16 = 53;
+/// Names under this one are refused and remembered: the app asks for one to check
+/// that lookups really reach the filter. `.test` is reserved and resolves nowhere.
+pub const WITNESS_SUFFIX: &str = "focus-guard-witness.test";
+/// Witness names remembered.
+const MAX_WITNESSES: usize = 16;
 /// Queries waiting for the network's answer. Beyond this the oldest is forgotten.
 const MAX_PENDING: usize = 256;
 
@@ -67,6 +72,7 @@ pub struct Engine {
     tcp: tcp::Server,
     pending: BTreeMap<u64, Pending>,
     next_token: u64,
+    witnesses: VecDeque<String>,
 }
 
 impl Engine {
@@ -77,6 +83,7 @@ impl Engine {
             tcp: tcp::Server::new(seed, now_ms),
             pending: BTreeMap::new(),
             next_token: 0,
+            witnesses: VecDeque::new(),
         }
     }
 
@@ -140,8 +147,31 @@ impl Engine {
         self.tcp.next_tick(now_ms)
     }
 
+    /// Whether a query for this witness name reached the filter.
+    pub fn saw_witness(&self, name: &str) -> bool {
+        self.witnesses.iter().any(|seen| seen == name)
+    }
+
+    fn judge(&mut self, message: &[u8]) -> Verdict {
+        let verdict = dns::handle_query(&self.policy, message);
+        // Only a readable query can be a witness, whatever the user's lists say.
+        if matches!(verdict, Verdict::Drop) {
+            return verdict;
+        }
+        match dns::question_domain(message) {
+            Some(name) if is_witness(name.as_str()) => {
+                if self.witnesses.len() >= MAX_WITNESSES {
+                    self.witnesses.pop_front();
+                }
+                self.witnesses.push_back(name.as_str().to_owned());
+                Verdict::Answer(dns::name_error(message))
+            }
+            _ => verdict,
+        }
+    }
+
     fn udp(&mut self, output: &mut Output, app: SocketAddr, server: SocketAddr, message: &[u8]) {
-        match dns::handle_query(&self.policy, message) {
+        match self.judge(message) {
             Verdict::Answer(answer) => output.packets.extend(build_udp(server, app, &answer)),
             Verdict::Forward => {
                 let asker = Asker::Udp { app, server };
@@ -153,7 +183,7 @@ impl Engine {
 
     fn run_tcp(&mut self, output: &mut Output, now_ms: u64) {
         for (connection, message) in self.tcp.poll(now_ms) {
-            match dns::handle_query(&self.policy, &message) {
+            match self.judge(&message) {
                 Verdict::Answer(answer) => self.tcp.send(connection, &answer),
                 Verdict::Forward => {
                     let query = self.forward(Asker::Tcp(connection), message);
@@ -183,6 +213,11 @@ impl Engine {
             tcp,
         }
     }
+}
+
+fn is_witness(name: &str) -> bool {
+    name.strip_suffix(WITNESS_SUFFIX)
+        .is_some_and(|rest| rest.ends_with('.'))
 }
 
 fn is_server(address: SocketAddr) -> bool {

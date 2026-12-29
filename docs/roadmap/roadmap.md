@@ -34,7 +34,7 @@ There are no dates. A milestone is finished when its features work, are tested a
 - [x] User's own block and allow lists
 - [ ] Import of a personal list from a file, without network
 - [ ] Adult-domain lists with a compatible license
-- [ ] Honest status and diagnostics
+- [x] Honest status and diagnostics
 
 ## 5. Usage awareness
 

@@ -13,6 +13,16 @@ class ProtectionStore(context: Context) {
         get() = preferences.getBoolean(WANTED, false)
         set(value) = preferences.edit().putBoolean(WANTED, value).apply()
 
+    /** Another VPN, or the user in Android's settings, took ours away. */
+    var revoked: Boolean
+        get() = preferences.getBoolean(REVOKED, false)
+        set(value) = preferences.edit().putBoolean(REVOKED, value).apply()
+
+    /** The problem already notified, so that it is said once. */
+    var alerted: String?
+        get() = preferences.getString(ALERTED, null)
+        set(value) = preferences.edit().putString(ALERTED, value).apply()
+
     val blocked: Set<String>
         get() = read(BLOCKED)
 
@@ -45,6 +55,8 @@ class ProtectionStore(context: Context) {
 
     private companion object {
         const val WANTED = "wanted"
+        const val REVOKED = "revoked"
+        const val ALERTED = "alerted"
         const val BLOCKED = "blocked"
         const val ALLOWED = "allowed"
     }

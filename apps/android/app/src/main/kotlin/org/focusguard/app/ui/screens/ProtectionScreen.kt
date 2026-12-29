@@ -1,8 +1,14 @@
 package org.focusguard.app.ui.screens
 
+import android.Manifest
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.VpnService
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -30,12 +36,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.focusguard.app.R
-import org.focusguard.app.protection.FilterState
 import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.protection.ProtectionStore
 import org.focusguard.app.protection.ProtectionVpnService
+import org.focusguard.app.protection.Snapshot
+import org.focusguard.app.protection.UnderlyingNetworks
+import org.focusguard.app.protection.diagnosis
+import org.focusguard.app.protection.diagnosisSummary
+import org.focusguard.app.protection.protectionState
+import org.focusguard.app.protection.stateBody
+import org.focusguard.app.protection.stateTitle
 import org.focusguard.app.ui.components.FocusCard
 import org.focusguard.app.ui.components.FocusDialog
 import org.focusguard.app.ui.components.Heading
@@ -43,93 +56,154 @@ import org.focusguard.app.ui.components.MutedText
 import org.focusguard.app.ui.components.Page
 import org.focusguard.app.ui.components.PrimaryButton
 import org.focusguard.app.ui.components.SecondaryButton
+import org.focusguard.app.ui.components.rememberNotificationsAsked
+import org.focusguard.app.ui.components.shouldAskForNotifications
+import org.focusguard.engine.ProtectionState
 
-/** Title of the card that says what the filter is doing. */
-internal fun filterTitle(state: FilterState): Int =
-    when (state) {
-        FilterState.STOPPED -> R.string.protection_off_title
-        FilterState.STARTING -> R.string.protection_starting_title
-        FilterState.RUNNING -> R.string.protection_running_title
-        FilterState.FAILED -> R.string.protection_failed_title
+private fun send(context: Context, action: String) {
+    val intent = ProtectionVpnService.intent(context, action)
+    if (action == ProtectionVpnService.ACTION_START ||
+        action == ProtectionVpnService.ACTION_RESTART
+    ) {
+        context.startForegroundService(intent)
+    } else {
+        context.startService(intent)
     }
-
-/** What that state means for the user. */
-internal fun filterBody(state: FilterState): Int =
-    when (state) {
-        FilterState.STOPPED -> R.string.protection_off_body
-        FilterState.STARTING -> R.string.protection_starting_body
-        FilterState.RUNNING -> R.string.protection_running_body
-        FilterState.FAILED -> R.string.protection_failed_body
-    }
-
-private fun start(context: Context) {
-    context.startForegroundService(
-        ProtectionVpnService.intent(context, ProtectionVpnService.ACTION_START),
-    )
 }
+
+/** Strict private DNS, read from the networks as they are now. */
+private fun strictPrivateDns(context: Context): Boolean =
+    UnderlyingNetworks(context).apply { read() }.strictPrivateDns()
+
+private enum class Explanation { VPN, PRIVATE_DNS }
 
 @Composable
 fun ProtectionScreen() {
     val context = LocalContext.current
     val store = remember { ProtectionStore(context) }
-    val state by ProtectionStatus.filter.collectAsStateWithLifecycle()
+    val seen by ProtectionStatus.observed.collectAsStateWithLifecycle()
     var blocked by remember { mutableStateOf(store.blocked) }
     var allowed by remember { mutableStateOf(store.allowed) }
-    var explaining by rememberSaveable { mutableStateOf(false) }
+    var explaining by rememberSaveable { mutableStateOf<Explanation?>(null) }
+    val state = remember(seen) { protectionState(context, seen) }
+
+    val start = { send(context, ProtectionVpnService.ACTION_START) }
+    val notifications =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
+    // Warnings need the permission on Android 13 and later: asked once, after the consent.
+    val startAsking = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            shouldAskForNotifications(context)
+        ) {
+            rememberNotificationsAsked(context)
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            start()
+        }
+    }
     val consent =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == Activity.RESULT_OK) start(context)
+            if (it.resultCode == Activity.RESULT_OK) startAsking()
         }
+    val turnOn = {
+        when {
+            strictPrivateDns(context) -> explaining = Explanation.PRIVATE_DNS
+            // Explained before Android asks, never after.
+            VpnService.prepare(context) != null -> explaining = Explanation.VPN
+            else -> startAsking()
+        }
+    }
+
+    LifecycleResumeEffect(Unit) {
+        if (store.wanted && !store.revoked && ProtectionVpnService.alive) {
+            send(context, ProtectionVpnService.ACTION_CHECK)
+        }
+        onPauseOrDispose {}
+    }
 
     fun changed() {
         blocked = store.blocked
         allowed = store.allowed
-        if (ProtectionStatus.filter.value == FilterState.RUNNING) {
-            context.startService(
-                ProtectionVpnService.intent(context, ProtectionVpnService.ACTION_RELOAD),
-            )
-        }
+        if (ProtectionVpnService.alive) send(context, ProtectionVpnService.ACTION_RELOAD)
     }
 
-    if (explaining) {
-        FocusDialog(
-            title = stringResource(R.string.protection_ask_title),
-            onDismiss = { explaining = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        explaining = false
-                        VpnService.prepare(context)?.let(consent::launch) ?: start(context)
-                    },
-                ) {
-                    Text(stringResource(R.string.protection_continue))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { explaining = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        ) {
-            Text(stringResource(R.string.protection_ask_body))
-        }
+    when (explaining) {
+        Explanation.VPN ->
+            FocusDialog(
+                title = stringResource(R.string.protection_ask_title),
+                onDismiss = { explaining = null },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            explaining = null
+                            VpnService.prepare(context)?.let(consent::launch) ?: startAsking()
+                        },
+                    ) {
+                        Text(stringResource(R.string.protection_continue))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { explaining = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.protection_ask_body))
+            }
+        Explanation.PRIVATE_DNS ->
+            FocusDialog(
+                title = stringResource(R.string.protection_strict_title),
+                onDismiss = { explaining = null },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            explaining = null
+                            openNetworkSettings(context)
+                        },
+                    ) {
+                        Text(stringResource(R.string.protection_network_settings))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { explaining = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.protection_strict_help))
+            }
+        null -> Unit
     }
 
     Page {
         Heading(stringResource(R.string.nav_protection))
         FocusCard {
-            Heading(stringResource(filterTitle(state)), MaterialTheme.typography.titleMedium)
-            MutedText(stringResource(filterBody(state)))
-            if (state == FilterState.RUNNING || state == FilterState.STARTING) {
-                SecondaryButton(stringResource(R.string.protection_turn_off)) {
-                    context.startService(
-                        ProtectionVpnService.intent(context, ProtectionVpnService.ACTION_STOP),
-                    )
+            Heading(stringResource(stateTitle(state)), MaterialTheme.typography.titleMedium)
+            MutedText(stringResource(stateBody(state, seen)))
+            when (state) {
+                ProtectionState.OFF ->
+                    PrimaryButton(stringResource(R.string.protection_turn_on), turnOn)
+                ProtectionState.OTHER_VPN,
+                ProtectionState.TURNED_OFF,
+                ProtectionState.STOPPED,
+                ProtectionState.NEEDS_CONSENT,
+                ProtectionState.NOT_VERIFIED,
+                -> PrimaryButton(stringResource(R.string.protection_retry), turnOn)
+                ProtectionState.STRICT_PRIVATE_DNS -> {
+                    MutedText(stringResource(R.string.protection_strict_help))
+                    PrimaryButton(stringResource(R.string.protection_network_settings)) {
+                        openNetworkSettings(context)
+                    }
                 }
-            } else {
-                PrimaryButton(stringResource(R.string.protection_turn_on)) {
-                    // Explained before Android asks, never after.
-                    if (VpnService.prepare(context) == null) start(context) else explaining = true
+                ProtectionState.INTERNET_BLOCKED ->
+                    PrimaryButton(stringResource(R.string.protection_vpn_settings)) {
+                        openVpnSettings(context)
+                    }
+                ProtectionState.CHECKING, ProtectionState.ACTIVE -> Unit
+            }
+            if (state != ProtectionState.OFF) {
+                SecondaryButton(stringResource(R.string.protection_turn_off)) {
+                    send(context, ProtectionVpnService.ACTION_STOP)
                 }
             }
         }
@@ -157,12 +231,43 @@ fun ProtectionScreen() {
                 changed()
             },
         )
+        DiagnosisCard(seen)
         FocusCard {
             Heading(
                 stringResource(R.string.protection_limits_title),
                 MaterialTheme.typography.titleMedium,
             )
             MutedText(stringResource(R.string.protection_limits_body))
+        }
+    }
+}
+
+private fun openNetworkSettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+}
+
+private fun openVpnSettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+}
+
+@Composable
+private fun DiagnosisCard(seen: Snapshot) {
+    val context = LocalContext.current
+    val lines = remember(seen) { diagnosis(context, seen) }
+    FocusCard {
+        Heading(
+            stringResource(R.string.diagnosis_title),
+            MaterialTheme.typography.titleMedium,
+        )
+        lines.forEach { (label, value) ->
+            MutedText(stringResource(R.string.diagnosis_line, label, value))
+        }
+        SecondaryButton(stringResource(R.string.diagnosis_copy)) {
+            context
+                .getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(
+                    ClipData.newPlainText("FOCUS GUARD", diagnosisSummary(context, seen)),
+                )
         }
     }
 }

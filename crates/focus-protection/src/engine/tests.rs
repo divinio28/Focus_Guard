@@ -75,6 +75,20 @@ fn answers_and_forwards_over_udp_on_both_families() {
 }
 
 #[test]
+fn remembers_the_witness_it_refused() {
+    let (app, server) = udp_addresses(false);
+    let mut engine = Engine::new(policy_of(&[], &["focus-guard-witness.test"]), 7, 0);
+    let name = "a1b2.focus-guard-witness.test";
+    assert!(!engine.saw_witness(name));
+    let packet = build_udp(app, server, &query("A1B2.Focus-Guard-Witness.test", 1)).unwrap();
+    let output = engine.packet(&packet, 0);
+    assert!(output.queries.is_empty());
+    assert_eq!(parse_udp(&output.packets[0]).unwrap().payload[3] & 0x0f, 3);
+    assert!(engine.saw_witness(name));
+    assert!(!engine.saw_witness("other.focus-guard-witness.test"));
+}
+
+#[test]
 fn a_missing_or_foreign_answer_is_a_server_failure() {
     let (app, server) = udp_addresses(false);
     let asked = query("example.com", 2);

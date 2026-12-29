@@ -11,7 +11,7 @@ mod usage;
 
 pub use error::CoreError;
 pub use goal::DailyFocusGoal;
-pub use protection::{DegradedReason, ProtectionState};
+pub use protection::{DegradedReason, Observation, ProtectionState, Witness};
 pub use session::{
     FocusSession, MAX_PLANNED_MS, MIN_PLANNED_MS, SessionAction, SessionParts, SessionPhase,
     SessionSnapshot,

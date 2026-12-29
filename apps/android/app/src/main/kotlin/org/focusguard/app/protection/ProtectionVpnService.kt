@@ -9,7 +9,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.security.SecureRandom
+import kotlin.concurrent.thread
+import org.focusguard.app.R
 import org.focusguard.engine.SiteFilter
 
 private const val NOTIFICATION = 2
@@ -17,59 +21,242 @@ private const val NOTIFICATION = 2
 // Large enough for any answer a DNS server sends over UDP.
 private const val MTU = 4096
 
+/** Waits before setting the filter up again after it failed. */
+private val RETRY_DELAYS_MS = longArrayOf(1_000, 5_000, 30_000)
+
+/** Network changes arrive in bursts: act once they settle. */
+private const val SETTLE_MS = 700L
+private const val REVOKED_SETTLE_MS = 2_000L
+private const val WITNESS_ATTEMPTS = 3
+
 /**
  * The local VPN. Only the DNS servers it announces are routed into it, so other traffic never goes
  * through the app.
+ *
+ * It stays alive, without a VPN, while strict private DNS prevents filtering, and sets the VPN up
+ * again when that setting changes back.
  */
 class ProtectionVpnService : VpnService() {
     private lateinit var store: ProtectionStore
     private lateinit var networks: UnderlyingNetworks
+    private val handler = Handler(Looper.getMainLooper())
+    private val random = SecureRandom()
     private var tunnel: Tunnel? = null
+    private var failures = 0
+    private var checking = false
+    private var checkAgain = false
+    private val reevaluate = Runnable { evaluate() }
 
     override fun onCreate() {
         super.onCreate()
+        alive = true
         store = ProtectionStore(this)
-        networks = UnderlyingNetworks(this)
+        networks =
+            UnderlyingNetworks(this) {
+                handler.removeCallbacks(reevaluate)
+                handler.postDelayed(reevaluate, SETTLE_MS)
+            }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                store.wanted = false
-                shutDown(FilterState.STOPPED)
+                turnOff()
                 return START_NOT_STICKY
             }
             ACTION_RELOAD -> {
-                tunnel?.setRules(store.blocked, store.allowed) ?: stopSelf()
-                return START_STICKY
+                tunnel?.setRules(store.blocked, store.allowed)
+                return keepIfWanted()
+            }
+            ACTION_CHECK -> {
+                evaluate()
+                return keepIfWanted()
             }
             // The system restarts a killed service with no intent.
-            null ->
-                if (!store.wanted) {
+            null, ACTION_RESTART ->
+                if (!store.wanted || store.revoked) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+            // The user's button, or Android's always-on VPN.
+            else -> {
+                store.wanted = true
+                store.revoked = false
+                failures = 0
+            }
         }
-        // The user's button, or Android's always-on VPN.
-        store.wanted = true
         showNotification()
-        if (tunnel == null) start()
+        ProtectionCheckJob.schedule(this)
+        ProtectionGuardService.start(this)
+        networks.start()
+        evaluate()
         return START_STICKY
     }
 
     /** Another VPN took over, or the user disconnected ours in Android's settings. */
     override fun onRevoke() {
-        store.wanted = false
-        shutDown(FilterState.STOPPED)
+        // Starting again on our own would fight the other VPN.
+        store.revoked = true
+        ProtectionGuardService.stop(this)
+        closeTunnel()
+        // Another VPN shows up a moment after ours is revoked: wait before saying which it was.
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed(
+            {
+                report { Snapshot() }
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            },
+            REVOKED_SETTLE_MS,
+        )
     }
 
     override fun onDestroy() {
-        close()
+        alive = false
+        handler.removeCallbacksAndMessages(null)
+        closeTunnel()
+        networks.stop()
+        ProtectionStatus.report { Snapshot() }
         super.onDestroy()
     }
 
+    private fun keepIfWanted(): Int {
+        if (store.wanted && !store.revoked) return START_STICKY
+        stopSelf()
+        return START_NOT_STICKY
+    }
+
+    private fun turnOff() {
+        store.wanted = false
+        store.revoked = false
+        ProtectionCheckJob.cancel(this)
+        ProtectionGuardService.stop(this)
+        handler.removeCallbacksAndMessages(null)
+        closeTunnel()
+        report { Snapshot() }
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    /** Brings the VPN to what the settings allow, then checks that it works. */
+    private fun evaluate() {
+        if (!store.wanted || store.revoked) return
+        if (networks.strictPrivateDns()) {
+            // With it, a VPN that only takes lookups would stop every name from resolving.
+            closeTunnel()
+            report { it.copy(starting = false, tunnelUp = false, strictPrivateDns = true) }
+            return
+        }
+        if (tunnel == null) startTunnel() else verify()
+    }
+
+    private fun startTunnel() {
+        report { it.copy(starting = true, strictPrivateDns = false, witnessBlocked = null) }
+        try {
+            val vpn = establish()
+            if (vpn == null) {
+                // The consent is gone: nothing to retry.
+                report { it.copy(starting = false, tunnelUp = false) }
+                return
+            }
+            val filter =
+                SiteFilter(
+                    store.blocked,
+                    store.allowed,
+                    random.nextLong(),
+                    SystemClock.elapsedRealtime(),
+                )
+            // Reported from the reading thread, which closing waits for.
+            tunnel = Tunnel(vpn, filter, upstream()) { handler.post(::retry) }
+            report { it.copy(starting = false, tunnelUp = true) }
+            verify()
+        } catch (error: Exception) {
+            retry()
+        }
+    }
+
+    private fun retry() {
+        closeTunnel()
+        val delay = RETRY_DELAYS_MS.getOrNull(failures++)
+        if (delay != null) handler.postDelayed(reevaluate, delay)
+        report { it.copy(starting = delay != null, tunnelUp = false, witnessBlocked = null) }
+    }
+
+    /** Asks Android for a witness name: the filter must receive it and Android be refused. */
+    private fun verify() {
+        val current = tunnel ?: return
+        if (checking) {
+            checkAgain = true
+            return
+        }
+        if (networks.best() == null) {
+            report { it.copy(online = false, witnessBlocked = null) }
+            return
+        }
+        checking = true
+        report { it.copy(online = true) }
+        thread(name = "witness") {
+            var blocked = false
+            for (attempt in 1..WITNESS_ATTEMPTS) {
+                blocked = refused(current)
+                if (blocked || attempt == WITNESS_ATTEMPTS) break
+                Thread.sleep(1_000L * attempt)
+            }
+            handler.post {
+                checking = false
+                if (tunnel === current) {
+                    if (blocked) failures = 0
+                    // A network lost during the check explains a failure by itself.
+                    val online = blocked || networks.best() != null
+                    report {
+                        it.copy(online = online, witnessBlocked = blocked.takeIf { online })
+                    }
+                }
+                if (checkAgain) {
+                    checkAgain = false
+                    verify()
+                }
+            }
+        }
+    }
+
+    private fun refused(current: Tunnel): Boolean {
+        val name = SiteFilter.witnessName(random.nextLong())
+        return try {
+            InetAddress.getByName(name)
+            false
+        } catch (error: UnknownHostException) {
+            current.sawWitness(name)
+        }
+    }
+
+    /** Publishes what is seen, then updates the notifications to match. */
+    private fun report(change: (Snapshot) -> Snapshot) {
+        ProtectionStatus.report {
+            val changed = change(it)
+            changed.copy(
+                lockdown =
+                    changed.tunnelUp &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    isLockdownEnabled,
+                alwaysOn =
+                    if (changed.tunnelUp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        isAlwaysOn
+                    } else {
+                        null
+                    },
+                dnsServers = networks.best()?.second?.dnsServers?.size ?: 0,
+                ipv6 = networks.hasIpv6(),
+            )
+        }
+        val state = protectionState(this, ProtectionStatus.observed.value)
+        alertProtection(this, state)
+        if (store.wanted && !store.revoked) updateRunningNotification(this, NOTIFICATION, state)
+    }
+
     private fun showNotification() {
-        val notification = runningNotification(this)
+        val notification =
+            runningNotification(this, protectionState(this, ProtectionStatus.observed.value))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION,
@@ -81,31 +268,12 @@ class ProtectionVpnService : VpnService() {
         }
     }
 
-    private fun start() {
-        ProtectionStatus.filter.value = FilterState.STARTING
-        try {
-            networks.start()
-            val vpn = establish() ?: return shutDown(FilterState.FAILED)
-            val filter =
-                SiteFilter(
-                    store.blocked,
-                    store.allowed,
-                    SecureRandom().nextLong(),
-                    SystemClock.elapsedRealtime(),
-                )
-            tunnel = Tunnel(vpn, filter, upstream()) { fail() }
-            ProtectionStatus.filter.value = FilterState.RUNNING
-        } catch (error: Exception) {
-            shutDown(FilterState.FAILED)
-        }
-    }
-
     /** Null when Android's consent is missing. */
     private fun establish(): ParcelFileDescriptor? {
         val addresses = SiteFilter.addresses()
         val builder =
             Builder()
-                .setSession(getString(org.focusguard.app.R.string.app_name))
+                .setSession(getString(R.string.app_name))
                 .setMtu(MTU)
                 .addAddress(addresses.deviceV4, 32)
                 .addAddress(addresses.deviceV6, 128)
@@ -132,30 +300,25 @@ class ProtectionVpnService : VpnService() {
             },
         )
 
-    private fun fail() {
-        // Called from the reading thread, which closing waits for.
-        Handler(Looper.getMainLooper()).post { shutDown(FilterState.FAILED) }
-    }
-
-    private fun shutDown(state: FilterState) {
-        close()
-        ProtectionStatus.filter.value = state
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-    }
-
-    private fun close() {
+    private fun closeTunnel() {
         val running = tunnel ?: return
         tunnel = null
         running.close()
-        networks.stop()
-        ProtectionStatus.filter.value = FilterState.STOPPED
     }
 
     companion object {
         const val ACTION_START = "org.focusguard.app.protection.START"
         const val ACTION_STOP = "org.focusguard.app.protection.STOP"
         const val ACTION_RELOAD = "org.focusguard.app.protection.RELOAD"
+        const val ACTION_CHECK = "org.focusguard.app.protection.CHECK"
+
+        /** Starts again what stopped, without overriding a choice made since. */
+        const val ACTION_RESTART = "org.focusguard.app.protection.RESTART"
+
+        /** Whether the service exists in this process. */
+        @Volatile
+        var alive = false
+            private set
 
         fun intent(context: Context, action: String): Intent =
             Intent(context, ProtectionVpnService::class.java).setAction(action)

@@ -20,6 +20,7 @@ It is not a medical treatment and doesn't replace professional support.
 | Notification when a session ends, even with the app closed | Written |
 | Short introduction on first launch, French and English | Written |
 | Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
+| Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
 | Adult-site list, usage rules, habits | Not connected to the app |
 | Blocking apps, SOS | Not started |
 
@@ -47,7 +48,7 @@ See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 
 | Permission | Why |
 | --- | --- |
-| Notifications (Android 13 and later) | To say that a session has ended. Asked at the first session; the app works without it |
+| Notifications (Android 13 and later) | To say that a session has ended, or that protection stopped. Asked at the first session or activation; the app works without it |
 | Exact alarms (Android 12 and later) | To say it on time. Granted by Android; on Android 12 you can remove it |
 | Internet and network state | Protection only: to pass the lookups you haven't blocked to your network's usual DNS servers |
 | Foreground service | To keep the filter running, with a visible notification |

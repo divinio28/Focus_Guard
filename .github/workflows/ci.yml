@@ -110,6 +110,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          # With the default, Android's own system process can run out of memory mid-test.
+          heap-size: 512M
+          ram-size: 3072M
           script: python3 scripts/protection_test.py debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
       - uses: actions/upload-artifact@v7
         if: always()

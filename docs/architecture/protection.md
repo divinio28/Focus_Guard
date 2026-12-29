@@ -68,11 +68,30 @@ Not tested: a real phone, battery use, other Android versions, IPv6, DNS over TC
 | Strict private DNS, forwarder | The filter is bypassed | Yes |
 | App with its own DNS resolver | The filter is bypassed | Generally not |
 | Address already known, DNS-only route | Traffic passes | No |
-| VPN process dies | Traffic is unfiltered; it did not restart within 50 s | Only when the app runs again |
+| VPN process dies (low memory, crash) | Traffic is unfiltered for a few seconds: the guard service is restarted and sets the VPN up again (seen on Android 14) | Not needed |
+| The user force-stops the app | Traffic is unfiltered; nothing restarts, the periodic check is cancelled | When the app is opened |
 | Another VPN takes over | Ours is revoked | Yes, `onRevoke` |
 | Reboot without always-on VPN | Consent had been withdrawn (seen twice on the emulator) | Yes |
 | Always-on VPN | Started at boot and restarted after a crash | Not tested |
-| "Block connections without VPN" | No internet at all while the VPN is down | Not tested |
+| "Block connections without VPN" | No internet, even while the DNS-only filter runs: everything outside the VPN is refused (seen on Android 14) | Yes, `isLockdownEnabled` (Android 10) |
+
+## Real state
+
+The Rust core derives the state from what was observed (`ProtectionState::observe`). "Active" needs a VPN that is set up and a witness name, different each time, that Android fails to resolve and that the filter saw. A network change, a return to the app and the periodic check start a new verification.
+
+- Strict private DNS removes the VPN and keeps the service waiting; filtering resumes when the setting changes back.
+- A revoked VPN is never restarted on its own, which would fight the other VPN.
+- A failed filter is set up again after 1, 5 and 30 seconds.
+- A periodic job looks about every quarter of an hour, with a notification if protection stopped. Android may delay it, and a forced stop of the app cancels it.
+- "Replaced" is said only while a VPN that is not ours is active. Otherwise, after a revocation, "turned off".
+- `VpnService.prepare` is never called just to know the state while another VPN is active: with an agreement already given, it takes the VPN's place back and disconnects the other one.
+- Each problem is notified once, until it is solved or changes.
+
+## Why a guard service
+
+`START_STICKY` alone does not bring a VPN service back. When the process dies, the VPN interface disappears before the system has recorded the death. `Vpn.interfaceRemoved` then unbinds the service, meets a `DeadObjectException`, and the service is dropped from the list of services to restart, so no restart is scheduled. `ProtectionGuardService`, a started service that nothing binds, is restarted as usual and sets the VPN up again. Android delays repeated restarts longer each time, which the periodic job covers.
+
+To trigger the periodic check by hand: `adb shell cmd jobscheduler run -f <package> 1`.
 
 ## Requirements for the next steps
 

@@ -1,6 +1,9 @@
 package org.focusguard.app
 
+import android.app.NotificationManager
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.VpnService
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,10 +12,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
-import org.focusguard.app.protection.FilterState
 import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.protection.ProtectionStore
+import org.focusguard.app.protection.ProtectionVpnService
+import org.focusguard.app.protection.Snapshot
+import org.focusguard.app.protection.alertProtection
+import org.focusguard.app.protection.diagnosisSummary
+import org.focusguard.app.protection.protectionState
+import org.focusguard.app.protection.recoverProtection
+import org.focusguard.engine.ProtectionState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -21,6 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowVpnService
 
@@ -35,7 +47,7 @@ class ProtectionTest {
     @Before
     fun setUp() {
         pastFirstLaunch()
-        ProtectionStatus.filter.value = FilterState.STOPPED
+        ProtectionStatus.report { Snapshot() }
     }
 
     @Test
@@ -95,13 +107,105 @@ class ProtectionTest {
     }
 
     @Test
-    fun `never claims to protect when the filter stopped`() {
-        ProtectionStatus.filter.value = FilterState.FAILED
-        ActivityScenario.launch(MainActivity::class.java).use {
-            compose.onNodeWithText("Protection").performClick()
+    fun `says it is active only when the witness was refused`() {
+        ShadowVpnService.setPrepareResult(null)
+        val up = Snapshot(tunnelUp = true)
+        assertEquals(ProtectionState.OFF, protectionState(context, up))
 
-            compose.onNodeWithText("The filter stopped").assertExists()
-            compose.onNodeWithText("Turn on").assertExists()
+        ProtectionStore(context).wanted = true
+        assertEquals(ProtectionState.CHECKING, protectionState(context, up))
+        assertEquals(
+            ProtectionState.ACTIVE,
+            protectionState(context, up.copy(witnessBlocked = true)),
+        )
+        assertEquals(
+            ProtectionState.NOT_VERIFIED,
+            protectionState(context, up.copy(witnessBlocked = false)),
+        )
+        // A refusal seen before the VPN went away proves nothing now.
+        assertEquals(
+            ProtectionState.STOPPED,
+            protectionState(context, Snapshot(witnessBlocked = true)),
+        )
+        assertEquals(
+            ProtectionState.STRICT_PRIVATE_DNS,
+            protectionState(context, up.copy(witnessBlocked = true, strictPrivateDns = true)),
+        )
+        ProtectionStore(context).revoked = true
+        assertEquals(
+            ProtectionState.TURNED_OFF,
+            protectionState(context, up.copy(witnessBlocked = true)),
+        )
+    }
+
+    @Test
+    fun `warns once when protection stops, and again for another reason`() {
+        val manager =
+            shadowOf(context.getSystemService(NotificationManager::class.java))
+        alertProtection(context, ProtectionState.STOPPED)
+        assertEquals(1, manager.size())
+        context.getSystemService(NotificationManager::class.java).cancelAll()
+        alertProtection(context, ProtectionState.STOPPED)
+        assertEquals(0, manager.size())
+        alertProtection(context, ProtectionState.TURNED_OFF)
+        assertEquals(1, manager.size())
+        alertProtection(context, ProtectionState.ACTIVE)
+        assertEquals(0, manager.size())
+    }
+
+    @Test
+    fun `the copied diagnosis names no site`() {
+        ProtectionStore(context).apply {
+            wanted = true
+            block("secret-site.example")
+            allow("private-exception.example")
         }
+
+        val summary = diagnosisSummary(context, Snapshot(tunnelUp = true, dnsServers = 2))
+
+        assertFalse(summary.contains("example"))
+        assertTrue(summary.contains("2"))
+    }
+
+    @Test
+    fun `brings back protection that is wanted and gone`() {
+        ShadowVpnService.setPrepareResult(null)
+        ProtectionStore(context).wanted = true
+
+        recoverProtection(context)
+
+        assertEquals(
+            ProtectionVpnService.ACTION_RESTART,
+            shadowOf(context).nextStartedService.action,
+        )
+    }
+
+    @Test
+    fun `does not restart after the VPN was taken away`() {
+        ShadowVpnService.setPrepareResult(null)
+        ProtectionStore(context).apply {
+            wanted = true
+            revoked = true
+        }
+
+        recoverProtection(context)
+
+        assertNull(shadowOf(context).nextStartedService)
+        assertEquals(ProtectionState.TURNED_OFF, protectionState(context, Snapshot()))
+    }
+
+    @Test
+    fun `says replaced only when another VPN is active`() {
+        ProtectionStore(context).apply {
+            wanted = true
+            revoked = true
+        }
+        val capabilities = ShadowNetworkCapabilities.newInstance()
+        shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        @Suppress("DEPRECATION")
+        shadowOf(manager).setNetworkCapabilities(manager.allNetworks.first(), capabilities)
+
+        assertEquals(ProtectionState.OTHER_VPN, protectionState(context, Snapshot()))
     }
 }

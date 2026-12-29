@@ -46,6 +46,16 @@
             </intent-filter>
         </service>
 
+        <!-- Restarted by Android after the process died, to bring the VPN back. -->
+        <service
+            android:name=".protection.ProtectionGuardService"
+            android:exported="false" />
+
+        <service
+            android:name=".protection.ProtectionCheckJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name=".notifications.SessionEndReceiver"
             android:exported="false" />

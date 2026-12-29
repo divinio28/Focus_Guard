@@ -28,6 +28,11 @@ private fun preferences(context: Context) =
 
 private fun notificationsAsked(context: Context) = preferences(context).getBoolean("asked", false)
 
+/** The question is put only once, wherever it was. */
+fun rememberNotificationsAsked(context: Context) {
+    preferences(context).edit().putBoolean("asked", true).apply()
+}
+
 /** True until the one time the app explains and asks, on Android 13 and later. */
 fun shouldAskForNotifications(context: Context): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -40,7 +45,7 @@ fun shouldAskForNotifications(context: Context): Boolean =
 fun NotificationPrompt(onClose: () -> Unit) {
     val context = LocalContext.current
     val remember = {
-        preferences(context).edit().putBoolean("asked", true).apply()
+        rememberNotificationsAsked(context)
         onClose()
     }
     val request =
