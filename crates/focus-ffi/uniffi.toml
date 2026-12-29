@@ -1,2 +1,4 @@
 [bindings.kotlin]
 package_name = "org.focusguard.ffi"
+# Without it, objects call java.lang.ref.Reference.reachabilityFence, which Android 8 lacks.
+java_8_compatible = true
