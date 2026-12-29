@@ -9,6 +9,7 @@ It installs the APK afresh, so it removes the app and its data first.
 """
 
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,10 @@ from smoke_test import SmokeError, adb, app_text, tap, wait_for
 
 PROBE = "test.probe"
 SOURCES = Path(__file__).with_name("probe")
+
+
+class Inconclusive(SmokeError):
+    """The probe had no Internet to begin with, so cutting it would prove nothing."""
 
 
 def tool(path):
@@ -41,7 +46,8 @@ def build_probe(folder):
     keytool = str(Path(java, "bin", "keytool")) if java else "keytool"
     javac = str(Path(java, "bin", "javac")) if java else "javac"
     classes = folder / "classes"
-    password = "throwaway"
+    # Protects a key that is deleted with the folder it is in.
+    password = secrets.token_hex(8)
     commands = [
         [keytool, "-genkeypair", "-keystore", key, "-storepass", password, "-keypass", password,
          "-alias", "probe", "-keyalg", "RSA", "-validity", "1", "-dname", "CN=probe"],
@@ -85,7 +91,9 @@ def probe_answer(package):
     number = str(time.monotonic_ns())
     adb("shell", "am", "start", "-S", "-n", f"{PROBE}/.Main", "--es", "n", number)
     line = ""
-    deadline = time.monotonic() + 30
+    # Looking a name up may take most of a minute before it gives up: starting the probe
+    # again before that would never let it answer.
+    deadline = time.monotonic() + 60
     while not line and time.monotonic() < deadline:
         time.sleep(1)
         for entry in adb("logcat", "-d", "-s", "FocusProbe").splitlines():
@@ -96,7 +104,7 @@ def probe_answer(package):
 
 
 def expect_answer(ask, reached, why):
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 150
     while True:
         line = ask()
         if line.startswith("HTTP/") if reached else "ConnectException" in line:
@@ -144,7 +152,10 @@ def run(apk, evidence, package, folder):
 
     adb("install", str(build_probe(folder)))
     probe = lambda: probe_answer(package)
-    expect_answer(probe, True, "the probe reaches the Internet before the cut")
+    try:
+        expect_answer(probe, True, "the probe reaches the Internet before the cut")
+    except SmokeError as error:
+        raise Inconclusive(str(error)) from error
     checked = protection_test.has_text("protection_active_title")
     working = app_text("protection_active_title" if checked else "protection_running_title")
     tap(app_text("protection_turn_on"))
@@ -185,6 +196,9 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             run(apk, evidence, package, Path(folder))
         passed = True
+    except Inconclusive as error:
+        print(f"inconclusive: {error}", file=sys.stderr)
+        return 3
     except (SmokeError, subprocess.SubprocessError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

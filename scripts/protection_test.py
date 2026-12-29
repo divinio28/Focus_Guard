@@ -40,10 +40,17 @@ def resolves(name):
 
 def expect(names, resolved, why):
     for name in names:
-        deadline = time.monotonic() + 30
-        while resolves(name) is not resolved:
+        # Longer than a check needs: the network of a fresh emulator takes a while.
+        deadline = time.monotonic() + 60
+        while True:
+            try:
+                if resolves(name) is resolved:
+                    break
+                failure = f"{why}: {name} should {'' if resolved else 'not '}resolve"
+            except SmokeError as error:
+                failure = str(error)
             if time.monotonic() > deadline:
-                raise SmokeError(f"{why}: {name} should {'' if resolved else 'not '}resolve")
+                raise SmokeError(failure)
             time.sleep(2)
     print(f"ok: {why}")
 
@@ -122,6 +129,11 @@ def answer_dialogs(until):
             if position:
                 adb("shell", "input", "tap", str(position[0]), str(position[1]))
                 break
+        else:
+            # A field that kept the focus may have pushed the state out of sight: go back up.
+            width, height = map(int, adb("shell", "wm", "size").split()[-1].split("x"))
+            x, top, bottom = str(width // 2), str(height * 40 // 100), str(height * 70 // 100)
+            adb("shell", "input", "swipe", x, top, x, bottom, "300")
         time.sleep(1)
     raise SmokeError(f"'{until}' did not appear")
 

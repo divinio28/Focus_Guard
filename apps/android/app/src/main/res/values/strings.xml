@@ -51,6 +51,9 @@
     </plurals>
 
     <!-- Protection -->
+    <string name="protection_boot_stopped">Protection has stopped. Open FOCUS GUARD to turn it back on.</string>
+    <string name="settings_boot_title">After the phone restarts</string>
+    <string name="settings_boot_body">FOCUS GUARD asks Android to let it start with your phone, only to take up protection you had left on and to pause a focus session that was running. If you had turned protection off, nothing starts.</string>
     <string name="apps_title">Cut apps off the Internet</string>
     <string name="apps_needs_android_10">This needs Android 10 or later: earlier versions don\'t let a VPN know which app a connection belongs to. Site blocking works on your phone.</string>
     <string name="apps_body">Take a break from chosen apps: they lose the Internet, the others keep it. It isn\'t perfect, and you can stop at any time.</string>
@@ -80,6 +83,8 @@
     <string name="protection_import_remove">Remove the imported list</string>
     <string name="diagnosis_adult_list">Adult-site list</string>
     <string name="diagnosis_personal_list">Imported sites</string>
+    <string name="protection_always_on_title">Permanent VPN (optional)</string>
+    <string name="protection_always_on_body">After a restart, Android may ask for your agreement again: open the app to check. To have the filter start by itself, you can open the VPN settings, then FOCUS GUARD, and turn on “Always-on VPN”.\n\nNever turn on “Block connections without VPN”: it would cut your internet.\n\nTo stop protection for good, turn “Always-on VPN” off as well.</string>
     <string name="protection_off_title">Protection is off</string>
     <string name="protection_off_body">No site is filtered. Turn it on whenever you like.</string>
     <string name="protection_consent_title">Your agreement is needed</string>

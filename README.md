@@ -54,6 +54,7 @@ See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 | Notifications (Android 13 and later) | To say that a session has ended, or that protection stopped. Asked at the first session or activation; the app works without it |
 | Exact alarms (Android 12 and later) | To say it on time. Granted by Android; on Android 12 you can remove it |
 | Internet and network state | Protection only: to pass what you haven't blocked. Sites: the lookups, to your network's usual DNS servers. While apps are cut: the traffic of the other apps, to where they send it |
+| Start at boot | Only to take up protection you had left on, and to pause a session that was running |
 | Foreground service | To keep the filter running, with a visible notification |
 | VPN, asked by Android when you turn protection on | To see the requests for site addresses, and all traffic while apps are cut, on the phone |
 

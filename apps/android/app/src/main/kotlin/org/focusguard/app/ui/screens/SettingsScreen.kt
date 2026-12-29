@@ -53,6 +53,13 @@ fun SettingsScreen(language: AppLanguage, onLanguageChange: (AppLanguage) -> Uni
         }
         FocusCard {
             Heading(
+                stringResource(R.string.settings_boot_title),
+                MaterialTheme.typography.titleMedium,
+            )
+            MutedText(stringResource(R.string.settings_boot_body))
+        }
+        FocusCard {
+            Heading(
                 stringResource(R.string.settings_about),
                 MaterialTheme.typography.titleMedium,
             )

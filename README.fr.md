@@ -54,6 +54,7 @@ Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 | Notifications (Android 13 et plus) | Pour signaler la fin d'une session, ou l'arrêt de la protection. Demandée à la première session ou activation ; l'application fonctionne sans |
 | Alarmes exactes (Android 12 et plus) | Pour la signaler à l'heure. Accordée par Android ; sur Android 12, vous pouvez la retirer |
 | Internet et état du réseau | Protection seulement : transmettre ce que vous n'avez pas bloqué. Sites : les demandes d'adresses, aux serveurs DNS habituels de votre réseau. Pendant la coupure d'applications : le trafic des autres applications, vers sa destination |
+| Lancement au démarrage | Seulement pour reprendre la protection laissée active, et mettre en pause une session en cours |
 | Service au premier plan | Garder le filtre en marche, avec une notification visible |
 | VPN, demandé par Android quand vous activez la protection | Voir les demandes d'adresses de sites, et tout le trafic pendant la coupure d'applications, dans le téléphone |
 

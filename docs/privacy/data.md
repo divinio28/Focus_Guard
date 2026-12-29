@@ -32,6 +32,7 @@ For protection:
 | `INTERNET` | Pass allowed lookups to the network's DNS servers, and the other apps' traffic while apps are cut | Granted at installation |
 | `ACCESS_NETWORK_STATE` | Know which servers those are | Granted at installation |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED` | Keep the filter running with a visible notification | Granted at installation |
+| `RECEIVE_BOOT_COMPLETED` | After the phone starts, only to take up protection you had left on and to pause a session that was running. If protection was off, nothing starts | Granted at installation |
 | VPN consent (`BIND_VPN_SERVICE`) | Receive the requests for site addresses, and all traffic while apps are cut | Explained, then asked by Android when you turn protection on. Can be withdrawn at any time |
 
 These say that a session has ended. `POST_NOTIFICATIONS` also serves to warn that protection stopped:

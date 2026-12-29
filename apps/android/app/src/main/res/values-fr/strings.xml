@@ -52,6 +52,9 @@
     </plurals>
 
     <!-- Protection -->
+    <string name="protection_boot_stopped">La protection est arrêtée. Ouvrez FOCUS GUARD pour la réactiver.</string>
+    <string name="settings_boot_title">Au redémarrage du téléphone</string>
+    <string name="settings_boot_body">FOCUS GUARD demande à Android de pouvoir démarrer avec le téléphone, seulement pour reprendre la protection que vous aviez laissée active et mettre en pause une session de focus en cours. Si vous aviez arrêté la protection, rien ne démarre.</string>
     <string name="apps_title">Couper des applications d\'Internet</string>
     <string name="apps_needs_android_10">Il faut Android 10 ou plus récent\u00A0: les versions précédentes ne permettent pas à un VPN de savoir à quelle application appartient une connexion. Le blocage de sites fonctionne sur votre téléphone.</string>
     <string name="apps_body">Faites une pause avec certaines applications\u00A0: elles perdent Internet, les autres le gardent. Ce n\'est pas parfait, et vous pouvez arrêter à tout moment.</string>
@@ -81,6 +84,8 @@
     <string name="protection_import_remove">Retirer la liste importée</string>
     <string name="diagnosis_adult_list">Liste pour adultes</string>
     <string name="diagnosis_personal_list">Sites importés</string>
+    <string name="protection_always_on_title">VPN permanent (facultatif)</string>
+    <string name="protection_always_on_body">Après un redémarrage, Android peut redemander votre accord\u00A0: ouvrez l\'application pour vérifier. Pour que le filtre démarre tout seul, vous pouvez ouvrir les réglages VPN, puis FOCUS GUARD, et activer «\u00A0VPN permanent\u00A0».\n\nN\'activez jamais «\u00A0Bloquer les connexions sans VPN\u00A0»\u00A0: cela couperait Internet.\n\nPour arrêter la protection pour de bon, désactivez aussi «\u00A0VPN permanent\u00A0».</string>
     <string name="protection_off_title">La protection est arrêtée</string>
     <string name="protection_off_body">Aucun site n\'est filtré. Activez-la quand vous voulez.</string>
     <string name="protection_consent_title">Votre accord est nécessaire</string>

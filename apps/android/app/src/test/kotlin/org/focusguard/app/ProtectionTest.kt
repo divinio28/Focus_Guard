@@ -1,5 +1,6 @@
 package org.focusguard.app
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import org.focusguard.app.protection.ProtectionStatus
+import org.focusguard.app.protection.ProtectionBootReceiver
 import org.focusguard.app.protection.ProtectionStore
 import org.focusguard.app.protection.ProtectionVpnService
 import org.focusguard.app.protection.Snapshot
@@ -177,6 +179,60 @@ class ProtectionTest {
         assertEquals(
             ProtectionVpnService.ACTION_RESTART,
             shadowOf(context).nextStartedService.action,
+        )
+    }
+
+    @Test
+    fun `takes protection up again after the phone starts`() {
+        ShadowVpnService.setPrepareResult(null)
+        ProtectionStore(context).wanted = true
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertEquals(
+            ProtectionVpnService.ACTION_RESTART,
+            shadowOf(context).nextStartedService.action,
+        )
+    }
+
+    @Test
+    fun `says after a restart that the agreement is needed again`() {
+        ShadowVpnService.setPrepareResult(Intent("android.net.vpn.CONSENT"))
+        ProtectionStore(context).wanted = true
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertNull(shadowOf(context).nextStartedService)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assertEquals(1, shadowOf(manager).size())
+    }
+
+    @Test
+    fun `shows nothing and starts nothing after a restart if protection was off`() {
+        ShadowVpnService.setPrepareResult(Intent("android.net.vpn.CONSENT"))
+        ProtectionStore(context).wanted = false
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertNull(shadowOf(context).nextStartedService)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assertEquals(0, shadowOf(manager).size())
+    }
+
+    @Test
+    fun `says only once that the phone started without the filter`() {
+        ShadowVpnService.setPrepareResult(Intent("android.net.vpn.CONSENT"))
+        ProtectionStore(context).wanted = true
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+        // What the periodic check does a quarter of an hour later.
+        recoverProtection(context)
+
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val shown = shadowOf(manager).allNotifications.single()
+        assertEquals(
+            "Protection has stopped. Open FOCUS GUARD to turn it back on.",
+            shown.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
         )
     }
 
