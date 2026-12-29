@@ -112,6 +112,7 @@ jobs:
     needs: sign
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false # A failure on one version says nothing about the other.
       matrix:
         api: [26, 35] # The oldest supported version and a recent one.
     steps:

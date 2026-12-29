@@ -5,7 +5,10 @@
 
 Runs a focus session, which goes through the Rust library, then switches the app to
 French. It needs a device in English with a fresh install, normally an emulator.
-Screenshots and logs go to EVIDENCE_DIR.
+Screenshots and logs go to EVIDENCE_DIR; after a failure, so does what the screen showed.
+
+A slow emulator may report that one of its own apps isn't responding. That window is
+closed and noted. The same window about FOCUS GUARD fails the test.
 """
 
 import re
@@ -20,6 +23,9 @@ RES = ROOT / "apps/android/app/src/main/res"
 ACTIVITY = "org.focusguard.app.MainActivity"
 PACKAGE = "io.github.divinio28.focusguard"
 TIMEOUT_SECONDS = 60
+# The emulator is still busy when the app first opens.
+START_TIMEOUT_SECONDS = 180
+NOTES = []
 
 
 class SmokeError(Exception):
@@ -51,6 +57,46 @@ def center(screen, text):
     return None
 
 
+def node_text(screen, resource_id):
+    for node in ET.fromstring(screen).iter("node"):
+        if node.get("resource-id") == resource_id:
+            return node.get("text") or ""
+    return None
+
+
+def close_not_responding(screen):
+    """Closes a "not responding" window about another app. True if there was one."""
+    if node_text(screen, "android:id/aerr_wait") is None:
+        return False
+    title = node_text(screen, "android:id/alertTitle") or ""
+    if app_text("app_name") in title:
+        raise SmokeError(f"the app is not responding: {title}")
+    note = f"closed a window that isn't about the app: {title}"
+    NOTES.append(note)
+    print(f"note: {note}")
+    for node in ET.fromstring(screen).iter("node"):
+        if node.get("resource-id") == "android:id/aerr_wait":
+            left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    return True
+
+
+def wait_for_boot():
+    """Waits until Android has started and can install an app."""
+    adb("wait-for-device")
+    deadline = time.monotonic() + START_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        try:
+            if adb("shell", "getprop", "sys.boot_completed").strip() == "1" and adb(
+                "shell", "pm", "path", "android"
+            ).startswith("package:"):
+                return
+        except SmokeError:
+            pass
+        time.sleep(1)
+    raise SmokeError("the device did not finish starting")
+
+
 def read_screen():
     """Returns the screen as XML, or None while it is still changing."""
     try:
@@ -62,10 +108,13 @@ def read_screen():
         return None
 
 
-def wait_for(text):
-    deadline = time.monotonic() + TIMEOUT_SECONDS
+def wait_for(text, timeout=None):
+    deadline = time.monotonic() + (timeout or TIMEOUT_SECONDS)
     while time.monotonic() < deadline:
         screen = read_screen()
+        if screen and close_not_responding(screen):
+            time.sleep(1)
+            continue
         position = center(screen, text) if screen else None
         if position:
             print(f"found: {text}")
@@ -83,10 +132,12 @@ def run(apk, evidence):
     def screenshot(name):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
+    NOTES.clear()
+    wait_for_boot()
     adb("logcat", "-b", "crash", "-c")
     adb("install", apk)
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}")
-    wait_for(app_text("home_tagline"))
+    wait_for(app_text("home_tagline"), START_TIMEOUT_SECONDS)
     screenshot("1-home")
 
     tap(app_text("nav_focus"))
@@ -108,6 +159,28 @@ def run(apk, evidence):
     adb("shell", "pidof", PACKAGE)  # Fails when the app is no longer running.
     if PACKAGE in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
+    if f"ANR in {PACKAGE}" in adb("logcat", "-d", "-b", "system"):
+        raise SmokeError("the app stopped responding: see logcat.txt")
+
+
+def save(evidence, name, read):
+    """Writes what read() returns. Collecting evidence never hides the real failure."""
+    try:
+        (evidence / name).write_bytes(read())
+    except (SmokeError, subprocess.TimeoutExpired, OSError) as error:
+        print(f"could not save {name}: {error}", file=sys.stderr)
+
+
+def save_screen(evidence):
+    """What the screen shows when the test fails."""
+
+    def hierarchy():
+        adb("shell", "rm", "-f", "/sdcard/focus-guard-screen.xml")  # Not an older one.
+        adb("shell", "uiautomator", "dump", "/sdcard/focus-guard-screen.xml")
+        return adb("exec-out", "cat", "/sdcard/focus-guard-screen.xml", binary=True)
+
+    save(evidence, "failure.png", lambda: adb("exec-out", "screencap", "-p", binary=True))
+    save(evidence, "failure.xml", hierarchy)
 
 
 def main():
@@ -116,14 +189,19 @@ def main():
         return 2
     evidence = Path(sys.argv[2])
     evidence.mkdir(parents=True, exist_ok=True)
+    passed = False
     try:
         run(sys.argv[1], evidence)
+        passed = True
     except (SmokeError, subprocess.TimeoutExpired) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     finally:
-        log = subprocess.run(["adb", "logcat", "-d", "-b", "all"], capture_output=True)
-        (evidence / "logcat.txt").write_bytes(log.stdout)
+        if not passed:
+            save_screen(evidence)
+        if NOTES:
+            (evidence / "notes.txt").write_text("\n".join(NOTES) + "\n", encoding="utf-8")
+        save(evidence, "logcat.txt", lambda: adb("logcat", "-d", "-b", "all", binary=True))
     print("The app installs, runs a session, changes language and does not crash.")
     return 0
 
