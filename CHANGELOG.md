@@ -8,6 +8,16 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ### English
 
+- Protection: block the sites you list, with exceptions, through a local VPN that only handles requests for site addresses. No server of ours, and nothing is logged.
+- The app now asks for internet access, to pass the lookups you haven't blocked to your network's usual DNS servers.
+
+### Français
+
+- Protection : bloquer les sites de votre liste, avec des exceptions, grâce à un VPN local qui ne traite que les demandes d'adresses de sites. Aucun serveur à nous, et rien n'est journalisé.
+- L'application demande désormais l'accès à Internet, pour transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées.
+
+### English
+
 - History of your sessions, kept on this device. Delete one session or all of them.
 - Today's focus time, the last 7 days, and an optional daily goal.
 - A notification when a session ends, even with the screen off or the app closed.

@@ -5,6 +5,9 @@
 //! [`FocusError`] codes, never text meant for users.
 #![allow(unsafe_code)] // Required by the code UniFFI generates; none is hand-written.
 
+mod filter;
+
+pub use filter::{DnsFilter, FilterAddresses, FilterOutput, UpstreamQuery};
 use focus_analytics as analytics;
 use focus_core as core;
 use serde::{Deserialize, Serialize};

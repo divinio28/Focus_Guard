@@ -11,6 +11,12 @@ cargo-fuzz = true
 [dependencies]
 focus-protection = { path = ".." }
 libfuzzer-sys = "0.4"
+smoltcp = { version = "0.14", default-features = false, features = [
+    "alloc",
+    "medium-ip",
+    "proto-ipv4",
+    "socket-tcp",
+] }
 
 [[bin]]
 name = "traffic"
@@ -22,6 +28,13 @@ bench = false
 [[bin]]
 name = "list"
 path = "fuzz_targets/list.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "engine"
+path = "fuzz_targets/engine.rs"
 test = false
 doc = false
 bench = false

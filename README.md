@@ -4,7 +4,7 @@
 
 > Take back control. One decision at a time.
 
-FOCUS GUARD is a free and open-source app that helps you take back control of your attention and digital habits. It works offline, needs no account, and keeps your data on your device.
+FOCUS GUARD is a free and open-source app that helps you take back control of your attention and digital habits. It needs no account, has no server, and keeps your data on your device.
 
 It is not a medical treatment and doesn't replace professional support.
 
@@ -19,10 +19,11 @@ It is not a medical treatment and doesn't replace professional support.
 | Optional daily goal, without streaks | Written |
 | Notification when a session ends, even with the app closed | Written |
 | Short introduction on first launch, French and English | Written |
-| Domain filtering, usage rules, habits | Rust logic only, not connected to the app |
-| Blocking sites or apps, SOS | Not started |
+| Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
+| Adult-site list, usage rules, habits | Not connected to the app |
+| Blocking apps, SOS | Not started |
 
-**This version doesn't block anything.**
+**It blocks no app, and no site filter is complete.**
 
 ### Limits
 
@@ -30,13 +31,14 @@ It is not a medical treatment and doesn't replace professional support.
 - Some manufacturers stop background apps, which can delay or prevent the end-of-session notification.
 - Without permission to send notifications, or to set exact alarms on Android 12, the end of a session is not announced, or announced late. The app says so.
 - The history stays on this device only: there is no backup or export, and uninstalling the app erases it.
+- Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
 - Screen reader use has not been checked yet.
 
 See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 
 ## Principles
 
-- **Private.** No account, ads, telemetry or internet access. The only permissions serve the end-of-session alert.
+- **Private.** No account, ads, telemetry or server of ours. Nothing you visit is logged.
 - **Honest.** The app says what it can't do. No filter catches everything.
 - **Kind.** It encourages people and never shames or punishes them. There are no streaks to lose.
 - **Yours.** It never tries to stop you from controlling your own device.
@@ -47,8 +49,11 @@ See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 | --- | --- |
 | Notifications (Android 13 and later) | To say that a session has ended. Asked at the first session; the app works without it |
 | Exact alarms (Android 12 and later) | To say it on time. Granted by Android; on Android 12 you can remove it |
+| Internet and network state | Protection only: to pass the lookups you haven't blocked to your network's usual DNS servers |
+| Foreground service | To keep the filter running, with a visible notification |
+| VPN, asked by Android when you turn protection on | To see the requests for site addresses, on the phone |
 
-The app does not request internet access. Details in [data and privacy](docs/privacy/data.md).
+Details in [data and privacy](docs/privacy/data.md).
 
 ## Build
 

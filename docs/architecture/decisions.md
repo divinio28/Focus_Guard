@@ -2,6 +2,10 @@
 
 **Stateless FFI.** Kotlin holds a session value and passes it to each function. There is no Rust object to keep alive or release, and saving a session is just encoding it. Every call validates the value again.
 
+**Except the DNS filter.** It is an object, because it keeps the rules, the unanswered queries and the TCP connections from one packet to the next.
+
+**`smoltcp` for DNS over TCP.** Writing a TCP stack for untrusted packets ourselves would be the larger risk. It is used for port 53 only, and does not decide whether apps will later be cut through a packet forwarder.
+
 **Bindings generated at build time.** They aren't committed, so they can't drift from the Rust code.
 
 **JNA.** UniFFI's Kotlin bindings need it. It adds native code for each ABI.

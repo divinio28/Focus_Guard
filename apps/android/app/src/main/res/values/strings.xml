@@ -19,8 +19,7 @@
     <string name="home_focus_paused_title">Session paused</string>
     <string name="home_focus_finished_title">Your last session</string>
     <string name="home_focus_open_action">Open session</string>
-    <string name="home_protection_title">Protection isn\'t available yet</string>
-    <string name="home_protection_body">This version doesn\'t block any site or app.</string>
+    <string name="home_protection_action">Open protection</string>
 
     <!-- Focus -->
     <string name="focus_title">Focus</string>
@@ -51,9 +50,34 @@
         <item quantity="other">You focused for %d minutes.</item>
     </plurals>
 
-    <!-- Protection and Progress, until they are built -->
-    <string name="protection_unavailable_title">Protection isn\'t available yet</string>
-    <string name="protection_unavailable_body">FOCUS GUARD doesn\'t filter anything in this version. This screen will always show whether protection is really working.</string>
+    <!-- Protection -->
+    <string name="protection_off_title">Protection is off</string>
+    <string name="protection_off_body">No site is filtered.</string>
+    <string name="protection_starting_title">Starting…</string>
+    <string name="protection_starting_body">The filter is being set up.</string>
+    <string name="protection_running_title">Filter running</string>
+    <string name="protection_running_body">Apps that ask Android for a site\'s address are refused the ones you block. This version doesn\'t check yet that it really works.</string>
+    <string name="protection_failed_title">The filter stopped</string>
+    <string name="protection_failed_body">Something went wrong and no site is filtered. You can try again.</string>
+    <string name="protection_turn_on">Turn on</string>
+    <string name="protection_turn_off">Turn off</string>
+    <string name="protection_ask_title">Before Android asks you</string>
+    <string name="protection_ask_body">Android will ask you to let FOCUS GUARD set up a VPN. This VPN stays inside your phone.\n\n• Only requests for the address of a site go through it.\n• Blocked sites are refused. The others are passed to your network\'s usual DNS servers.\n• There is no server of ours, and nothing is logged.\n\nYou can turn it off at any time. Android allows one VPN at a time: another VPN app will be disconnected.</string>
+    <string name="protection_continue">Continue</string>
+    <string name="protection_blocked_title">Blocked sites</string>
+    <string name="protection_blocked_hint">A site also covers its subdomains.</string>
+    <string name="protection_block_field">Site to block</string>
+    <string name="protection_block_add">Block this site</string>
+    <string name="protection_allowed_title">Exceptions</string>
+    <string name="protection_allowed_hint">Always allowed, even inside a blocked site.</string>
+    <string name="protection_allow_field">Site to allow</string>
+    <string name="protection_allow_add">Add an exception</string>
+    <string name="protection_invalid">That isn\'t a site address. Example: example.com</string>
+    <string name="protection_list_empty">None yet.</string>
+    <string name="protection_remove">Remove</string>
+    <string name="protection_remove_site">Remove %s</string>
+    <string name="protection_limits_title">What it can\'t do</string>
+    <string name="protection_limits_body">It only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or a change of VPN gets around it. A change to your lists can take a few minutes to apply.</string>
 
     <!-- Settings -->
     <string name="settings_language">Language</string>
@@ -99,7 +123,7 @@
     <string name="goal_more">Raise the goal</string>
     <string name="goal_today">Goal: %s</string>
     <string name="goal_reached">You reached today\'s goal.</string>
-    <string name="settings_privacy_body">No account, no ads, no tracking and no internet access. The only permissions are for telling you when a session ends: notifications, and alarms at the exact time.</string>
+    <string name="settings_privacy_body">No account, no ads, no tracking, and we have no server. Internet access only serves protection: requests for sites you haven\'t blocked are passed to your network\'s usual DNS servers, and nothing is logged. The other permissions keep the filter running and tell you when a session ends.</string>
     <string name="notification_channel">End of a session</string>
     <string name="notification_title">Session finished</string>
     <string name="notification_ask_title">Know when your session ends</string>
@@ -113,9 +137,9 @@
     <string name="intro_focus_title">One session at a time</string>
     <string name="intro_focus_body">Choose a duration, put your phone down and focus. You can pause or stop whenever you need to.</string>
     <string name="intro_private_title">It stays with you</string>
-    <string name="intro_private_body">Your sessions and your goal are kept on this device only. No account, no internet access. You can delete your history at any time.</string>
+    <string name="intro_private_body">Your sessions, your goal and your site lists are kept on this device only. No account, and nothing about you is sent to us. You can delete your history at any time.</string>
     <string name="intro_limits_title">What it doesn\'t do yet</string>
-    <string name="intro_limits_body">This version doesn\'t block any site or app. It helps you keep track of the time you choose to focus.</string>
+    <string name="intro_limits_body">If you turn protection on, it refuses the sites you list. It doesn\'t block apps, and no filter is perfect.</string>
     <string name="intro_next">Next</string>
     <string name="intro_start">Get started</string>
     <string name="intro_skip">Skip</string>

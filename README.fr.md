@@ -4,7 +4,7 @@
 
 > Reprenez le contrôle. Une décision à la fois.
 
-FOCUS GUARD est une application libre et gratuite qui vous aide à reprendre la main sur votre attention et vos habitudes numériques. Elle fonctionne hors ligne, sans compte, et vos données restent sur votre appareil.
+FOCUS GUARD est une application libre et gratuite qui vous aide à reprendre la main sur votre attention et vos habitudes numériques. Elle ne demande aucun compte, n'a aucun serveur, et vos données restent sur votre appareil.
 
 Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement professionnel.
 
@@ -19,10 +19,11 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 | Objectif quotidien facultatif, sans série de jours | Écrit |
 | Notification à la fin d'une session, même application fermée | Écrit |
 | Courte présentation au premier lancement, français et anglais | Écrit |
-| Filtrage de domaines, règles d'usage, habitudes | Logique Rust uniquement, non reliée à l'application |
-| Blocage de sites ou d'applications, SOS | Pas commencé |
+| Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
+| Liste de sites pour adultes, règles d'usage, habitudes | Non reliées à l'application |
+| Blocage d'applications, SOS | Pas commencé |
 
-**Cette version ne bloque rien.**
+**Elle ne bloque aucune application, et aucun filtre de sites n'est complet.**
 
 ### Limites
 
@@ -30,13 +31,14 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 - Certains fabricants arrêtent les applications en arrière-plan, ce qui peut retarder ou empêcher la notification de fin.
 - Sans autorisation d'envoyer des notifications, ou de programmer des alarmes exactes sur Android 12, la fin d'une session n'est pas annoncée, ou l'est en retard. L'application le signale.
 - L'historique reste uniquement sur cet appareil : ni sauvegarde ni export, et désinstaller l'application l'efface.
+- Le blocage de sites refuse seulement leurs adresses. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un autre VPN le contournent.
 - L'usage avec un lecteur d'écran n'a pas encore été vérifié.
 
 Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 
 ## Principes
 
-- **Confidentielle.** Ni compte, ni publicité, ni télémétrie, ni accès à Internet. Les seules autorisations servent à l'alerte de fin de session.
+- **Confidentielle.** Ni compte, ni publicité, ni télémétrie, ni serveur à nous. Rien de ce que vous consultez n'est journalisé.
 - **Honnête.** L'application dit ce qu'elle ne sait pas faire. Aucun filtre n'arrête tout.
 - **Bienveillante.** Elle encourage, sans jamais culpabiliser ni punir. Il n'y a pas de série de jours à perdre.
 - **À vous.** Elle ne cherche jamais à vous empêcher de contrôler votre propre appareil.
@@ -47,8 +49,11 @@ Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 | --- | --- |
 | Notifications (Android 13 et plus) | Pour signaler la fin d'une session. Demandée à la première session ; l'application fonctionne sans |
 | Alarmes exactes (Android 12 et plus) | Pour la signaler à l'heure. Accordée par Android ; sur Android 12, vous pouvez la retirer |
+| Internet et état du réseau | Protection seulement : transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées |
+| Service au premier plan | Garder le filtre en marche, avec une notification visible |
+| VPN, demandé par Android quand vous activez la protection | Voir les demandes d'adresses de sites, dans le téléphone |
 
-L'application ne demande pas l'accès à Internet. Détails dans [données et vie privée](docs/privacy/data.md) (en anglais).
+Détails dans [données et vie privée](docs/privacy/data.md) (en anglais).
 
 ## Compiler
 

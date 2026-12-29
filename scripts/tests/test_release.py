@@ -135,7 +135,7 @@ uses-permission: name='{PACKAGE}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
     def test_identity_and_permissions(self):
         self.assertEqual(self.badging(self.BADGING), [])
         for extra, problem in (
-            ("uses-permission: name='android.permission.INTERNET'", "android.permission.INTERNET"),
+            ("uses-permission: name='android.permission.READ_CONTACTS'", "android.permission.READ_CONTACTS"),
             ("uses-permission-sdk-23: name='android.permission.CAMERA'", "android.permission.CAMERA"),
             ("application-debuggable", "debuggable"),
         ):
