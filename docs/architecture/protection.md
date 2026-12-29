@@ -68,10 +68,11 @@ Not tested: a real phone, battery use, other Android versions, IPv6, DNS over TC
 | Strict private DNS, forwarder | The filter is bypassed | Yes |
 | App with its own DNS resolver | The filter is bypassed | Generally not |
 | Address already known, DNS-only route | Traffic passes | No |
+| Site visited just before it is blocked | Android keeps its address for a while, so it still opens until that expires or protection is turned off and on | No |
 | VPN process dies (low memory, crash) | Traffic is unfiltered for a few seconds: the guard service is restarted and sets the VPN up again (seen on Android 14) | Not needed |
 | The user force-stops the app | Traffic is unfiltered; nothing restarts, the periodic check is cancelled | When the app is opened |
 | Another VPN takes over | Ours is revoked | Yes, `onRevoke` |
-| Reboot without always-on VPN | Consent had been withdrawn (seen twice on the emulator) | Yes |
+| Reboot without always-on VPN | The app sets the VPN up again if the agreement still holds. An abrupt `adb reboot` of an emulator can lose a recent agreement | Yes |
 | Always-on VPN | Started at boot and restarted after a crash | Not tested |
 | "Block connections without VPN" | No internet, even while the DNS-only filter runs: everything outside the VPN is refused (seen on Android 14) | Yes, `isLockdownEnabled` (Android 10) |
 

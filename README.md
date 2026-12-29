@@ -34,7 +34,7 @@ It is not a medical treatment and doesn't replace professional support.
 - Some manufacturers stop background apps, which can delay or prevent the end-of-session notification.
 - Without permission to send notifications, or to set exact alarms on Android 12, the end of a session is not announced, or announced late. The app says so.
 - The history stays on this device only: there is no backup or export, and uninstalling the app erases it.
-- Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
+- Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known (a site visited just before you block it, for instance) or another VPN gets around it.
 - While apps are cut, the Internet may be slower and the battery drain faster. A cut app can still look up names and be pinged from, and finding devices on your Wi-Fi may not work.
 - Screen reader use has not been checked yet.
 
