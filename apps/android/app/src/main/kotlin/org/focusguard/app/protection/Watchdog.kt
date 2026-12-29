@@ -20,6 +20,8 @@ private const val FAILED_LOOKUPS = 3
 private const val FAILING_FOR_MS = 10_000L
 /** How long Android gets to take its verdict back before the filter is blamed. */
 private const val VERDICT_WAIT_MS = 15_000L
+/** A verdict asked for longer ago than this is asked for again. */
+private const val VERDICT_FRESH_MS = 60_000L
 
 /**
  * Whether the DNS servers of the network still answer what the filter passes on. Fed by
@@ -107,19 +109,19 @@ class Watchdog(private val upstream: UpstreamHealth) {
         if (!networkWorked) {
             // What failed while the network was broken says nothing about it now.
             networkWorked = true
+            waiting = false
             upstream.reset()
         }
         val checked = checkedAt
-        if (checked == null) {
+        if (checked == null || now - checked > VERDICT_FRESH_MS) {
             if (upstream.doubtful()) {
                 checkedAt = now
-                waiting = true
                 return Verdict.CHECK_NETWORK
             }
         } else if (now - checked >= VERDICT_WAIT_MS && upstream.stalled(now)) {
             return Verdict.REMOVE
         }
-        return if (waiting) Verdict.WAITING else Verdict.FINE
+        return Verdict.FINE
     }
 
     fun reset() {

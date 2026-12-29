@@ -40,7 +40,7 @@ class WatchdogTest {
         assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 8_000))
         fail(1, 2_000)
         // Android has not had the time to take its verdict back.
-        assertEquals(Verdict.WAITING, watchdog.judge(true, true, 20_000))
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 20_000))
         assertEquals(Verdict.REMOVE, watchdog.judge(true, true, 23_000))
     }
 
@@ -56,16 +56,25 @@ class WatchdogTest {
     fun `failures from a broken network are not held against the filter once it is back`() {
         fail(5, 0)
         assertEquals(Verdict.WAITING, watchdog.judge(true, false, 20_000))
-        assertEquals(Verdict.WAITING, watchdog.judge(true, true, 60_000))
-        assertEquals(Verdict.WAITING, watchdog.judge(true, true, 90_000))
+        // Nothing is being waited for any more, even before the next answer.
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 60_000))
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 90_000))
+    }
+
+    @Test
+    fun `an old verdict is asked for again before the filter is blamed`() {
+        fail(2, 0)
+        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 8_000))
+        fail(1, 100_000)
+        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 110_000))
     }
 
     @Test
     fun `an answer ends the waiting`() {
         fail(3, 0)
-        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 10_000))
+        assertEquals(Verdict.WAITING, watchdog.judge(true, false, 10_000))
         health.answered()
-        assertEquals(Verdict.FINE, watchdog.judge(true, true, 40_000))
+        assertEquals(Verdict.FINE, watchdog.judge(true, false, 40_000))
     }
 
     @Test
