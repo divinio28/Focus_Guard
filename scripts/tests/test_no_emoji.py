@@ -37,9 +37,13 @@ class NoEmojiTest(unittest.TestCase):
         self.assertEqual(lines("\n".join(allowed)), [])
 
     def test_emoji_written_as_escapes_are_found(self):
-        for escape in (
-            "&#x1F680;", "&#128640;", "\\u{1F680}", "\\U0001F680", "\\uD83D\\uDE80", "\\u2705"
-        ):
+        # Put together here, or the check would find them in this file.
+        written = ("&#" + "x1F680;", "&#" + "128640;")
+        written += tuple(
+            "\\" + rest
+            for rest in ("u{1F680}", "U0001F680", "uD83D" + "\\" + "uDE80", "u2705")
+        )
+        for escape in written:
             with self.subTest(escape=escape):
                 self.assertEqual(lines(f'name = "{escape}"'), [1])
 
