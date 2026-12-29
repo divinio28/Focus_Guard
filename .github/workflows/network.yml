@@ -14,25 +14,15 @@ permissions:
 
 jobs:
   network:
-    name: Bad networks on Android API ${{ matrix.api }} (${{ matrix.code }})
+    name: Bad networks on Android API ${{ matrix.api }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         api: [29, 34, 36] # Android 10, 14 and 16.
-        code: [current]
-        include:
-          # To compare with: the check as it was before it told a weak network apart.
-          - { api: 34, code: before }
-    continue-on-error: ${{ matrix.code == 'before' }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Take the sources to compare with
-        if: matrix.code == 'before'
-        run: git checkout 20b3ef4 -- apps/android/app/src/main
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -66,5 +56,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: network-evidence-api-${{ matrix.api }}-${{ matrix.code }}
+          name: network-evidence-api-${{ matrix.api }}
           path: evidence/
