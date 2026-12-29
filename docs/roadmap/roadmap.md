@@ -21,6 +21,7 @@ There are no dates. A milestone is finished when its features work, are tested a
 - [x] Notification at the end of a session
 - [x] Short introduction on first launch
 - [x] Keep the current session after the app is swiped away or the phone restarts, detecting a restart with `Settings.Global.BOOT_COUNT`
+- [ ] Test this milestone on a real phone. **Required before any beta.**
 
 ## 3. SOS and habits
 

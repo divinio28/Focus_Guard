@@ -1,0 +1,30 @@
+[package]
+name = "focus-protection-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+focus-protection = { path = ".." }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "traffic"
+path = "fuzz_targets/traffic.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "list"
+path = "fuzz_targets/list.rs"
+test = false
+doc = false
+bench = false
+
+# Not part of the main workspace: fuzzing needs a nightly toolchain.
+[workspace]
