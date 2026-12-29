@@ -82,6 +82,7 @@ The Rust core derives the state from what was observed (`ProtectionState::observ
 - Strict private DNS removes the VPN and keeps the service waiting; filtering resumes when the setting changes back.
 - A revoked VPN is never restarted on its own, which would fight the other VPN.
 - A failed filter is set up again after 1, 5 and 30 seconds.
+- A frozen one does not fail: every four seconds, a lookup is sent through the VPN. After two without any answer, or ten seconds in which the network's DNS servers answered nothing, while Android says the network works, the VPN is removed and the user told. It is not started again on its own.
 - A periodic job looks about every quarter of an hour, with a notification if protection stopped. Android may delay it, and a forced stop of the app cancels it.
 - "Replaced" is said only while a VPN that is not ours is active. Otherwise, after a revocation, "turned off".
 - `VpnService.prepare` is never called just to know the state while another VPN is active: with an agreement already given, it takes the VPN's place back and disconnects the other one.

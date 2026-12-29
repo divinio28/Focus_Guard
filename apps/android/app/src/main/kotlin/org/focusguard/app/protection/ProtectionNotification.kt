@@ -121,6 +121,23 @@ internal fun alertRelayFailed(context: Context) {
     )
 }
 
+/** Says that protection turned itself off, so that the Internet would come back. */
+internal fun alertStalled(context: Context) {
+    channel(context, ALERTS, R.string.protection_alerts_channel, NotificationManager.IMPORTANCE_DEFAULT)
+    val body = words(context).getString(R.string.protection_stalled)
+    context.getSystemService(NotificationManager::class.java).notify(
+        ALERT_NOTIFICATION,
+        Notification.Builder(context, ALERTS)
+            .setSmallIcon(R.drawable.ic_protection)
+            .setContentTitle(words(context).getString(R.string.nav_protection))
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build(),
+    )
+}
+
 /**
  * Says once that the phone started without the filter. The state it stands for is remembered, so
  * that the periodic check and the app don't say the same thing again.

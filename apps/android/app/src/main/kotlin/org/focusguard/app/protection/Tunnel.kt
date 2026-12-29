@@ -20,6 +20,7 @@ import org.focusguard.engine.UpstreamQuery
 
 private const val WORKERS = 16
 private const val WAITING = 128
+private const val CLOSE_WAIT_MS = 1_000L
 
 /**
  * Carries packets between the VPN and the filter until [close].
@@ -53,13 +54,13 @@ class Tunnel(
     override fun close() {
         closed = true
         wake()
-        reader.join()
+        // A filter that no longer answers must not keep the VPN up, nor the caller waiting.
+        reader.join(CLOSE_WAIT_MS)
+        vpn.close()
         workers.shutdownNow()
+        if (reader.isAlive) return
         // Answers still on their way are dropped before the filter is released.
-        synchronized(this) {
-            vpn.close()
-            filter.close()
-        }
+        synchronized(this) { filter.close() }
         Os.close(wake[0])
         Os.close(wake[1])
     }
