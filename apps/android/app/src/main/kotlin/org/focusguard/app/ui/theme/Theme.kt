@@ -53,7 +53,9 @@ internal val colors =
         surface = Navy,
         onSurface = Ink,
         onSurfaceVariant = InkMuted,
-        surfaceVariant = NavyRaised,
+        // Material picks the text colour from the background's colour: no role that is read with
+        // other text than the cards' may share their navy.
+        surfaceVariant = NavySelected,
         surfaceTint = Blue,
         surfaceDim = Navy,
         surfaceBright = NavySelected,
@@ -70,7 +72,7 @@ internal val colors =
         // A warm notice, not an alarming red: errors here are never the user's fault.
         error = Notice,
         onError = OnBlue,
-        errorContainer = NavyRaised,
+        errorContainer = NavySelected,
         onErrorContainer = Notice,
         scrim = Color.Black,
     )

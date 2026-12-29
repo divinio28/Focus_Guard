@@ -1,7 +1,7 @@
 package org.focusguard.app
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.contentColorFor
 import org.focusguard.app.ui.theme.colors
 import org.focusguard.app.ui.theme.palette
 import org.junit.Assert.assertEquals
@@ -31,6 +31,24 @@ class AppearanceTest {
                 .filter { it.invoke(colors) as Long !in allowed }
                 .map { it.name.removePrefix("get").substringBefore('-') }
         assertEquals(emptyList<String>(), strays.sorted())
+    }
+
+    @Test
+    fun `text on every surface is the ordinary one`() {
+        // Material finds the text colour from the background's: two roles sharing a background
+        // would give the cards the text of the other.
+        with(colors) {
+            listOf(
+                background,
+                surface,
+                surfaceContainerLowest,
+                surfaceContainerLow,
+                surfaceContainer,
+                surfaceContainerHigh,
+                surfaceContainerHighest,
+            )
+                .forEach { assertEquals(onSurface, contentColorFor(it)) }
+        }
     }
 
     @Test
