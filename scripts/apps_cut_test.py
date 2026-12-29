@@ -91,7 +91,9 @@ def probe_answer(package):
     number = str(time.monotonic_ns())
     adb("shell", "am", "start", "-S", "-n", f"{PROBE}/.Main", "--es", "n", number)
     line = ""
-    deadline = time.monotonic() + 30
+    # Looking a name up may take most of a minute before it gives up: starting the probe
+    # again before that would never let it answer.
+    deadline = time.monotonic() + 60
     while not line and time.monotonic() < deadline:
         time.sleep(1)
         for entry in adb("logcat", "-d", "-s", "FocusProbe").splitlines():
@@ -102,7 +104,7 @@ def probe_answer(package):
 
 
 def expect_answer(ask, reached, why):
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 150
     while True:
         line = ask()
         if line.startswith("HTTP/") if reached else "ConnectException" in line:

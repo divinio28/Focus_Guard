@@ -16,12 +16,18 @@ public class Main extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         String number = getIntent().getStringExtra("n");
-        new Thread(() -> Log.i("FocusProbe", "#" + number + " " + ask())).start();
+        new Thread(() -> Log.i("FocusProbe", "#" + number + " " + ask(number))).start();
     }
 
-    private static String ask() {
+    private static String ask(String number) {
         try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress("example.com", 80), 8000);
+            long started = System.nanoTime();
+            InetSocketAddress server = new InetSocketAddress("example.com", 80);
+            // Apart from the answer: a probe that stays silent says where it stopped.
+            long millis = (System.nanoTime() - started) / 1_000_000;
+            boolean found = !server.isUnresolved();
+            Log.i("FocusProbe", "name of " + number + ": found=" + found + " in " + millis + " ms");
+            socket.connect(server, 8000);
             socket.setSoTimeout(8000);
             socket.getOutputStream()
                     .write("GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
