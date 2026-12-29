@@ -51,6 +51,8 @@ jobs:
           # A pipe from `yes` would fail under pipefail once sdkmanager exits.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$sdk" "ndk;$ndk" < <(yes)
       # Robolectric downloads its Android images itself, outside the Gradle cache.
+      # Without them, the app tests are run again: results taken from the build cache
+      # would leave nothing to save.
       - uses: actions/cache/restore@v6
         id: robolectric
         with:
@@ -59,7 +61,7 @@ jobs:
           restore-keys: robolectric-${{ runner.os }}-
       - name: Kotlin tests
         working-directory: apps/android
-        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest ${{ steps.robolectric.outputs.cache-hit != 'true' && '--rerun' || '' }}
       - uses: actions/cache/save@v6
         if: github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true'
         with:
