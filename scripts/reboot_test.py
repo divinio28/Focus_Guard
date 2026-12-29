@@ -61,15 +61,20 @@ def boot_count():
 
 
 def restart():
-    """Restarts as the power menu does.
+    """Restarts as the power menu does, or as close to it as the device allows.
 
     `adb reboot` cuts Android short: what it had not yet written, such as the VPN agreement
-    just given or withdrawn, would be lost.
+    just given or withdrawn, would be lost. Before Android 11 the shell may not ask for a
+    proper restart, so what matters is written to disk first.
     """
     before = boot_count()
     shell("cmd appops write-settings")
     # The connection may drop before the command returns.
-    subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
+    asked = subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
+    if b"SecurityException" in asked.stdout + asked.stderr:
+        time.sleep(5)  # Lets the app's own writes reach the file system.
+        shell("sync")
+        adb("reboot")
     if not until(lambda: boot_count() not in ("", before), 180):
         raise Inconclusive("the device did not restart")
     smoke_test.wait_for_boot()
