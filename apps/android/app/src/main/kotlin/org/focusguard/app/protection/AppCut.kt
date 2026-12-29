@@ -7,15 +7,20 @@ import android.os.Build
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
+import org.focusguard.app.BuildConfig
 import org.focusguard.app.focus.PreferencesSessionStorage
 import org.focusguard.app.focus.androidDevice
 import org.focusguard.engine.FocusEngineException
 import org.focusguard.engine.FocusPhase
 import org.focusguard.engine.RustFocusSessionEngine
 
-/** Android can tell which app a connection belongs to from Android 10. */
+/**
+ * Whether this build offers it at all, and Android can tell which app a connection belongs to,
+ * which it does from Android 10. Everything that starts the relay goes through here, so a choice
+ * saved by an earlier build does nothing.
+ */
 val canCutApps: Boolean
-    get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    get() = BuildConfig.APP_CUT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
 /** The first user id given to an installed app: lower ones are parts of the system. */
 private const val FIRST_APP_UID = 10_000

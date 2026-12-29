@@ -18,12 +18,8 @@
     <!-- Protection: take it up again after the phone starts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- To let the user choose the apps to cut, among those with an icon. -->
+    <!-- To know which app is the dialer. -->
     <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
         <intent>
             <action android:name="android.intent.action.DIAL" />
         </intent>

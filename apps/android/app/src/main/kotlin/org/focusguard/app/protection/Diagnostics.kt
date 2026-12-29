@@ -23,6 +23,16 @@ fun diagnosis(context: Context, seen: Snapshot): List<Pair<String, String>> {
     }
     val notifications =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    val apps =
+        if (BuildConfig.APP_CUT) {
+            listOf(
+                text(R.string.diagnosis_apps_cut) to yesNo(seen.cutting),
+                text(R.string.diagnosis_apps_chosen) to
+                    ProtectionStore(context).cutApps.size.toString(),
+            )
+        } else {
+            emptyList()
+        }
     return listOf(
         text(R.string.diagnosis_state) to text(stateTitle(protectionState(context, seen))),
         text(R.string.diagnosis_vpn) to yesNo(seen.tunnelUp),
@@ -35,9 +45,7 @@ fun diagnosis(context: Context, seen: Snapshot): List<Pair<String, String>> {
         text(R.string.diagnosis_always_on) to yesNo(seen.alwaysOn),
         text(R.string.diagnosis_lockdown) to yesNo(seen.lockdown.takeIf { seen.tunnelUp }),
         text(R.string.diagnosis_notifications) to yesNo(notifications),
-        text(R.string.diagnosis_apps_cut) to yesNo(seen.cutting),
-        text(R.string.diagnosis_apps_chosen) to
-            ProtectionStore(context).cutApps.size.toString(),
+    ) + apps + listOf(
         text(R.string.diagnosis_adult_list) to yesNo(ProtectionStore(context).adultList),
         text(R.string.diagnosis_personal_list) to
             ProtectionLists(context).personalEntries().toString(),
