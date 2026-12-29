@@ -15,7 +15,14 @@ from smoke_test import SmokeError, app_text
 class FakeDevice:
     """Shows one screen at a time. A tap on a known text leads to another screen."""
 
-    def __init__(self, french_works=True, crash="", not_responding=None, system_log=""):
+    def __init__(
+        self,
+        french_works=True,
+        crash="",
+        asks_notifications=True,
+        not_responding=None,
+        system_log="",
+    ):
         t = app_text
         french = "french" if french_works else "settings"
         self.crash = crash
@@ -24,12 +31,16 @@ class FakeDevice:
         self.not_responding = not_responding  # Title of a window covering the app.
         self.calls = []
         self.screens = {
+            "intro": {t("intro_skip"): "home"},
+            "question": {t("notification_not_now"): "running"},
+            "history": {t("progress_last_days"): None, t("delete"): None,
+                        t("nav_settings"): "settings"},
             "home": {t("home_tagline"): None, t("nav_focus"): "focus"},
-            "focus": {t("focus_start"): "running"},
+            "focus": {t("focus_start"): "question" if asks_notifications else "running"},
             "running": {t("focus_status_running"): None, t("focus_pause"): "paused",
                         t("focus_end"): "ended"},
             "paused": {t("focus_status_paused"): None, t("focus_resume"): "running"},
-            "ended": {t("focus_ended_title"): None, t("nav_settings"): "settings"},
+            "ended": {t("focus_ended_title"): None, t("nav_progress"): "history"},
             "settings": {t("language_french"): french},
             "french": {t("settings_language", "values-fr"): None},
         }
@@ -53,7 +64,7 @@ class FakeDevice:
             self.not_responding = None
             return ""
         if args[:3] == ("shell", "am", "start"):
-            self.screen = "home"
+            self.screen = "intro"
         elif args[:2] == ("exec-out", "cat"):
             nodes = "".join(
                 f'<node text={quoteattr(text)} bounds="[0,{i * 100}][200,{i * 100 + 80}]"/>'
@@ -84,7 +95,10 @@ class SmokeTest(unittest.TestCase):
             return sorted(path.name for path in Path(folder).iterdir())
 
     def test_passes_when_everything_works(self):
-        self.assertEqual(len(self.run_on(FakeDevice())), 4)
+        self.assertEqual(len(self.run_on(FakeDevice())), 5)
+
+    def test_passes_before_android_13_which_asks_nothing(self):
+        self.assertEqual(len(self.run_on(FakeDevice(asks_notifications=False))), 5)
 
     def test_fails_when_a_screen_does_not_appear(self):
         with self.assertRaisesRegex(SmokeError, "did not appear"):

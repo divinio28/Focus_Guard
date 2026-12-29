@@ -27,6 +27,9 @@ private val colors =
     darkColorScheme(
         primary = Blue,
         onPrimary = OnBlue,
+        // Material takes the selected navigation label from here.
+        secondary = Blue,
+        onSecondary = OnBlue,
         secondaryContainer = NavySelected,
         onSecondaryContainer = Color(0xFFD6E6FF),
         background = Navy,

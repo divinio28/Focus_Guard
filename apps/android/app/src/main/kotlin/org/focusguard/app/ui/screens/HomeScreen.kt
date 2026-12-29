@@ -3,6 +3,7 @@ package org.focusguard.app.ui.screens
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -13,30 +14,71 @@ import org.focusguard.app.R
 import org.focusguard.app.focus.FocusState
 import org.focusguard.app.focus.minutesDone
 import org.focusguard.app.focus.minutesLeft
+import org.focusguard.app.history.SessionRecord
 import org.focusguard.app.ui.components.FocusCard
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
 import org.focusguard.app.ui.components.Page
 import org.focusguard.app.ui.components.PrimaryButton
+import org.focusguard.app.ui.components.durationText
+import org.focusguard.engine.FocusAnalytics
 import org.focusguard.engine.FocusPhase
 
 @Composable
-fun HomeScreen(state: FocusState, onOpenFocus: () -> Unit) {
+fun HomeScreen(
+    state: FocusState,
+    sessions: List<SessionRecord>?,
+    today: Int,
+    goalMinutes: Int?,
+    onOpenFocus: () -> Unit,
+) {
     val locale = LocalConfiguration.current.locales[0]
-    val today =
-        LocalDate.now()
+    val date =
+        LocalDate.ofEpochDay(today.toLong())
             .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
             .replaceFirstChar { it.titlecase(locale) }
     Page {
-        MutedText(today)
+        MutedText(date)
         Heading(stringResource(R.string.home_tagline))
         SessionCard(state, onOpenFocus)
+        sessions?.let { TodayCard(it, today, goalMinutes) }
         FocusCard {
             Text(
                 text = stringResource(R.string.home_protection_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             MutedText(stringResource(R.string.home_protection_body))
+        }
+    }
+}
+
+@Composable
+private fun TodayCard(sessions: List<SessionRecord>, today: Int, goalMinutes: Int?) {
+    val goalMs = goalMinutes?.let { it * 60_000L }
+    val summary =
+        remember(sessions, today, goalMs) {
+            FocusAnalytics.summarize(dayFocus(sessions), today, days = 1, goalMs = goalMs)
+        }
+    val total = summary.totalMs
+    FocusCard {
+        Text(
+            text = stringResource(R.string.home_today_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (total == 0L) {
+            MutedText(stringResource(R.string.home_today_none))
+        } else {
+            Text(text = durationText(total), style = MaterialTheme.typography.headlineMedium)
+        }
+        // Only the goal and, once it is met, that it is. Never what is missing.
+        if (goalMs != null) {
+            MutedText(
+                if (summary.daysGoalReached > 0) {
+                    stringResource(R.string.goal_reached)
+                } else {
+                    stringResource(R.string.goal_today, durationText(goalMs))
+                },
+            )
         }
     }
 }
@@ -65,6 +107,7 @@ private fun SessionCard(state: FocusState, onOpenFocus: () -> Unit) {
     FocusCard {
         Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
         MutedText(body)
+        if (state.pausedByRestart) MutedText(stringResource(R.string.focus_paused_after_restart))
         PrimaryButton(text = stringResource(action), onClick = onOpenFocus)
     }
 }

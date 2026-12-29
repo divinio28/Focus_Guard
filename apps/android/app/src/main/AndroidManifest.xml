@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permissions. Add one only together with the feature that needs it. -->
+<!-- Add a permission only together with the feature that needs it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- To say that a session has ended. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- At the exact time: granted by default on Android 12, automatically from 13. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <application
         android:allowBackup="false"
@@ -20,5 +28,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".notifications.SessionEndReceiver"
+            android:exported="false" />
     </application>
 </manifest>

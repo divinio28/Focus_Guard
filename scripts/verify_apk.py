@@ -20,8 +20,12 @@ LIBRARIES = ["libfocus_ffi.so", "libjnidispatch.so"]
 PAGE_16_KB = 16 * 1024
 
 # Android permissions the app may request. Each one must be explained in
-# docs/privacy/data.md. The current version needs none.
-ALLOWED_PERMISSIONS = set()
+# docs/privacy/data.md. All three serve the end-of-session alert.
+ALLOWED_PERMISSIONS = {
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.USE_EXACT_ALARM",
+}
 
 
 def check_badging(badging, package, version):

@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -34,9 +37,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusViewModel
+import org.focusguard.app.history.HistoryViewModel
 import org.focusguard.app.language.AppLanguage
+import org.focusguard.app.ui.components.NotificationPrompt
+import org.focusguard.app.ui.components.shouldAskForNotifications
+import org.focusguard.app.ui.components.rememberToday
 import org.focusguard.app.ui.screens.FocusScreen
 import org.focusguard.app.ui.screens.HomeScreen
+import org.focusguard.app.ui.screens.IntroScreen
+import org.focusguard.app.ui.screens.IntroStore
+import org.focusguard.app.ui.screens.ProgressScreen
 import org.focusguard.app.ui.screens.SettingsScreen
 import org.focusguard.app.ui.screens.UnavailableScreen
 import org.focusguard.engine.FocusPhase
@@ -56,10 +66,16 @@ fun FocusGuardApp(
     language: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
     viewModel: FocusViewModel = viewModel(),
+    history: HistoryViewModel = viewModel(),
 ) {
     val controller = viewModel.controller
     val state by controller.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val sessions by history.sessions.collectAsStateWithLifecycle()
+    val today = rememberToday()
+    val goal by history.goal.collectAsStateWithLifecycle()
 
     // Refresh only while a session runs and the app is visible.
     val running = state.snapshot?.phase == FocusPhase.RUNNING
@@ -75,22 +91,58 @@ fun FocusGuardApp(
         }
     }
 
+    // A restart may follow at any time once the app is out of sight.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.checkpoint() }
+
+    val intro = remember { IntroStore(context) }
+    var introSeen by rememberSaveable { mutableStateOf(intro.seen) }
+    if (!introSeen) {
+        IntroScreen(
+            onDone = {
+                intro.seen = true
+                introSeen = true
+            },
+        )
+        return
+    }
+
+    if (asking) NotificationPrompt(onClose = { asking = false })
+
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
-                Tab.HOME -> HomeScreen(state = state, onOpenFocus = { tab = Tab.FOCUS })
+                Tab.HOME ->
+                    HomeScreen(
+                        state = state,
+                        sessions = sessions,
+                        today = today,
+                        goalMinutes = goal,
+                        onOpenFocus = { tab = Tab.FOCUS },
+                    )
                 Tab.PROTECTION ->
                     UnavailableScreen(
                         title = stringResource(R.string.protection_unavailable_title),
                         body = stringResource(R.string.protection_unavailable_body),
                     )
-                Tab.FOCUS -> FocusScreen(state = state, controller = controller)
+                Tab.FOCUS ->
+                    FocusScreen(
+                        state = state,
+                        controller = controller,
+                        onStart = {
+                            controller.start()
+                            asking = shouldAskForNotifications(context)
+                        },
+                    )
                 Tab.PROGRESS ->
-                    UnavailableScreen(
-                        title = stringResource(R.string.progress_unavailable_title),
-                        body = stringResource(R.string.progress_unavailable_body),
+                    ProgressScreen(
+                        sessions = sessions,
+                        today = today,
+                        goalMinutes = goal,
+                        onGoalChange = history::setGoal,
+                        onDelete = history::delete,
+                        onDeleteAll = history::deleteAll,
                     )
                 Tab.SETTINGS ->
                     SettingsScreen(language = language, onLanguageChange = onLanguageChange)

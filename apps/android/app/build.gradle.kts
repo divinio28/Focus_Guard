@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -55,6 +56,9 @@ android {
         language { enableSplit = false }
     }
 
+    // The migration test reads the exported database schemas. Debug builds only.
+    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
+
     // Robolectric reads the manifest and resources to start the activity on the JVM.
     testOptions {
         unitTests { isIncludeAndroidResources = true }
@@ -72,6 +76,9 @@ kotlin {
     }
 }
 
+// Each database version is written here and committed, to test migrations from it.
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 tasks.withType<Test>().configureEach {
     dependsOn(":engine:buildHostRust")
     systemProperty("jna.library.path", rootDir.resolve("../../target/debug").canonicalPath)
@@ -86,9 +93,13 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.jna)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test)
+    testImplementation(libs.androidx.room.testing)
 }

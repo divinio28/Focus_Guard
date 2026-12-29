@@ -13,6 +13,7 @@ Dark only for now. Contrast ratios were calculated with the WCAG formula. Normal
 | Electric blue | `#4C9BFF` | Navy `#0A1222` | 6.6 |
 | Text on a blue button | `#06101F` | `#4C9BFF` | 6.8 |
 | Selected item | `#D6E6FF` | `#1D3358` | 10.0 |
+| Selected navigation label | `#4C9BFF` | Card `#131F36` | 5.8 |
 | Outline (3.0 needed) | `#66789A` | Card `#131F36` | 3.7 |
 | Notice | `#FFC79A` | Card `#131F36` | 10.9 |
 
@@ -29,6 +30,7 @@ Problems use a warm notice color, not an alarming red.
 
 ## Behavior
 
-- One primary button per screen.
+- The week chart is drawn with boxes, and read aloud as one sentence.
+- One primary button per screen. Secondary buttons have a 1.5 dp outline and normal text color.
 - No animation for its own sake, no gradients, no badges or streaks.
 - Screen readers hear the time left in minutes, not every second.

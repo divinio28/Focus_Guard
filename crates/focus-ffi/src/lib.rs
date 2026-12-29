@@ -5,6 +5,7 @@
 //! [`FocusError`] codes, never text meant for users.
 #![allow(unsafe_code)] // Required by the code UniFFI generates; none is hand-written.
 
+use focus_analytics as analytics;
 use focus_core as core;
 use serde::{Deserialize, Serialize};
 
@@ -134,6 +135,50 @@ pub fn session_limits() -> SessionLimits {
     }
 }
 
+/// Focus time from one session, on the local day it belongs to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FocusRecord {
+    /// Days since 1970-01-01 in the user's local calendar.
+    pub day: i32,
+    /// Time focused.
+    pub focused_ms: u64,
+}
+
+/// Focus over a period ending today.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FocusSummary {
+    /// Focus time for each day, oldest first.
+    pub daily_ms: Vec<u64>,
+    /// Focus time over the whole period.
+    pub total_ms: u64,
+    /// Days that reached the goal. Zero when there is no goal.
+    pub days_goal_reached: u32,
+}
+
+/// Summarizes the `days` days that end with `today`.
+#[uniffi::export]
+pub fn summarize_focus(
+    records: Vec<FocusRecord>,
+    today: i32,
+    days: u8,
+    goal_ms: Option<u64>,
+) -> Result<FocusSummary, FocusError> {
+    let goal = goal_ms.map(core::DailyFocusGoal::new).transpose()?;
+    let records: Vec<_> = records
+        .into_iter()
+        .map(|record| analytics::FocusRecord {
+            day: record.day,
+            focused_ms: record.focused_ms,
+        })
+        .collect();
+    let summary = analytics::summarize(&records, today, days, goal);
+    Ok(FocusSummary {
+        daily_ms: summary.daily_ms,
+        total_ms: summary.total_ms,
+        days_goal_reached: summary.days_goal_reached,
+    })
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Stored {
@@ -248,6 +293,18 @@ mod tests {
             session_snapshot(session, 1),
             Err(FocusError::InvalidStoredSession)
         );
+    }
+
+    #[test]
+    fn summarizes_records_and_refuses_a_bad_goal() {
+        let records = vec![FocusRecord {
+            day: 10,
+            focused_ms: MINUTE,
+        }];
+        let summary = summarize_focus(records, 10, 2, Some(MINUTE)).unwrap();
+        assert_eq!(summary.daily_ms, [0, MINUTE]);
+        assert_eq!(summary.days_goal_reached, 1);
+        assert!(summarize_focus(Vec::new(), 10, 1, Some(0)).is_err());
     }
 
     #[test]

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusSessionController
 import org.focusguard.app.focus.FocusState
+import org.focusguard.app.ui.components.AlertStatus
 import org.focusguard.app.ui.components.CountdownRing
 import org.focusguard.app.ui.components.Heading
 import org.focusguard.app.ui.components.MutedText
@@ -48,23 +49,24 @@ import org.focusguard.engine.FocusSnapshot
 private val presets = listOf(15, 25, 45, 60)
 
 @Composable
-fun FocusScreen(state: FocusState, controller: FocusSessionController) {
+fun FocusScreen(state: FocusState, controller: FocusSessionController, onStart: () -> Unit) {
     // Measured here because a scrolling page has no height of its own.
     BoxWithConstraints {
         val snapshot = state.snapshot
         val active =
             snapshot?.phase == FocusPhase.RUNNING || snapshot?.phase == FocusPhase.PAUSED
         if (snapshot != null && active && maxWidth > maxHeight) {
-            WideSession(snapshot, state.failure, controller)
+            WideSession(snapshot, state, controller)
         } else {
             val height = maxHeight
             Page {
                 Heading(stringResource(R.string.focus_title))
                 state.failure?.let { FailureText(it) }
                 when (snapshot?.phase) {
-                    null -> DurationPicker(state, controller)
+                    null -> DurationPicker(state, controller, onStart)
                     FocusPhase.RUNNING,
-                    FocusPhase.PAUSED -> ActiveSession(snapshot, controller, height)
+                    FocusPhase.PAUSED ->
+                        ActiveSession(snapshot, state.pausedByRestart, controller, height)
                     FocusPhase.COMPLETED,
                     FocusPhase.ENDED_EARLY -> FinishedSession(snapshot, controller::dismiss)
                 }
@@ -74,7 +76,11 @@ fun FocusScreen(state: FocusState, controller: FocusSessionController) {
 }
 
 @Composable
-private fun DurationPicker(state: FocusState, controller: FocusSessionController) {
+private fun DurationPicker(
+    state: FocusState,
+    controller: FocusSessionController,
+    onStart: () -> Unit,
+) {
     MutedText(stringResource(R.string.focus_choose_duration))
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -99,8 +105,8 @@ private fun DurationPicker(state: FocusState, controller: FocusSessionController
             )
         }
     }
-    PrimaryButton(stringResource(R.string.focus_start), controller::start)
-    MutedText(stringResource(R.string.focus_no_alert))
+    PrimaryButton(stringResource(R.string.focus_start), onStart)
+    AlertStatus()
 }
 
 @Composable
@@ -123,6 +129,7 @@ private val AROUND_RING = 320.dp
 @Composable
 private fun ActiveSession(
     snapshot: FocusSnapshot,
+    pausedByRestart: Boolean,
     controller: FocusSessionController,
     height: Dp,
 ) {
@@ -131,14 +138,14 @@ private fun ActiveSession(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
         CountdownRing(snapshot, Modifier.widthIn(max = ring).fillMaxWidth().aspectRatio(1f))
     }
-    SessionControls(snapshot, controller)
+    SessionControls(snapshot, pausedByRestart, controller)
 }
 
 /** A wide, short screen: the ring on the left, what to do on the right. */
 @Composable
 private fun WideSession(
     snapshot: FocusSnapshot,
-    failure: FocusFailure?,
+    state: FocusState,
     controller: FocusSessionController,
 ) {
     Row(
@@ -156,19 +163,27 @@ private fun WideSession(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            failure?.let { FailureText(it) }
-            SessionControls(snapshot, controller)
+            state.failure?.let { FailureText(it) }
+            SessionControls(snapshot, state.pausedByRestart, controller)
         }
     }
 }
 
 @Composable
-private fun SessionControls(snapshot: FocusSnapshot, controller: FocusSessionController) {
+private fun SessionControls(
+    snapshot: FocusSnapshot,
+    pausedByRestart: Boolean,
+    controller: FocusSessionController,
+) {
     val paused = snapshot.phase == FocusPhase.PAUSED
     Text(
         text =
             stringResource(
-                if (paused) R.string.focus_status_paused else R.string.focus_status_running,
+                when {
+                    pausedByRestart -> R.string.focus_paused_after_restart
+                    paused -> R.string.focus_status_paused
+                    else -> R.string.focus_status_running
+                },
             ),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
@@ -180,6 +195,7 @@ private fun SessionControls(snapshot: FocusSnapshot, controller: FocusSessionCon
         PrimaryButton(stringResource(R.string.focus_pause), controller::pause)
     }
     SecondaryButton(stringResource(R.string.focus_end), controller::end)
+    AlertStatus()
 }
 
 @Composable
