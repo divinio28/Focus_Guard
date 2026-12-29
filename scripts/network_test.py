@@ -15,7 +15,15 @@ import time
 from pathlib import Path
 
 import smoke_test
-from protection_test import add_site, answer_dialogs, expect, has_text, network, tunnel_up
+from protection_test import (
+    add_site,
+    answer_dialogs,
+    expect,
+    has_text,
+    network,
+    shown,
+    tunnel_up,
+)
 from smoke_test import SmokeError, adb, app_text, tap, wait_for
 
 SECONDS = 180
@@ -60,6 +68,30 @@ def shape(rule):
         out = shell(f"tc qdisc replace dev {name} root netem {rule}")
         if "netem" not in shell(f"tc qdisc show dev {name}"):
             raise Inconclusive(f"netem is not available on {name}: {out.strip()}")
+
+
+def become_root():
+    """Restarts adbd as root, which some images need a few tries for."""
+    for _ in range(12):
+        subprocess.run(["adb", "root"], capture_output=True, timeout=60)
+        time.sleep(5)
+        subprocess.run(["adb", "wait-for-device"], timeout=120)
+        answer = subprocess.run(["adb", "shell", "id"], capture_output=True, timeout=60)
+        if b"uid=0" in answer.stdout:
+            return
+    raise Inconclusive("adbd would not run as root")
+
+
+def skip_introduction():
+    """Taps until the introduction is gone: a window about another app can swallow a tap."""
+    wait_for(app_text("intro_skip"), smoke_test.START_TIMEOUT_SECONDS)
+    for _ in range(5):
+        if shown(app_text("intro_skip")):
+            tap(app_text("intro_skip"))
+            time.sleep(3)
+        elif shown(app_text("nav_protection")):
+            return
+    raise SmokeError("the introduction would not close")
 
 
 def lookups(seconds):
@@ -115,9 +147,8 @@ def settle():
 
 def run(apk, package):
     smoke_test.wait_for_boot()
-    adb("root")
-    adb("wait-for-device")
-    time.sleep(5)
+    become_root()
+    smoke_test.wait_for_boot()
     shape("delay 1ms")
     shape(None)
     network(True)
@@ -125,8 +156,7 @@ def run(apk, package):
     adb("shell", "logcat -b crash -c >/dev/null 2>&1; true")
     adb("install", apk)
     adb("shell", "am", "start", "-W", "-n", f"{package}/{smoke_test.ACTIVITY}")
-    wait_for(app_text("intro_skip"), smoke_test.START_TIMEOUT_SECONDS)
-    tap(app_text("intro_skip"))
+    skip_introduction()
     tap(app_text("nav_protection"))
     add_site("protection_block_field", "protection_block_add", "neverssl.com")
     checked = has_text("protection_active_title")
