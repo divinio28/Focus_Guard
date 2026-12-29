@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false # A failure on one version says nothing about the other.
       matrix:
-        api: [26, 35] # The oldest supported version and a recent one.
+        api: [26, 29, 33, 36] # Android 8, 10, 13 and 16.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
