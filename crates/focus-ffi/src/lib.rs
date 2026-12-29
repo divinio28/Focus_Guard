@@ -6,6 +6,7 @@
 #![allow(unsafe_code)] // Required by the code UniFFI generates; none is hand-written.
 
 mod filter;
+mod relay;
 
 pub use filter::{
     CompiledList, DnsFilter, FilterAddresses, FilterOutput, Protection, ProtectionObservation,
@@ -13,6 +14,7 @@ pub use filter::{
 };
 use focus_analytics as analytics;
 use focus_core as core;
+pub use relay::{PacketRelay, RelayHost, start_relay};
 use serde::{Deserialize, Serialize};
 
 uniffi::setup_scaffolding!();
