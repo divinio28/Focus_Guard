@@ -13,6 +13,8 @@ This is the feasibility analysis for planned features. None of them is built yet
 
 **Consequence:** the app shows the observed state (`ProtectionState`), not the requested one, and never promises complete filtering.
 
+See the [protection study and design](protection.md).
+
 ## Usage time with `UsageStatsManager`
 
 - The user grants access in a system settings page, not in a dialog.

@@ -22,6 +22,8 @@
 
 **Libraries left out for now.** Room, DataStore, WorkManager, `tracing` and Tokio have no use yet. Each will come with the feature that needs it.
 
+**Shipped blocklist as fingerprints.** Sorted 64-bit FNV-1a values take 8 bytes per entry, about an eighth of the memory of a set of strings, and need no parsing at start. The names cannot be read back, so a release must record which source version it compiled.
+
 **Signing outside Gradle.** The release build produces an unsigned APK. A separate job signs it with `apksigner`, so build scripts and dependencies never run next to the signing key.
 
 **Releases end as drafts.** GitHub creates an environment without protection if someone forgets to configure it. A draft stays private whatever the settings, so publishing is always a person's decision.
