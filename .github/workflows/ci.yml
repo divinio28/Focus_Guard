@@ -50,15 +50,27 @@ jobs:
           sdk=$(sed -n 's/^compileSdk = "\(.*\)"/\1/p' apps/android/gradle/libs.versions.toml)
           # A pipe from `yes` would fail under pipefail once sdkmanager exits.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$sdk" "ndk;$ndk" < <(yes)
+      # Robolectric downloads its Android images itself, outside the Gradle cache.
+      - uses: actions/cache/restore@v6
+        id: robolectric
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('apps/android/gradle/libs.versions.toml', 'apps/android/**/src/test/**/*.kt') }}
+          restore-keys: robolectric-${{ runner.os }}-
       - name: Kotlin tests
         working-directory: apps/android
-        run: ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true'
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
       - name: Lint
         working-directory: apps/android
-        run: ./gradlew :app:lintDebug
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :app:lintDebug
       - name: Build the APK
         working-directory: apps/android
-        run: ./gradlew :app:assembleDebug
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew :app:assembleDebug
       - name: Check that the APK contains the Rust library for every ABI
         run: |
           apk=apps/android/app/build/outputs/apk/debug/app-debug.apk

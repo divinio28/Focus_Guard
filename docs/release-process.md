@@ -36,12 +36,14 @@ A successful build is not a validated release. An APK is official only once it h
    | `RELEASE_KEY_ALIAS` | `focus-guard` |
    | `RELEASE_KEY_PASSWORD` | Same as the keystore password |
 
-   On Windows, `keytool` is in the JDK's `bin` folder, and this stores the keystore without printing it (run it in PowerShell from its folder):
+   Set the secrets with `gh secret set`. On Windows, `keytool` is in the JDK's `bin` folder, and this stores the keystore without printing it. Run it in PowerShell from the keystore's folder, and replace `OWNER/REPOSITORY`:
 
    ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\focus-guard-release.p12")) |
-     gh secret set RELEASE_KEYSTORE_BASE64 --env release-signing
+   gh secret set RELEASE_KEYSTORE_BASE64 --env release-signing --repo OWNER/REPOSITORY `
+     --body ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\focus-guard-release.p12")))
    ```
+
+   Pass the value with `--body`: a PowerShell pipe (`|`) adds a CRLF line ending to it. Do not copy the value through Notepad or a file opened in it, which can add line endings or cut the text. For the three other secrets, leave out `--body` and type the value when `gh` asks.
 
 6. **Protect `v*` tags** with a ruleset, so that only maintainers can create them.
 
