@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "apps/android/app/src/main"
 DOCUMENTS = ["README", "CONTRIBUTING", "SECURITY"]
 PLURALS = {"en": {"one", "other"}, "fr": {"one", "many", "other"}}
-PLACEHOLDER = re.compile(r"%(?:\d+\$)?[a-zA-Z]")
+# With its flags, such as the grouping of thousands: both languages must ask for the same.
+PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-,0-9]*[a-zA-Z]")
 # Text passed directly to a composable or an accessibility label.
 HARDCODED = re.compile(
     r'(?:\bText\(\s*(?:text\s*=\s*)?|\btext\s*=\s*|contentDescription\s*=\s*)"[^"$]*[^\W\d_]{2}'

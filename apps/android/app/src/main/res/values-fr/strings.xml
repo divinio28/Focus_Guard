@@ -74,11 +74,11 @@
     <string name="diagnosis_apps_cut">Applications coupées en ce moment</string>
     <string name="diagnosis_apps_chosen">Applications choisies</string>
     <string name="protection_adult_title">Sites pour adultes</string>
-    <string name="protection_adult_body">Refuse environ %1$d adresses de sites pour adultes, d\'après une liste gardée dans l\'application. Elle ne les connaît pas tous, et vous pouvez ajouter une exception pour un site refusé par erreur.</string>
+    <string name="protection_adult_body">Refuse environ %1$,d adresses de sites pour adultes, d\'après une liste gardée dans l\'application. Elle ne les connaît pas tous, et vous pouvez ajouter une exception pour un site refusé par erreur.</string>
     <string name="protection_adult_sources">Liste\u00A0: StevenBlack/hosts (MIT), avec BigDargon, Clefspeare13 et Sinfonietta (MIT), brijrajparmar27 et Tiuxo (CC BY 4.0).</string>
     <string name="protection_import_title">Votre propre liste</string>
     <string name="protection_import_body">Choisissez sur votre téléphone un fichier texte ou hosts, avec un site par ligne. Rien n\'est téléchargé ni envoyé.</string>
-    <string name="protection_import_count">Sites dans votre liste\u00A0: %1$d</string>
+    <string name="protection_import_count">Sites dans votre liste\u00A0: %1$,d</string>
     <string name="protection_import_reading">Lecture du fichier…</string>
     <string name="protection_import_failed">Ce fichier n\'a pas pu être lu comme une liste. Votre liste précédente est inchangée.</string>
     <string name="protection_import_choose">Importer un fichier</string>

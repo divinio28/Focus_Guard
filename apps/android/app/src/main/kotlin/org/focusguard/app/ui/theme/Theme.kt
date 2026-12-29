@@ -22,8 +22,17 @@ private val Ink = Color(0xFFEAF0FB)
 private val InkMuted = Color(0xFFA9B6CE)
 private val Outline = Color(0xFF66789A)
 private val Notice = Color(0xFFFFC79A)
+private val Pale = Color(0xFFD6E6FF)
 
-private val colors =
+/** Every colour of the interface comes from here. */
+internal val palette =
+    setOf(Navy, NavyRaised, NavySelected, Blue, OnBlue, Ink, InkMuted, Outline, Notice, Pale, Color.Black)
+
+/**
+ * Every role is set, even those no screen asks for by name: Material takes dialogs, menus and
+ * sheets from some of them, and a role left out keeps Material's own greys and purples.
+ */
+internal val colors =
     darkColorScheme(
         primary = Blue,
         onPrimary = OnBlue,
@@ -31,20 +40,55 @@ private val colors =
         secondary = Blue,
         onSecondary = OnBlue,
         secondaryContainer = NavySelected,
-        onSecondaryContainer = Color(0xFFD6E6FF),
+        onSecondaryContainer = Pale,
+        primaryContainer = NavySelected,
+        onPrimaryContainer = Pale,
+        inversePrimary = NavySelected,
+        tertiary = Blue,
+        onTertiary = OnBlue,
+        tertiaryContainer = NavySelected,
+        onTertiaryContainer = Pale,
         background = Navy,
         onBackground = Ink,
         surface = Navy,
         onSurface = Ink,
         onSurfaceVariant = InkMuted,
+        surfaceVariant = NavyRaised,
+        surfaceTint = Blue,
+        surfaceDim = Navy,
+        surfaceBright = NavySelected,
+        inverseSurface = Ink,
+        inverseOnSurface = Navy,
+        surfaceContainerLowest = Navy,
+        surfaceContainerLow = NavyRaised,
         surfaceContainer = NavyRaised,
+        // Dialogs.
+        surfaceContainerHigh = NavyRaised,
         surfaceContainerHighest = NavyRaised,
         outline = Outline,
         outlineVariant = NavySelected,
         // A warm notice, not an alarming red: errors here are never the user's fault.
         error = Notice,
         onError = OnBlue,
+        errorContainer = NavyRaised,
+        onErrorContainer = Notice,
+        scrim = Color.Black,
     )
+        // Roles darkColorScheme does not take: they keep the same look in any theme.
+        .copy(
+            primaryFixed = Pale,
+            primaryFixedDim = Blue,
+            onPrimaryFixed = OnBlue,
+            onPrimaryFixedVariant = NavySelected,
+            secondaryFixed = Pale,
+            secondaryFixedDim = Blue,
+            onSecondaryFixed = OnBlue,
+            onSecondaryFixedVariant = NavySelected,
+            tertiaryFixed = Pale,
+            tertiaryFixedDim = Blue,
+            onTertiaryFixed = OnBlue,
+            onTertiaryFixedVariant = NavySelected,
+        )
 
 private val shapes =
     Shapes(
