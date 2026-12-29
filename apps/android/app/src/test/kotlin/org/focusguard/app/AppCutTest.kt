@@ -9,6 +9,8 @@ import org.focusguard.app.protection.cutWanted
 import org.focusguard.app.protection.freePackages
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -17,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+/** Run a second time by CI with -Pfocusguard.appCut=true, for the parts that need it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-w360dp-h740dp")
 class AppCutTest {
@@ -40,7 +43,23 @@ class AppCutTest {
     }
 
     @Test
+    fun `a build without app cutting ignores an earlier choice and shows nothing of it`() {
+        assumeFalse(BuildConfig.APP_CUT)
+        val store = ProtectionStore(context)
+        store.cutApps = setOf("com.example.game")
+        store.cutNow = true
+        store.cutDuringFocus = true
+
+        assertFalse(cutWanted(context))
+        ActivityScenario.launch(MainActivity::class.java).use {
+            compose.onNodeWithText("Protection").performClick()
+            compose.onNodeWithText("Cut apps off the Internet").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun `nothing is cut until an app is chosen and a moment to cut it`() {
+        assumeTrue(BuildConfig.APP_CUT)
         val store = ProtectionStore(context)
         store.cutNow = true
         assertFalse(cutWanted(context))
@@ -57,6 +76,7 @@ class AppCutTest {
     @Test
     @Config(sdk = [28])
     fun `before Android 10 nothing is cut and the screen says why`() {
+        assumeTrue(BuildConfig.APP_CUT)
         val store = ProtectionStore(context)
         store.cutApps = setOf("com.example.game")
         store.cutNow = true

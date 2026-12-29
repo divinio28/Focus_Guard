@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Cutting apps off the Internet is put off: its relay once stopped answering, which cut the
+// whole device off. Without -Pfocusguard.appCut=true, nothing in the app can start it.
+val appCut = providers.gradleProperty("focusguard.appCut").orNull == "true"
+
 android {
     namespace = "org.focusguard.app"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -20,6 +24,7 @@ android {
         // docs/release-process.md explains when to change these two.
         versionCode = 1
         versionName = "0.1.0-beta.1"
+        buildConfigField("boolean", "APP_CUT", "$appCut")
         ndk {
             // JNA's AAR contains more ABIs than the Rust library is built for.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -58,6 +63,9 @@ android {
 
     // The migration test reads the exported database schemas. Debug builds only.
     sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
+
+    // Only a build that can cut apps asks to see which apps are installed.
+    if (appCut) sourceSets.getByName("debug").manifest.srcFile("src/appCut/AndroidManifest.xml")
 
     // Robolectric reads the manifest and resources to start the activity on the JVM.
     testOptions {

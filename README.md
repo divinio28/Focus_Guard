@@ -22,11 +22,10 @@ It is not a medical treatment and doesn't replace professional support.
 | Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
 | Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
 | Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
-| Cutting chosen apps off the Internet, during focus sessions or until you stop (Android 10 and later) | Written, not yet tested on a real phone |
 | Usage rules, habits | Not connected to the app |
 | SOS | Not started |
 
-**No site filter or app cut is complete.** Cutting an app takes its Internet away; it doesn't close it.
+**No site filter is complete.**
 
 ### Limits
 
@@ -35,7 +34,6 @@ It is not a medical treatment and doesn't replace professional support.
 - Without permission to send notifications, or to set exact alarms on Android 12, the end of a session is not announced, or announced late. The app says so.
 - The history stays on this device only: there is no backup or export, and uninstalling the app erases it.
 - Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
-- While apps are cut, the Internet may be slower and the battery drain faster. A cut app can still look up names and be pinged from, and finding devices on your Wi-Fi may not work.
 - Screen reader use has not been checked yet.
 
 See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
@@ -53,10 +51,10 @@ See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 | --- | --- |
 | Notifications (Android 13 and later) | To say that a session has ended, or that protection stopped. Asked at the first session or activation; the app works without it |
 | Exact alarms (Android 12 and later) | To say it on time. Granted by Android; on Android 12 you can remove it |
-| Internet and network state | Protection only: to pass what you haven't blocked. Sites: the lookups, to your network's usual DNS servers. While apps are cut: the traffic of the other apps, to where they send it |
+| Internet and network state | Protection only: to pass the lookups you haven't blocked to your network's usual DNS servers |
 | Start at boot | Only to take up protection you had left on, and to pause a session that was running |
 | Foreground service | To keep the filter running, with a visible notification |
-| VPN, asked by Android when you turn protection on | To see the requests for site addresses, and all traffic while apps are cut, on the phone |
+| VPN, asked by Android when you turn protection on | To see the requests for site addresses, on the phone |
 
 Details in [data and privacy](docs/privacy/data.md).
 
