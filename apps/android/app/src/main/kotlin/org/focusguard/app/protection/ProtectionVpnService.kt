@@ -11,6 +11,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import java.io.FileDescriptor
+import java.io.PrintWriter
 import java.net.InetAddress
 import java.net.UnknownHostException
 import java.security.SecureRandom
@@ -129,6 +131,12 @@ class ProtectionVpnService : VpnService() {
             },
             REVOKED_SETTLE_MS,
         )
+    }
+
+    /** `adb shell dumpsys activity service` shows it. */
+    override fun dump(file: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        writer.println("tunnel: " + tunnel?.let { it.javaClass.simpleName }.orEmpty())
+        writer.println(tunnel?.progress().orEmpty())
     }
 
     override fun onDestroy() {

@@ -15,5 +15,8 @@ interface Filtering {
 
     fun sawWitness(name: String): Boolean
 
+    /** For a bug report: what it is doing, with counts. No site and no app. */
+    fun progress(): String = ""
+
     fun close()
 }
