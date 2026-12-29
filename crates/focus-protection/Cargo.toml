@@ -17,6 +17,12 @@ smoltcp = { version = "0.14", default-features = false, features = [
 ] }
 thiserror.workspace = true
 
+# The relay's sockets, where there is a VPN to read: Android, and Linux to test it.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+mio = { version = "1", features = ["net", "os-ext", "os-poll"] }
+socket2 = "0.6"
+
 [dev-dependencies]
 proptest.workspace = true
 

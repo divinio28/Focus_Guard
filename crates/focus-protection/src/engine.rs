@@ -7,7 +7,7 @@
 //! UDP is read by [`crate::packet`]; TCP segments are handled by `smoltcp`, on
 //! port 53 only.
 
-mod tcp;
+pub(crate) mod tcp;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
