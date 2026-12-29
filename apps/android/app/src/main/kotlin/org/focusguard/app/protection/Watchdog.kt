@@ -18,6 +18,8 @@ private const val SILENT_PROBES = 2
 private const val DOUBTFUL_LOOKUPS = 2
 private const val FAILED_LOOKUPS = 3
 private const val FAILING_FOR_MS = 10_000L
+/** A silence with no newer lookup for longer than this is old news. */
+private const val RECENT_MS = 30_000L
 /**
  * How long the silence has to outlast Android's verdict before the filter is blamed. Android was
  * measured to still call a cut network working after 25 seconds, so it is asked twice.
@@ -34,6 +36,7 @@ private const val VERDICT_FRESH_MS = 90_000L
 class UpstreamHealth {
     private var failures = 0
     private var failingSince = 0L
+    private var failedLast = 0L
     private var answered = 0L
 
     /** How many answers came, to tell whether one did since a given moment. */
@@ -50,8 +53,14 @@ class UpstreamHealth {
     @Synchronized
     fun unanswered(askedAt: Long) {
         if (failures == 0 || askedAt < failingSince) failingSince = askedAt
+        failedLast = maxOf(failedLast, askedAt)
         failures++
     }
+
+    /** Lookups are getting nothing right now. */
+    @Synchronized
+    fun failing(now: Long): Boolean =
+        failures >= DOUBTFUL_LOOKUPS && now - failedLast <= RECENT_MS
 
     /** Several lookups in a row got nothing. */
     @Synchronized
@@ -75,7 +84,7 @@ enum class Verdict {
     /** Lookups get no answer: Android is to look at the network again. */
     CHECK_NETWORK,
 
-    /** The network is too weak, or not judged yet. Removing the VPN would not help. */
+    /** Lookups go unanswered: the network is too weak, or not judged yet. */
     WAITING,
 
     /** The VPN does harm: it is to be removed. */
@@ -130,7 +139,8 @@ class Watchdog(private val upstream: UpstreamHealth) {
         } else if (now - checked >= VERDICT_WAIT_MS && upstream.stalled(now)) {
             return Verdict.REMOVE
         }
-        return Verdict.FINE
+        // Android still finds the network working, but lookups go unanswered: not "active".
+        return if (upstream.failing(now)) Verdict.WAITING else Verdict.FINE
     }
 
     fun reset() {

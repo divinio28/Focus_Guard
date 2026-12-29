@@ -54,7 +54,7 @@
     <string name="protection_boot_stopped">Protection has stopped. Open FOCUS GUARD to turn it back on.</string>
     <string name="protection_stalled">The filter stopped answering, so protection was paused to give you the Internet back. It tries again a few times by itself; you can also turn it on in the app.</string>
     <string name="protection_waiting_title">Waiting for a network</string>
-    <string name="protection_waiting_body">The network does not answer yet. Protection stays on and carries on by itself.</string>
+    <string name="protection_waiting_body">The network does not answer yet. Protection carries on by itself as soon as it does.</string>
     <string name="settings_boot_title">After the phone restarts</string>
     <string name="settings_boot_body">FOCUS GUARD asks Android to let it start with your phone, only to take up protection you had left on and to pause a focus session that was running. If you had turned protection off, nothing starts.</string>
     <string name="apps_title">Cut apps off the Internet</string>

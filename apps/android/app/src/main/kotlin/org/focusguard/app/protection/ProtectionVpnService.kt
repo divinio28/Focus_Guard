@@ -439,7 +439,7 @@ class ProtectionVpnService : VpnService() {
                     return@post
                 }
                 if (verdict == Verdict.CHECK_NETWORK) checkNetwork()
-                val waiting = verdict == Verdict.WAITING
+                val waiting = verdict != Verdict.FINE
                 if (waiting != ProtectionStatus.observed.value.waitingForNetwork) {
                     report { it.copy(waitingForNetwork = waiting) }
                 }
