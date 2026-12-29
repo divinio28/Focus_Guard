@@ -144,6 +144,8 @@ class ProtectionVpnService : VpnService() {
     private fun turnOff() {
         store.wanted = false
         store.revoked = false
+        // Turning protection off is also a manual stop of the cut: it must not come back alone.
+        store.cutNow = false
         ProtectionCheckJob.cancel(this)
         ProtectionGuardService.stop(this)
         handler.removeCallbacksAndMessages(null)

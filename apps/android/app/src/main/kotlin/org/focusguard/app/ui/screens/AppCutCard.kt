@@ -45,7 +45,8 @@ fun AppCutCard(seen: Snapshot, protectionOn: Boolean, onChanged: () -> Unit) {
     val context = LocalContext.current
     val store = remember { ProtectionStore(context) }
     var chosen by remember { mutableStateOf(store.cutApps) }
-    var now by remember { mutableStateOf(store.cutNow) }
+    // Read again when protection goes off, which ends an immediate cut.
+    var now by remember(protectionOn) { mutableStateOf(store.cutNow) }
     var duringFocus by remember { mutableStateOf(store.cutDuringFocus) }
     var choosing by rememberSaveable { mutableStateOf(false) }
     var asking by rememberSaveable { mutableStateOf<Asking?>(null) }
@@ -132,17 +133,19 @@ fun AppCutCard(seen: Snapshot, protectionOn: Boolean, onChanged: () -> Unit) {
                         val checked = app.packageName in chosen
                         Row(
                             modifier =
-                                Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) {
-                                    chosen =
-                                        if (it) chosen + app.packageName
-                                        else chosen - app.packageName
-                                    store.cutApps = chosen
-                                    onChanged()
-                                },
+                                Modifier.fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .toggleable(checked, role = Role.Checkbox) {
+                                        chosen =
+                                            if (it) chosen + app.packageName
+                                            else chosen - app.packageName
+                                        store.cutApps = chosen
+                                        onChanged()
+                                    },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Checkbox(checked = checked, onCheckedChange = null)
-                            Text(app.label, Modifier.heightIn(min = 48.dp))
+                            Text(app.label)
                         }
                     }
                 }
