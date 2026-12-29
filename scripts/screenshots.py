@@ -22,6 +22,7 @@ MAX_BYTES = 200_000
 FOLDERS = {"en": "values", "fr": "values-fr"}
 LOCALES = {"en": "en-US", "fr": "fr-FR"}
 SHORT_SESSIONS = 2
+SHOWN_MINUTES = 25
 
 
 def words(name, language):
@@ -101,6 +102,9 @@ def start_session(language, minutes=None):
     if minutes == 1:
         for _ in range(20):
             tap(words("focus_shorter", language))
+    else:
+        # The usual length, not what was chosen for the short sessions before.
+        tap(words("duration_minutes", language) % SHOWN_MINUTES)
     tap(words("focus_start", language))
     time.sleep(2)
     if on_screen(words("notification_not_now", language)):
