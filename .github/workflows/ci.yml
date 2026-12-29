@@ -84,3 +84,35 @@ jobs:
           name: focus-guard-debug-apk
           path: apps/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  protection:
+    name: Protection on Android API ${{ matrix.api }}
+    needs: android
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false # A failure on one version says nothing about the other.
+      matrix:
+        api: [26, 35] # The oldest supported version and a recent one.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: focus-guard-debug-apk
+          path: debug
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: python3 scripts/protection_test.py debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: protection-evidence-api-${{ matrix.api }}
+          path: evidence/
