@@ -1,12 +1,15 @@
-//! Decides whether a domain name should be blocked.
+//! Decides whether a domain name should be blocked, and reads and answers the
+//! DNS packets that ask for it.
 //!
-//! This crate only decides. Intercepting DNS traffic is the platform's job, and
-//! nothing in the project does it yet.
+//! This crate only works on bytes. Intercepting and sending traffic is the
+//! platform's job, and nothing in the project does it yet.
 //!
 //! Domain filtering is coarse by nature: it cannot see pages, images or videos,
 //! and an app that uses its own encrypted DNS is not affected by it.
 
+pub mod dns;
 mod list;
+pub mod packet;
 
 use std::collections::HashSet;
 
