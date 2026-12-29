@@ -117,6 +117,43 @@ pub fn build_udp(source: SocketAddr, destination: SocketAddr, payload: &[u8]) ->
     Some(packet)
 }
 
+/// Wraps an ICMP or ICMPv6 message in an IP packet, computing its checksum.
+///
+/// `None` if the addresses are not of the same family or the message is too short
+/// or too long.
+pub(crate) fn build_icmp(source: IpAddr, destination: IpAddr, message: &[u8]) -> Option<Vec<u8>> {
+    let mut message = message.to_vec();
+    message.get_mut(2..4)?.fill(0);
+    let length = u16::try_from(message.len()).ok()?;
+    let mut packet = Vec::with_capacity(IPV6_HEADER + message.len());
+    let sum = match (source, destination) {
+        (IpAddr::V4(from), IpAddr::V4(to)) => {
+            let total = u16::try_from(IPV4_HEADER).ok()?.checked_add(length)?;
+            packet.extend_from_slice(&[0x45, 0]);
+            packet.extend_from_slice(&total.to_be_bytes());
+            packet.extend_from_slice(&[0, 0, 0x40, 0, HOPS, 1, 0, 0]);
+            packet.extend_from_slice(&from.octets());
+            packet.extend_from_slice(&to.octets());
+            let header = checksum(&[&packet]);
+            packet[10..12].copy_from_slice(&header.to_be_bytes());
+            checksum(&[&message])
+        }
+        (IpAddr::V6(from), IpAddr::V6(to)) => {
+            packet.extend_from_slice(&[0x60, 0, 0, 0]);
+            packet.extend_from_slice(&length.to_be_bytes());
+            packet.extend_from_slice(&[58, HOPS]);
+            packet.extend_from_slice(&from.octets());
+            packet.extend_from_slice(&to.octets());
+            let [high, low] = length.to_be_bytes();
+            checksum(&[&from.octets(), &to.octets(), &[high, low, 0, 58], &message])
+        }
+        _ => return None,
+    };
+    message[2..4].copy_from_slice(&sum.to_be_bytes());
+    packet.append(&mut message);
+    Some(packet)
+}
+
 /// The Internet checksum (RFC 1071). Every part but the last has an even length.
 fn checksum(parts: &[&[u8]]) -> u16 {
     let mut sum: u64 = parts

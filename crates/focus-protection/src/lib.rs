@@ -11,6 +11,7 @@ pub mod dns;
 pub mod engine;
 mod list;
 pub mod packet;
+pub mod relay;
 
 use std::collections::HashSet;
 use std::sync::Arc;

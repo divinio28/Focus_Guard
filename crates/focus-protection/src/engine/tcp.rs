@@ -229,14 +229,30 @@ fn instant(now_ms: u64) -> Instant {
 }
 
 /// The "network card" of `smoltcp`: packets in, packets out.
-#[derive(Default)]
-pub(super) struct Queues {
-    pub(super) incoming: VecDeque<Vec<u8>>,
-    pub(super) outgoing: VecDeque<Vec<u8>>,
+pub(crate) struct Queues {
+    pub(crate) incoming: VecDeque<Vec<u8>>,
+    pub(crate) outgoing: VecDeque<Vec<u8>>,
+    mtu: usize,
 }
 
-pub(super) struct Incoming(Vec<u8>);
-pub(super) struct Outgoing<'a>(&'a mut VecDeque<Vec<u8>>);
+impl Queues {
+    pub(crate) fn new(mtu: usize) -> Self {
+        Self {
+            incoming: VecDeque::new(),
+            outgoing: VecDeque::new(),
+            mtu,
+        }
+    }
+}
+
+impl Default for Queues {
+    fn default() -> Self {
+        Self::new(MTU)
+    }
+}
+
+pub(crate) struct Incoming(Vec<u8>);
+pub(crate) struct Outgoing<'a>(&'a mut VecDeque<Vec<u8>>);
 
 impl RxToken for Incoming {
     fn consume<R, F: FnOnce(&[u8]) -> R>(self, read: F) -> R {
@@ -269,7 +285,7 @@ impl Device for Queues {
     fn capabilities(&self) -> DeviceCapabilities {
         let mut capabilities = DeviceCapabilities::default();
         capabilities.medium = Medium::Ip;
-        capabilities.max_transmission_unit = MTU;
+        capabilities.max_transmission_unit = self.mtu;
         capabilities
     }
 }
