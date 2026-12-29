@@ -9,6 +9,7 @@ It installs the APK afresh, so it removes the app and its data first.
 """
 
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -45,7 +46,8 @@ def build_probe(folder):
     keytool = str(Path(java, "bin", "keytool")) if java else "keytool"
     javac = str(Path(java, "bin", "javac")) if java else "javac"
     classes = folder / "classes"
-    password = "throwaway"
+    # Protects a key that is deleted with the folder it is in.
+    password = secrets.token_hex(8)
     commands = [
         [keytool, "-genkeypair", "-keystore", key, "-storepass", password, "-keypass", password,
          "-alias", "probe", "-keyalg", "RSA", "-validity", "1", "-dname", "CN=probe"],

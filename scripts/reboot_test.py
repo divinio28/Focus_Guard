@@ -48,9 +48,26 @@ def stopped_notifications(package):
     return listed.count(app_text("protection_boot_stopped"))
 
 
+def boot_id():
+    """Changes at every start. Empty while the device can't be reached."""
+    result = subprocess.run(
+        ["adb", "shell", "cat /proc/sys/kernel/random/boot_id"], capture_output=True, timeout=60
+    )
+    return result.stdout.decode().strip() if result.returncode == 0 else ""
+
+
 def restart():
-    adb("reboot")
-    time.sleep(10)
+    """Restarts as the power menu does.
+
+    `adb reboot` cuts Android short: what it had not yet written, such as the VPN agreement
+    just given or withdrawn, would be lost.
+    """
+    before = boot_id()
+    shell("cmd appops write-settings")
+    # The connection may drop before the command returns.
+    subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
+    if not until(lambda: boot_id() not in ("", before), 180):
+        raise Inconclusive("the device did not restart")
     smoke_test.wait_for_boot()
     shell("input keyevent WAKEUP")
     shell("wm dismiss-keyguard")
