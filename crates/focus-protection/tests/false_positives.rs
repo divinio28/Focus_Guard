@@ -1,7 +1,8 @@
 //! Checks a source list against legitimate sites an adult filter must not block.
 //!
 //! The corpus favors the sites such filters are known to get wrong. The list
-//! itself is not in the repository yet, so the check against it is run by hand:
+//! shipped with the app is checked on every run. Another source list can be
+//! checked by hand:
 //!
 //! `FOCUS_GUARD_LIST=path/to/list.txt cargo test -p focus-protection
 //! --test false_positives -- --ignored --nocapture`
@@ -158,12 +159,27 @@ fn the_corpus_is_large_valid_and_bilingual() {
     assert_eq!(groups.len(), 12, "six categories in two languages");
 }
 
+/// What the app ships, built from the source named in its attribution file.
+const SHIPPED: &[u8] =
+    include_bytes!("../../../apps/android/app/src/main/assets/adult-domains.bin");
+
+#[test]
+fn the_shipped_list_blocks_no_legitimate_site() {
+    let list = DomainList::from_bytes(SHIPPED).expect("the shipped list cannot be read");
+    assert!(list.len() > 70_000, "only {} entries", list.len());
+    check(&list);
+}
+
 #[test]
 #[ignore = "needs a list: set FOCUS_GUARD_LIST"]
 fn the_list_blocks_no_legitimate_site() {
     let path = std::env::var("FOCUS_GUARD_LIST").expect("FOCUS_GUARD_LIST is not set");
     let text = std::fs::read_to_string(path).expect("cannot read the list");
-    let list = DomainList::from_text(&text).list;
+    check(&DomainList::from_text(&text).list);
+}
+
+#[allow(clippy::expect_used)] // Test code, outside a #[test] function.
+fn check(list: &DomainList) {
     let blocked: Vec<_> = corpus()
         .filter(|(_, _, name)| {
             // As a browser would ask for it, which also covers the bare name.

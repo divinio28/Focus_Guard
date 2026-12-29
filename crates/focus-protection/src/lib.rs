@@ -13,6 +13,7 @@ mod list;
 pub mod packet;
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use thiserror::Error;
 
@@ -117,16 +118,17 @@ pub enum Decision {
     Block,
 }
 
-/// The user's blocklist and allowlist, over an optional shipped list.
+/// The user's blocklist and allowlist, over optional large lists: the shipped one
+/// and one imported from a file.
 ///
 /// An entry covers the domain and all its subdomains. The user's entries always
-/// come before the shipped list. When two of them disagree the most specific one
+/// come before those lists. When two of them disagree the most specific one
 /// wins, and an exact tie goes to the allowlist.
 #[derive(Debug, Clone, Default)]
 pub struct DomainPolicy {
     blocked: HashSet<String>,
     allowed: HashSet<String>,
-    list: Option<DomainList>,
+    lists: Vec<Arc<DomainList>>,
 }
 
 impl DomainPolicy {
@@ -145,9 +147,10 @@ impl DomainPolicy {
         self.allowed.insert(domain.0);
     }
 
-    /// Turns the shipped list on, or off with `None`.
-    pub fn set_list(&mut self, list: Option<DomainList>) {
-        self.list = list;
+    /// Replaces the large lists. They are shared, so changing the user's own
+    /// entries does not copy them.
+    pub fn set_lists(&mut self, lists: Vec<Arc<DomainList>>) {
+        self.lists = lists;
     }
 
     /// Decides what to do with a lookup for `domain`.
@@ -160,9 +163,10 @@ impl DomainPolicy {
                 return Decision::Block;
             }
         }
-        match &self.list {
-            Some(list) if list.covers(domain) => Decision::Block,
-            _ => Decision::Allow,
+        if self.lists.iter().any(|list| list.covers(domain)) {
+            Decision::Block
+        } else {
+            Decision::Allow
         }
     }
 }
@@ -258,7 +262,7 @@ mod tests {
     fn the_users_entries_come_before_the_shipped_list() {
         let mut policy = DomainPolicy::new();
         let list = DomainList::from_text("listed.com\nsub.other.com\n").list;
-        policy.set_list(Some(list));
+        policy.set_lists(vec![Arc::new(list)]);
         assert_eq!(policy.decide(&domain("a.listed.com")), Decision::Block);
 
         // An exception covers its subdomains, even against a narrower list entry.
@@ -270,7 +274,7 @@ mod tests {
         policy.block(domain("a.listed.com"));
         assert_eq!(policy.decide(&domain("a.listed.com")), Decision::Block);
 
-        policy.set_list(None);
+        policy.set_lists(Vec::new());
         assert_eq!(policy.decide(&domain("sub.other.com")), Decision::Allow);
     }
 

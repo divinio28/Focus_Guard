@@ -10,6 +10,8 @@
 | Whether Android took the VPN away, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
 | The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
 
+The imported list is kept in the app's private storage, as fingerprints, until you remove it.
+
 Nothing else is stored, and nothing is sent to us: there is no server of ours. Android backup and device transfer are turned off.
 
 ## What protection sends

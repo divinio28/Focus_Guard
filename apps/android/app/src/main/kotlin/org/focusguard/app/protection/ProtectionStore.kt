@@ -23,6 +23,11 @@ class ProtectionStore(context: Context) {
         get() = preferences.getString(ALERTED, null)
         set(value) = preferences.edit().putString(ALERTED, value).apply()
 
+    /** Whether to refuse the sites of the adult list shipped with the app. Off by default. */
+    var adultList: Boolean
+        get() = preferences.getBoolean(ADULT_LIST, false)
+        set(value) = preferences.edit().putBoolean(ADULT_LIST, value).apply()
+
     val blocked: Set<String>
         get() = read(BLOCKED)
 
@@ -57,6 +62,7 @@ class ProtectionStore(context: Context) {
         const val WANTED = "wanted"
         const val REVOKED = "revoked"
         const val ALERTED = "alerted"
+        const val ADULT_LIST = "adult_list"
         const val BLOCKED = "blocked"
         const val ALLOWED = "allowed"
     }

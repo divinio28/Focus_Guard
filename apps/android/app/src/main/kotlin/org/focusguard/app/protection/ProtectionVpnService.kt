@@ -66,6 +66,7 @@ class ProtectionVpnService : VpnService() {
             }
             ACTION_RELOAD -> {
                 tunnel?.setRules(store.blocked, store.allowed)
+                tunnel?.setLists(ProtectionLists(this).enabled())
                 return keepIfWanted()
             }
             ACTION_CHECK -> {
@@ -166,6 +167,7 @@ class ProtectionVpnService : VpnService() {
                     random.nextLong(),
                     SystemClock.elapsedRealtime(),
                 )
+            filter.setLists(ProtectionLists(this).enabled())
             // Reported from the reading thread, which closing waits for.
             tunnel = Tunnel(vpn, filter, upstream()) { handler.post(::retry) }
             report { it.copy(starting = false, tunnelUp = true) }

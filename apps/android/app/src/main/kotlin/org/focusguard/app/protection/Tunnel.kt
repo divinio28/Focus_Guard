@@ -45,6 +45,11 @@ class Tunnel(
     }
 
     @Synchronized
+    fun setLists(lists: List<ByteArray>) {
+        if (!closed) filter.setLists(lists)
+    }
+
+    @Synchronized
     fun sawWitness(name: String): Boolean = !closed && filter.sawWitness(name)
 
     fun close() {

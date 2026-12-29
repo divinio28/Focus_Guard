@@ -1,0 +1,42 @@
+Adult-site list compiled from StevenBlack/hosts, "porn-only" variant.
+
+Source: https://github.com/StevenBlack/hosts
+Commit: 479a1438359ac9f1d05ce02bf1976b3cd05fb089 (28 December 2026)
+File: alternates/porn-only/hosts
+SHA-256: 7b59fd5170804249e125ffb7f9ea87b5f8a8bf0b736f0481af6387bea8c34eaa
+Compiled with: cargo run --release -p focus-protection --example build_list -- hosts adult-domains.bin
+
+The names are stored as 64-bit fingerprints, without any other change.
+
+It merges these sources:
+
+- BigDargon, hostsVN (MIT): https://github.com/bigdargon/hostsVN
+- brijrajparmar27, host-sources (CC BY 4.0): https://github.com/brijrajparmar27/host-sources
+- Clefspeare13, pornhosts (MIT): https://github.com/Clefspeare13/pornhosts
+- Sinfonietta, hostfiles, pornography and snuff (MIT): https://github.com/Sinfonietta/hostfiles
+- Tiuxo, hosts (CC BY 4.0): https://github.com/tiuxo/hosts
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+StevenBlack/hosts is distributed under the following license.
+
+The MIT License (MIT)
+
+Copyright © 2026 Steven Black
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

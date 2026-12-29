@@ -20,8 +20,9 @@ It is not a medical treatment and doesn't replace professional support.
 | Notification when a session ends, even with the app closed | Written |
 | Short introduction on first launch, French and English | Written |
 | Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
+| Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
 | Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
-| Adult-site list, usage rules, habits | Not connected to the app |
+| Usage rules, habits | Not connected to the app |
 | Blocking apps, SOS | Not started |
 
 **It blocks no app, and no site filter is complete.**

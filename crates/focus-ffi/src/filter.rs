@@ -4,8 +4,9 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use focus_core::{DegradedReason, Observation, ProtectionState, Witness};
-use focus_protection::Domain;
+use focus_protection::DomainPolicy;
 use focus_protection::engine::{self, Engine, Output, policy_of};
+use focus_protection::{Domain, DomainList};
 
 /// Addresses the platform gives to the VPN.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -44,6 +45,52 @@ pub struct FilterOutput {
 #[derive(uniffi::Object)]
 pub struct DnsFilter {
     engine: Mutex<Engine>,
+    /// Kept to build the rules again when the user's own entries change.
+    rules: Mutex<Rules>,
+}
+
+#[derive(Default)]
+struct Rules {
+    blocked: Vec<String>,
+    allowed: Vec<String>,
+    lists: Vec<Arc<DomainList>>,
+}
+
+impl Rules {
+    fn policy(&self) -> DomainPolicy {
+        let mut policy = policy_of(&self.blocked, &self.allowed);
+        policy.set_lists(self.lists.clone());
+        policy
+    }
+}
+
+/// A list ready to be stored and loaded.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CompiledList {
+    /// The compact form.
+    pub bytes: Vec<u8>,
+    /// How many domains it holds.
+    pub entries: u32,
+    /// Lines that did not name a domain.
+    pub rejected: u32,
+}
+
+/// Compiles a list of domains, one per line or in the form of a hosts file.
+#[uniffi::export]
+pub fn compile_list(source: Vec<u8>) -> CompiledList {
+    let compiled = DomainList::from_text(&String::from_utf8_lossy(&source));
+    CompiledList {
+        entries: u32::try_from(compiled.list.len()).unwrap_or(u32::MAX),
+        rejected: u32::try_from(compiled.rejected).unwrap_or(u32::MAX),
+        bytes: compiled.list.to_bytes(),
+    }
+}
+
+/// How many domains a compiled list holds, or nothing if it can't be read.
+#[uniffi::export]
+pub fn list_entries(compiled: Vec<u8>) -> Option<u32> {
+    let list = DomainList::from_bytes(&compiled).ok()?;
+    u32::try_from(list.len()).ok()
 }
 
 #[uniffi::export]
@@ -51,15 +98,36 @@ impl DnsFilter {
     /// Creates a filter from the user's lists. `seed` should be random.
     #[uniffi::constructor]
     pub fn new(blocked: Vec<String>, allowed: Vec<String>, seed: u64, now_ms: u64) -> Arc<Self> {
-        let engine = Engine::new(policy_of(&blocked, &allowed), seed, now_ms);
+        let rules = Rules {
+            blocked,
+            allowed,
+            lists: Vec::new(),
+        };
+        let engine = Engine::new(rules.policy(), seed, now_ms);
         Arc::new(Self {
             engine: Mutex::new(engine),
+            rules: Mutex::new(rules),
         })
     }
 
     /// Replaces the user's lists.
     pub fn set_rules(&self, blocked: Vec<String>, allowed: Vec<String>) {
-        self.engine().set_policy(policy_of(&blocked, &allowed));
+        let mut rules = self.rules();
+        rules.blocked = blocked;
+        rules.allowed = allowed;
+        self.engine().set_policy(rules.policy());
+    }
+
+    /// Replaces the large lists, given in compact form. One that can't be read is
+    /// left out.
+    pub fn set_lists(&self, compiled: Vec<Vec<u8>>) {
+        let mut rules = self.rules();
+        rules.lists = compiled
+            .iter()
+            .filter_map(|bytes| DomainList::from_bytes(bytes).ok())
+            .map(Arc::new)
+            .collect();
+        self.engine().set_policy(rules.policy());
     }
 
     /// Handles one packet read from the VPN.
@@ -91,6 +159,10 @@ impl DnsFilter {
 }
 
 impl DnsFilter {
+    fn rules(&self) -> MutexGuard<'_, Rules> {
+        self.rules.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn engine(&self) -> MutexGuard<'_, Engine> {
         // A panic is already reported to the caller, which restarts the filter.
         self.engine.lock().unwrap_or_else(PoisonError::into_inner)
