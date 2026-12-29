@@ -15,6 +15,7 @@ import org.focusguard.engine.ProtectionState
 private const val CHANNEL = "protection"
 private const val ALERTS = "protection_alerts"
 private const val ALERT_NOTIFICATION = 3
+private const val RELAY_NOTIFICATION = 4
 
 /** Title of what the app says about protection. */
 fun stateTitle(state: ProtectionState): Int =
@@ -101,6 +102,23 @@ internal fun runningNotification(context: Context, state: ProtectionState): Noti
                 .build(),
         )
         .build()
+}
+
+/** Says that apps are not being cut, although the user asked for it. */
+internal fun alertRelayFailed(context: Context) {
+    channel(context, ALERTS, R.string.protection_alerts_channel, NotificationManager.IMPORTANCE_DEFAULT)
+    val body = words(context).getString(R.string.apps_failed)
+    context.getSystemService(NotificationManager::class.java).notify(
+        RELAY_NOTIFICATION,
+        Notification.Builder(context, ALERTS)
+            .setSmallIcon(R.drawable.ic_protection)
+            .setContentTitle(words(context).getString(R.string.apps_title))
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build(),
+    )
 }
 
 /** Updates the permanent notification of a running service. */

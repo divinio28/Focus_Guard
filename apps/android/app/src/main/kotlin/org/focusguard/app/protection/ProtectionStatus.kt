@@ -19,6 +19,9 @@ data class Snapshot(
     /** Null when Android does not tell. */
     val alwaysOn: Boolean? = null,
     val online: Boolean = true,
+    /** All traffic goes through the relay, and the chosen apps are cut. */
+    val cutting: Boolean = false,
+    val relayFailed: Boolean = false,
     val dnsServers: Int = 0,
     val ipv6: Boolean = false,
     /** Changes at every report, so that screens read the stored choices again. */

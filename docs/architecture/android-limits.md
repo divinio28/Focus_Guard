@@ -23,7 +23,7 @@ See the [protection study and design](protection.md).
 
 ## Blocking other apps
 
-Android gives an ordinary app no direct way to block another one.
+Android gives an ordinary app no direct way to block another one. FOCUS GUARD cuts the network of chosen apps through its VPN; it cannot close or hide them.
 
 | Option | Assessment |
 | --- | --- |

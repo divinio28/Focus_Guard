@@ -113,7 +113,10 @@ jobs:
           # With the default, Android's own system process can run out of memory mid-test.
           heap-size: 512M
           ram-size: 3072M
-          script: python3 scripts/protection_test.py debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
+          # One command a line: each runs in its own shell.
+          script: |
+            python3 scripts/protection_test.py debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
+            python3 scripts/apps_cut_test.py debug/app-debug.apk evidence io.github.divinio28.focusguard.debug
       - uses: actions/upload-artifact@v7
         if: always()
         with:
