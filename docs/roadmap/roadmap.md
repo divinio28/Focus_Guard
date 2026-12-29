@@ -32,15 +32,16 @@ There are no dates. A milestone is finished when its features work, are tested a
 
 - [x] Local DNS filter with `VpnService` (`focus-protection`)
 - [x] User's own block and allow lists
-- [ ] Import of a personal list from a file, without network
-- [ ] Adult-domain lists with a compatible license
+- [x] Import of a personal list from a file, without network
+- [x] Adult-domain lists with a compatible license
 - [x] Honest status and diagnostics
 
 ## 5. Usage awareness
 
 - [ ] Usage access, explained before it is requested
 - [ ] User-defined rules and reminders (`focus-rules`)
-- [ ] Optional network cut for chosen apps during a session
+- [x] Optional network cut for chosen apps, during a session or until stopped (from Android 10, under Domain protection)
+- [ ] Test protection on a real phone. **Required before any beta.**
 
 ## Later
 

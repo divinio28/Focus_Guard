@@ -2,7 +2,9 @@ package org.focusguard.app.protection
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -14,6 +16,7 @@ import java.net.UnknownHostException
 import java.security.SecureRandom
 import kotlin.concurrent.thread
 import org.focusguard.app.R
+import org.focusguard.engine.AppRelay
 import org.focusguard.engine.SiteFilter
 
 private const val NOTIFICATION = 2
@@ -41,7 +44,15 @@ class ProtectionVpnService : VpnService() {
     private lateinit var networks: UnderlyingNetworks
     private val handler = Handler(Looper.getMainLooper())
     private val random = SecureRandom()
-    private var tunnel: Tunnel? = null
+    private var tunnel: Filtering? = null
+    /** Set when the relay stopped by itself: apps are not cut until the choice changes. */
+    private var relayFailed = false
+    private var cutChoice: Any? = null
+    private lateinit var session: SharedPreferences
+    // Kept in a field: Android holds its listeners weakly.
+    private val sessionChanged =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> handler.post(::evaluate) }
+    private val sessionOver = Runnable { evaluate() }
     private var failures = 0
     private var checking = false
     private var checkAgain = false
@@ -51,6 +62,8 @@ class ProtectionVpnService : VpnService() {
         super.onCreate()
         alive = true
         store = ProtectionStore(this)
+        session = getSharedPreferences("current_session", MODE_PRIVATE)
+        session.registerOnSharedPreferenceChangeListener(sessionChanged)
         networks =
             UnderlyingNetworks(this) {
                 handler.removeCallbacks(reevaluate)
@@ -65,7 +78,8 @@ class ProtectionVpnService : VpnService() {
                 return START_NOT_STICKY
             }
             ACTION_RELOAD -> {
-                tunnel?.setRules(store.blocked, store.allowed)
+                tunnel?.setRules(store.blocked, store.allowed, ProtectionLists(this).enabled())
+                evaluate()
                 return keepIfWanted()
             }
             ACTION_CHECK -> {
@@ -113,6 +127,7 @@ class ProtectionVpnService : VpnService() {
 
     override fun onDestroy() {
         alive = false
+        session.unregisterOnSharedPreferenceChangeListener(sessionChanged)
         handler.removeCallbacksAndMessages(null)
         closeTunnel()
         networks.stop()
@@ -129,6 +144,8 @@ class ProtectionVpnService : VpnService() {
     private fun turnOff() {
         store.wanted = false
         store.revoked = false
+        // Turning protection off is also a manual stop of the cut: it must not come back alone.
+        store.cutNow = false
         ProtectionCheckJob.cancel(this)
         ProtectionGuardService.stop(this)
         handler.removeCallbacksAndMessages(null)
@@ -147,32 +164,95 @@ class ProtectionVpnService : VpnService() {
             report { it.copy(starting = false, tunnelUp = false, strictPrivateDns = true) }
             return
         }
-        if (tunnel == null) startTunnel() else verify()
+        val choice = Triple(store.cutApps, store.cutNow, store.cutDuringFocus)
+        if (choice != cutChoice) {
+            // A new choice deserves a new try.
+            cutChoice = choice
+            relayFailed = false
+        }
+        handler.removeCallbacks(sessionOver)
+        if (store.cutDuringFocus) {
+            focusRemainingMs(this)?.let { handler.postDelayed(sessionOver, it + 500) }
+        }
+        val relay = cutWanted(this) && !relayFailed
+        val running = tunnel
+        if (running != null && running.relaysApps != relay) closeTunnel()
+        val current = tunnel
+        if (current == null) {
+            startTunnel(relay)
+        } else {
+            if (relay) current.setCut(cutUids(this))
+            report { it.copy(cutting = relay, relayFailed = relayFailed) }
+            verify()
+        }
     }
 
-    private fun startTunnel() {
+    private fun startTunnel(relay: Boolean) {
         report { it.copy(starting = true, strictPrivateDns = false, witnessBlocked = null) }
         try {
-            val vpn = establish()
+            val vpn = establish(relay)
             if (vpn == null) {
                 // The consent is gone: nothing to retry.
                 report { it.copy(starting = false, tunnelUp = false) }
                 return
             }
-            val filter =
-                SiteFilter(
-                    store.blocked,
-                    store.allowed,
-                    random.nextLong(),
-                    SystemClock.elapsedRealtime(),
+            val running =
+                if (relay) {
+                    relayTunnel(vpn)
+                } else {
+                    dnsTunnel(vpn)
+                }
+            if (running == null) {
+                relayFailed()
+                return
+            }
+            tunnel = running
+            report {
+                it.copy(
+                    starting = false,
+                    tunnelUp = true,
+                    cutting = relay,
+                    relayFailed = relayFailed,
                 )
-            // Reported from the reading thread, which closing waits for.
-            tunnel = Tunnel(vpn, filter, upstream()) { handler.post(::retry) }
-            report { it.copy(starting = false, tunnelUp = true) }
+            }
             verify()
         } catch (error: Exception) {
             retry()
         }
+    }
+
+    private fun dnsTunnel(vpn: ParcelFileDescriptor): Filtering {
+        val filter =
+            SiteFilter(
+                store.blocked,
+                store.allowed,
+                random.nextLong(),
+                SystemClock.elapsedRealtime(),
+            )
+        filter.setLists(ProtectionLists(this).enabled())
+        // Reported from the reading thread, which closing waits for.
+        return Tunnel(vpn, filter, upstream()) { handler.post(::retry) }
+    }
+
+    private fun relayTunnel(vpn: ParcelFileDescriptor): Filtering? =
+        RelayTunnel.start(
+            tun = vpn.detachFd(),
+            rules = Rules(store.blocked, store.allowed, ProtectionLists(this).enabled()),
+            cut = cutUids(this),
+            seed = random.nextLong(),
+            upstream = upstream(),
+            connectivity = getSystemService(ConnectivityManager::class.java),
+            protect = ::protect,
+            onFailure = { handler.post(::relayFailed) },
+        )
+
+    /** The Internet comes back first: lookups are filtered again, and apps are not cut. */
+    private fun relayFailed() {
+        relayFailed = true
+        closeTunnel()
+        alertRelayFailed(this)
+        report { it.copy(starting = false, tunnelUp = false, cutting = false, relayFailed = true) }
+        handler.post(reevaluate)
     }
 
     private fun retry() {
@@ -220,7 +300,7 @@ class ProtectionVpnService : VpnService() {
         }
     }
 
-    private fun refused(current: Tunnel): Boolean {
+    private fun refused(current: Filtering): Boolean {
         val name = SiteFilter.witnessName(random.nextLong())
         return try {
             InetAddress.getByName(name)
@@ -269,19 +349,23 @@ class ProtectionVpnService : VpnService() {
     }
 
     /** Null when Android's consent is missing. */
-    private fun establish(): ParcelFileDescriptor? {
+    private fun establish(relay: Boolean): ParcelFileDescriptor? {
         val addresses = SiteFilter.addresses()
         val builder =
             Builder()
                 .setSession(getString(R.string.app_name))
-                .setMtu(MTU)
+                .setMtu(if (relay) AppRelay.MTU else MTU)
                 .addAddress(addresses.deviceV4, 32)
                 .addAddress(addresses.deviceV6, 128)
                 .addDnsServer(addresses.serverV4)
                 .addDnsServer(addresses.serverV6)
-                .addRoute(addresses.serverV4, 32)
-                .addRoute(addresses.serverV6, 128)
                 .setConfigureIntent(openApp(this))
+        // Without apps to cut, only the lookups come to us: everything else goes on as usual.
+        if (relay) {
+            builder.addRoute("0.0.0.0", 0).addRoute("::", 0)
+        } else {
+            builder.addRoute(addresses.serverV4, 32).addRoute(addresses.serverV6, 128)
+        }
         // A VPN counts as a metered network unless it says otherwise.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) builder.setMetered(false)
         return builder.establish()

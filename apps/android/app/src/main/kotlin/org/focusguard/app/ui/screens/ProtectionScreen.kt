@@ -231,6 +231,9 @@ fun ProtectionScreen() {
                 changed()
             },
         )
+        AppCutCard(seen, state != ProtectionState.OFF, ::changed)
+        AdultListCard(::changed)
+        PersonalListCard(::changed)
         AlwaysOnCard()
         DiagnosisCard(seen)
         FocusCard {

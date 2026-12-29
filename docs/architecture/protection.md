@@ -109,11 +109,30 @@ To trigger the periodic check by hand: `adb shell cmd jobscheduler run -f <packa
 - The pull request that adds the `INTERNET` permission also updates every text saying the app has no internet access.
 - Per-app cut is offered from Android 10; site filtering on every supported version.
 
+## The packet relay
+
+Cutting an app needs all of the device's traffic: Android gives no way to cut an app while taking only its lookups. So there are two regimes. With sites alone, the VPN takes the lookups and nothing else. While apps are being cut, it takes every packet, and the relay (`focus-protection::relay`) passes on what is not refused.
+
+`ipstack` and `smoltcp` were compared. `smoltcp` alone is enough, and it was already shipped for DNS over TCP: a mature TCP implementation, no asynchronous runtime, and no input or output of its own, so the relay can be tested and fuzzed against a simulated application and network. `ipstack` (1.1.1) is built on `tokio`, which would have added a runtime and a second model to the core.
+
+A connection is terminated by `smoltcp` and matched with a socket outside the VPN. The far end is connected first, so the app sees a refusal when the far end refuses. UDP (HTTP/3 and calls included) and pings are passed along. The owner of a connection comes from `ConnectivityManager.getConnectionOwnerUid`, which exists from Android 10. An unknown owner is let through.
+
+If the relay stops or can't start, the DNS-only filter takes over, the Internet comes back and the user is told apps are not cut.
+
+Limits while apps are cut:
+
+- A cut app can still look up names, and can still be pinged out of: Android does not say which app a ping belongs to.
+- Multicast is dropped, so finding devices on the local network may not work. Fragmented packets are dropped.
+- Connections are interrupted when the cut starts and stops.
+- The relay costs speed and battery. On an Android 14 emulator, downloads ran at 26 to 36 Mbit/s through it, against 41 to 48 without. Battery use was not measured.
+
 ## Google Play
 
 The [VpnService policy](https://support.google.com/googleplay/android-developer/answer/12564964) lists allowed uses whose wording assumes a remote server. A local-only VPN is not addressed. GitHub releases come first; ask Play support before aiming for the store.
 
 ## Adult-domain list
+
+The app ships the porn-only variant of StevenBlack/hosts, off by default, with its source and attributions in `apps/android/app/src/main/assets/adult-domains.NOTICE.txt`: 76,855 domains in 615 KB, and none of the 347 legitimate sites blocked, which the tests check on every run. Compared with OISD NSFW (510,028 domains, 29 December 2026), which is not distributed, it covers 4.2% of that list's domains; 50.3% of its own are covered by OISD. Domain counts are not traffic: this says nothing about how often a person would meet an unlisted site.
 
 A list is compiled into sorted 64-bit fingerprints (`DomainList`). Measured on a Windows PC, against the 347 legitimate sites in `crates/focus-protection/tests/false_positives.rs`:
 

@@ -31,7 +31,8 @@ class Tunnel(
     private val filter: SiteFilter,
     private val upstream: Upstream,
     private val onFailure: () -> Unit,
-) {
+) : Filtering {
+    override val relaysApps = false
     @Volatile private var closed = false
     private val wake = Os.pipe()
     private val workers =
@@ -40,14 +41,16 @@ class Tunnel(
     private val reader = thread(name = "dns-filter") { run() }
 
     @Synchronized
-    fun setRules(blocked: Set<String>, allowed: Set<String>) {
-        if (!closed) filter.setRules(blocked, allowed)
+    override fun setRules(blocked: Set<String>, allowed: Set<String>, lists: List<ByteArray>) {
+        if (closed) return
+        filter.setRules(blocked, allowed)
+        filter.setLists(lists)
     }
 
     @Synchronized
-    fun sawWitness(name: String): Boolean = !closed && filter.sawWitness(name)
+    override fun sawWitness(name: String): Boolean = !closed && filter.sawWitness(name)
 
-    fun close() {
+    override fun close() {
         closed = true
         wake()
         reader.join()

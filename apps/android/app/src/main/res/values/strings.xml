@@ -51,6 +51,38 @@
     </plurals>
 
     <!-- Protection -->
+    <string name="protection_boot_stopped">Protection has stopped. Open FOCUS GUARD to turn it back on.</string>
+    <string name="settings_boot_title">After the phone restarts</string>
+    <string name="settings_boot_body">FOCUS GUARD asks Android to let it start with your phone, only to take up protection you had left on and to pause a focus session that was running. If you had turned protection off, nothing starts.</string>
+    <string name="apps_title">Cut apps off the Internet</string>
+    <string name="apps_needs_android_10">This needs Android 10 or later: earlier versions don\'t let a VPN know which app a connection belongs to. Site blocking works on your phone.</string>
+    <string name="apps_body">Take a break from chosen apps: they lose the Internet, the others keep it. It isn\'t perfect, and you can stop at any time.</string>
+    <string name="apps_choose">Choose apps (%1$d)</string>
+    <string name="apps_needs_protection">Turn protection on first.</string>
+    <string name="apps_during_focus">During focus sessions</string>
+    <string name="apps_cut_now">Cut now</string>
+    <string name="apps_stop">Stop cutting</string>
+    <string name="apps_cutting">The chosen apps are cut right now.</string>
+    <string name="apps_failed">Apps couldn\'t be cut. Your Internet works, and sites are still filtered.</string>
+    <string name="apps_ask_title">Before cutting apps</string>
+    <string name="apps_ask_body">While apps are cut, all your traffic goes through FOCUS GUARD on your phone:\n\n• the Internet may be slower;\n• the battery may drain faster;\n• connections are briefly interrupted when cutting starts and stops;\n• finding devices on your Wi-Fi may stop working.\n\nNothing is logged or sent to us.</string>
+    <string name="apps_pick_title">Apps to cut</string>
+    <string name="apps_never">The phone, messages, emergencies, settings and FOCUS GUARD are never cut.</string>
+    <string name="apps_done">Done</string>
+    <string name="diagnosis_apps_cut">Apps being cut</string>
+    <string name="diagnosis_apps_chosen">Apps chosen</string>
+    <string name="protection_adult_title">Adult sites</string>
+    <string name="protection_adult_body">Refuses about %1$d addresses of adult sites, from a list kept in the app. It won\'t catch every one, and you can add an exception for a site refused by mistake.</string>
+    <string name="protection_adult_sources">List: StevenBlack/hosts (MIT), with BigDargon, Clefspeare13 and Sinfonietta (MIT), brijrajparmar27 and Tiuxo (CC BY 4.0).</string>
+    <string name="protection_import_title">Your own list</string>
+    <string name="protection_import_body">Choose a text or hosts file on your phone, with one site per line. Nothing is downloaded or sent.</string>
+    <string name="protection_import_count">Sites in your list: %1$d</string>
+    <string name="protection_import_reading">Reading the file…</string>
+    <string name="protection_import_failed">This file couldn\'t be read as a list. Your previous list is unchanged.</string>
+    <string name="protection_import_choose">Import a file</string>
+    <string name="protection_import_remove">Remove the imported list</string>
+    <string name="diagnosis_adult_list">Adult-site list</string>
+    <string name="diagnosis_personal_list">Imported sites</string>
     <string name="protection_always_on_title">Permanent VPN (optional)</string>
     <string name="protection_always_on_body">After a restart, Android may ask for your agreement again: open the app to check. To have the filter start by itself, you can open the VPN settings, then FOCUS GUARD, and turn on “Always-on VPN”.\n\nNever turn on “Block connections without VPN”: it would cut your internet.\n\nTo stop protection for good, turn “Always-on VPN” off as well.</string>
     <string name="protection_off_title">Protection is off</string>
