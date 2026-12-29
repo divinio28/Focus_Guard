@@ -9,6 +9,7 @@ the APK afresh, so it removes the app and its data first. A case whose starting 
 reached is reported as inconclusive (exit code 3), never as passed.
 """
 
+import re
 import subprocess
 import sys
 import time
@@ -45,15 +46,18 @@ def filtering():
 def stopped_notifications(package):
     """How many times the notification about a start without the filter is shown."""
     listed = shell("dumpsys notification --noredact")
-    return listed.count(app_text("protection_boot_stopped"))
+    # The text is listed again as the long form of the notification: count the short one only.
+    body = re.escape(app_text("protection_boot_stopped"))
+    return len(re.findall(rf"android\.text=\w+ \({body}\)", listed))
 
 
-def boot_id():
-    """Changes at every start. Empty while the device can't be reached."""
+def boot_count():
+    """Grows at every start. Empty while the device can't answer."""
     result = subprocess.run(
-        ["adb", "shell", "cat /proc/sys/kernel/random/boot_id"], capture_output=True, timeout=60
+        ["adb", "shell", "settings get global boot_count"], capture_output=True, timeout=60
     )
-    return result.stdout.decode().strip() if result.returncode == 0 else ""
+    count = result.stdout.decode().strip()
+    return count if result.returncode == 0 and count.isdigit() else ""
 
 
 def restart():
@@ -62,11 +66,11 @@ def restart():
     `adb reboot` cuts Android short: what it had not yet written, such as the VPN agreement
     just given or withdrawn, would be lost.
     """
-    before = boot_id()
+    before = boot_count()
     shell("cmd appops write-settings")
     # The connection may drop before the command returns.
     subprocess.run(["adb", "shell", "svc power reboot"], capture_output=True, timeout=120)
-    if not until(lambda: boot_id() not in ("", before), 180):
+    if not until(lambda: boot_count() not in ("", before), 180):
         raise Inconclusive("the device did not restart")
     smoke_test.wait_for_boot()
     shell("input keyevent WAKEUP")
