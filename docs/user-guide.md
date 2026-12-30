@@ -106,7 +106,7 @@ The “Protection” screen holds a “Diagnosis”. “Copy this summary” cop
 
 **I get no notification.** In Android's settings, open Apps, then FOCUS GUARD, then Notifications, and allow them.
 
-**Protection has stopped.** Open “Protection” and tap “Turn on” or “Try again”. If the filter stops answering, the app pauses it to give you the Internet back and tries again by itself.
+**Protection has stopped.** Open “Protection” and tap “Turn on” or “Try again”. If the filter stops answering, the app pauses it to give you the Internet back and tells you once. It tries again after 30 seconds, 2 minutes and 10 minutes, then stays off until you tap “Turn on”. A network cut of a couple of minutes can sometimes cause this pause.
 
 **“Waiting for a network”.** Your connection is too weak or down. Protection stays on and carries on by itself.
 

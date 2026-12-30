@@ -106,7 +106,7 @@ L'écran « Protection » contient un « Diagnostic ». « Copier ce résumé »
 
 **Je ne reçois pas de notification.** Dans les réglages d'Android, ouvrez les applications, puis FOCUS GUARD, puis Notifications, et autorisez-les.
 
-**La protection s'est arrêtée.** Ouvrez « Protection » et touchez « Activer » ou « Réessayer ». Si le filtre a cessé de répondre, l'application le met en pause pour vous rendre Internet et réessaie d'elle-même.
+**La protection s'est arrêtée.** Ouvrez « Protection » et touchez « Activer » ou « Réessayer ». Si le filtre a cessé de répondre, l'application le met en pause pour vous rendre Internet et vous le dit une fois. Elle réessaie après 30 secondes, 2 minutes puis 10 minutes, ensuite la protection reste arrêtée jusqu'à ce que vous touchiez « Activer ». Une coupure du réseau d'environ deux minutes peut parfois provoquer cette pause.
 
 **« On attend un réseau ».** Votre connexion est trop faible ou coupée. La protection reste activée et reprend toute seule.
 

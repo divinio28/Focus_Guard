@@ -104,7 +104,8 @@ def start_session(language, minutes=None):
             tap(words("focus_shorter", language))
     else:
         # The usual length, not what was chosen for the short sessions before.
-        tap(words("duration_minutes", language) % SHOWN_MINUTES)
+        # The preset says "25 minutes" in both languages.
+        tap(f"{SHOWN_MINUTES} minutes")
     tap(words("focus_start", language))
     time.sleep(2)
     if on_screen(words("notification_not_now", language)):
@@ -142,8 +143,7 @@ def block_example(language):
     top()
     button = words("protection_block_add", language)
     reach(button)
-    tap(words("protection_block_field", language))
-    type_text("example.com")
+    type_text(words("protection_block_field", language), "example.com")
     close_keyboard()
     tap(button)
     time.sleep(2)
@@ -189,6 +189,7 @@ def take_all(language):
     scrolled_shot("diagnosis", language, "diagnosis_copy")
     top()
     tap(words("protection_turn_off", language))
+    top()
     wait_for(words("protection_off_title", language))
 
 
