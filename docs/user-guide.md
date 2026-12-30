@@ -40,7 +40,7 @@ After the phone restarts, the session comes back paused. Tap “Resume”.
 
 Tap “Progress”. It shows the time of the last 7 days and the list of your sessions.
 
-**Daily goal:** tap “Set a goal”, choose the time, then “Save”. “Change goal” changes it, “Remove” deletes it. The goal is optional and there is no streak to lose.
+**Daily goal:** tap “Set a goal”, choose the time, then “Save”. “Change goal” changes it; in the same window, “Remove” deletes it. The goal is optional and there is no streak to lose.
 
 **Deleting history:** “Delete” under a session erases that one; “Delete all history” erases everything. The app asks you to confirm, and it can't be undone.
 
@@ -69,7 +69,7 @@ A small key or shield at the top of the screen shows that a VPN is running. That
 
 To unblock, tap “Remove” next to the site.
 
-**Exception:** to keep part of a blocked site reachable, type it in “Site to allow” and tap “Add an exception”.
+**Exception:** to keep part of a blocked site reachable, type it in “Site to allow” and tap “Add an exception”. Careful: a leading “www.” is ignored, so allowing `www.example.com` unblocks all of `example.com`.
 
 A change can take a few minutes to apply. A site visited just before being blocked may stay reachable: turn protection off and on, and reopen the browser.
 

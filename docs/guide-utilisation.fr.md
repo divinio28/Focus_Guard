@@ -40,7 +40,7 @@ Après un redémarrage du téléphone, la session revient en pause. Touchez « R
 
 Touchez « Progrès ». Vous y voyez le temps des 7 derniers jours et la liste de vos sessions.
 
-**Objectif quotidien :** touchez « Définir un objectif », choisissez la durée, puis « Enregistrer ». « Modifier l'objectif » le change, « Retirer » le supprime. L'objectif est facultatif et il n'y a aucune série de jours à perdre.
+**Objectif quotidien :** touchez « Définir un objectif », choisissez la durée, puis « Enregistrer ». « Modifier l'objectif » le change ; dans la même fenêtre, « Retirer » le supprime. L'objectif est facultatif et il n'y a aucune série de jours à perdre.
 
 **Effacer l'historique :** « Supprimer » sous une session n'efface qu'elle ; « Supprimer tout l'historique » efface tout. L'application demande confirmation, et l'effacement est définitif.
 
@@ -69,7 +69,7 @@ Une petite clé ou un bouclier en haut de l'écran indique qu'un VPN fonctionne.
 
 Pour débloquer, touchez « Retirer » à côté du site.
 
-**Exception :** pour garder accessible une partie d'un site bloqué, écrivez-la dans « Site à autoriser » et touchez « Ajouter une exception ».
+**Exception :** pour garder accessible une partie d'un site bloqué, écrivez-la dans « Site à autoriser » et touchez « Ajouter une exception ». Attention : un « www. » au début est ignoré. Autoriser `www.example.com` débloque donc tout `example.com`.
 
 Un changement peut mettre quelques minutes à s'appliquer. Un site visité juste avant d'être bloqué peut rester accessible : arrêtez puis réactivez la protection, et rouvrez le navigateur.
 
