@@ -123,6 +123,9 @@
     <string name="diagnosis_private_dns">Strict private DNS</string>
     <string name="diagnosis_network">Network available</string>
     <string name="diagnosis_dns_servers">DNS servers of your network</string>
+    <string name="protection_no_servers">The network gave no DNS server to the filter, so protection was paused to give you the Internet back. It tries again a few times by itself; you can also turn it on in the app.</string>
+    <string name="diagnosis_networks_seen">Networks Android sees</string>
+    <string name="diagnosis_networks_at">Network list updated</string>
     <string name="diagnosis_ipv6">IPv6 network</string>
     <string name="diagnosis_always_on">Always-on VPN</string>
     <string name="diagnosis_lockdown">Connections without VPN blocked</string>

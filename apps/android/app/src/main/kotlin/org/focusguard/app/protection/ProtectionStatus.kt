@@ -26,6 +26,8 @@ data class Snapshot(
     val relayFailed: Boolean = false,
     val dnsServers: Int = 0,
     val ipv6: Boolean = false,
+    /** When the service's list of networks last changed or was read, on the wall clock. */
+    val networksAt: Long? = null,
     /** Changes at every report, so that screens read the stored choices again. */
     val revision: Long = 0,
 )

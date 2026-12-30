@@ -102,6 +102,7 @@ class ProtectionVpnService : VpnService() {
                 return keepIfWanted()
             }
             ACTION_CHECK -> {
+                networks.read()
                 evaluate()
                 return keepIfWanted()
             }
@@ -349,6 +350,7 @@ class ProtectionVpnService : VpnService() {
                     },
                 dnsServers = networks.best()?.second?.dnsServers?.size ?: 0,
                 ipv6 = networks.hasIpv6(),
+                networksAt = networks.updatedAt,
             )
         }
         val state = protectionState(this, ProtectionStatus.observed.value)
@@ -433,10 +435,23 @@ class ProtectionVpnService : VpnService() {
             handler.post {
                 if (tunnel !== current) return@post
                 val now = System.nanoTime() / 1_000_000
-                val verdict = watchdog.judge(answered, networks.works(), now)
-                if (verdict == Verdict.REMOVE) {
-                    remove()
+                val servers = networks.servers().size
+                val noServers = servers == 0 && networks.seenByAndroid()
+                val verdict = watchdog.judge(answered, networks.works(), now, noServers)
+                if (verdict == Verdict.REMOVE || verdict == Verdict.REMOVE_NO_SERVERS) {
+                    remove(
+                        if (verdict == Verdict.REMOVE) {
+                            R.string.protection_stalled
+                        } else {
+                            R.string.protection_no_servers
+                        },
+                    )
                     return@post
+                }
+                // A network that came back without an announcement is taken up here.
+                val seen = ProtectionStatus.observed.value
+                if (servers != seen.dnsServers || (!seen.online && networks.best() != null)) {
+                    evaluate()
                 }
                 if (verdict == Verdict.CHECK_NETWORK) checkNetwork()
                 val waiting = verdict != Verdict.FINE
@@ -459,7 +474,7 @@ class ProtectionVpnService : VpnService() {
      * The Internet matters more than the filter: the VPN goes, and the user is told, once. It is
      * tried again later, a few times.
      */
-    private fun remove() {
+    private fun remove(why: Int) {
         handler.removeCallbacks(stable)
         removingOwnVpn()
         closeTunnel()
@@ -470,7 +485,7 @@ class ProtectionVpnService : VpnService() {
         }
         if (!store.stalled) {
             store.stalled = true
-            alertStalled(this)
+            alertStalled(this, why)
         }
         val delay = RESUME_DELAYS_MS.getOrNull(removals++)
         if (delay == null) {
@@ -487,7 +502,7 @@ class ProtectionVpnService : VpnService() {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockdownEnabled
 
     private fun resume() {
-        if (!networks.works()) {
+        if (!networks.works() || networks.servers().isEmpty()) {
             // Nothing to try on: this does not count as a try.
             handler.postDelayed(resume, RESUME_WAIT_MS)
             return

@@ -136,9 +136,9 @@ internal fun alertRelayFailed(context: Context) {
 }
 
 /** Says that protection stepped aside, so that the Internet would come back. */
-internal fun alertStalled(context: Context) {
+internal fun alertStalled(context: Context, why: Int) {
     channel(context, ALERTS, R.string.protection_alerts_channel, NotificationManager.IMPORTANCE_DEFAULT)
-    val body = words(context).getString(R.string.protection_stalled)
+    val body = words(context).getString(why)
     context.getSystemService(NotificationManager::class.java).notify(
         STALLED_NOTIFICATION,
         Notification.Builder(context, ALERTS)
