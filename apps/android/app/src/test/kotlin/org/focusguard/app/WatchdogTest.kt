@@ -49,6 +49,16 @@ class WatchdogTest {
     }
 
     @Test
+    fun `a short stall on an idle phone does not get the filter removed`() {
+        fail(3, 0)
+        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 8_000))
+        assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 28_000))
+        // Nothing has been asked since: nothing shows that the silence goes on.
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 48_000))
+        assertEquals(Verdict.FINE, watchdog.judge(true, true, 80_000))
+    }
+
+    @Test
     fun `an old silence is not shown as waiting`() {
         fail(2, 0)
         assertEquals(Verdict.CHECK_NETWORK, watchdog.judge(true, true, 8_000))
