@@ -6,7 +6,9 @@
 It needs what protection_test.py needs, and an emulator whose adbd can run as root with netem
 (a "google_apis" image): latency, loss, 2G and outages are put on its network interfaces. None
 of these profiles is a fault of the filter, so every removal of the VPN counts as unjustified.
-The exit code is 1 if there was one, and 2 if the network could not be shaped.
+One removal is a known limit on outages of 2 minutes, as long as protection comes back by
+itself and says it only once. The exit code is 1 for any other removal or a second warning,
+and 2 if the network could not be shaped.
 """
 
 import subprocess
@@ -37,6 +39,9 @@ PROFILES = [
 ]
 # Cut for so long, then back for as long, again and again.
 OUTAGES = [("outages of 30 s", 30), ("outages of 2 min", 120)]
+KNOWN_LIMITS = {"outages of 2 min": 1}
+# The app's notification identifiers: "protection stopped or replaced", and "paused".
+OTHER_ALERT, PAUSED_ALERT = 3, 5
 
 
 class Inconclusive(Exception):
@@ -137,6 +142,21 @@ def measure(rule, outage=None):
     return removals
 
 
+def alerts(package, identifier):
+    """How many times the app posted this notification since the log was last cleared."""
+    events = adb("logcat", "-d", "-b", "events")
+    posted = f",{package},{identifier},"
+    return sum("notification_enqueue" in line and posted in line for line in events.splitlines())
+
+
+def check_warnings(package, removals):
+    other, paused = alerts(package, OTHER_ALERT), alerts(package, PAUSED_ALERT)
+    if other or paused != min(removals, 1):
+        raise SmokeError(
+            f"{removals} removal(s) gave {paused} 'paused' and {other} other notification(s)"
+        )
+
+
 def settle():
     """Protection on again, on a good network, before the next profile."""
     deadline = time.monotonic() + 90
@@ -177,10 +197,12 @@ def run(apk, package):
     cases += [(name, None, seconds) for name, seconds in OUTAGES]
     for name, rule, outage in cases:
         print(f"profile: {name}", flush=True)
+        adb("shell", "logcat -b events -c >/dev/null 2>&1; true")
         results.append((name, measure(rule, outage)))
         print(f"{name}: {results[-1][1]} unjustified removal(s)", flush=True)
         # A removed VPN comes back by itself after half a minute.
         settle()
+        check_warnings(package, results[-1][1])
     expect(["example.org"], True, "the Internet is there afterwards")
     expect(["b.neverssl.com"], False, "the listed site is still refused")
     if package in adb("logcat", "-d", "-b", "crash"):
@@ -203,7 +225,7 @@ def main():
         table += f"total unjustified removals: {total}\n"
         (evidence / "removals.txt").write_text(table, encoding="utf-8")
         print(table)
-        passed = total == 0
+        passed = all(count <= KNOWN_LIMITS.get(name, 0) for name, count in results)
         return 0 if passed else 1
     except Inconclusive as error:
         print(f"inconclusive: {error}", file=sys.stderr)

@@ -461,6 +461,7 @@ class ProtectionVpnService : VpnService() {
      */
     private fun remove() {
         handler.removeCallbacks(stable)
+        removingOwnVpn()
         closeTunnel()
         if (locked()) {
             // Without a VPN nothing would get through at all: set a new one up instead.
