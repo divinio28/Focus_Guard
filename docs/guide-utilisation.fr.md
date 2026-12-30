@@ -46,6 +46,16 @@ Touchez « Progrès ». Vous y voyez le temps des 7 derniers jours et la liste d
 
 <img src="images/fr/progress.png" width="270" alt="Progrès des 7 derniers jours et objectif quotidien">
 
+## SOS : faire une pause
+
+<img src="images/fr/sos.png" width="270" alt="La pause SOS, avec le cercle de respiration et le bouton pour arrêter">
+
+Le bouton **SOS : faire une pause** reste en bas de l'accueil. Un geste ouvre la pause et la respiration commence : inspirez pendant que le cercle grandit (4 secondes), expirez pendant qu'il rétrécit (6 secondes). Si les animations sont supprimées dans les réglages d'Android, le cercle reste immobile et les secondes sont écrites.
+
+En dessous : un message, quelques idées d'activités, **Recommencer** après un moment difficile (sans reproche), un bouton pour lancer une session de focus, et une note facultative sur ce que vous ressentez. Les notes restent sur cet appareil ; effacez-en une ou toutes quand vous voulez.
+
+**Arrêter la pause**, ou le bouton retour d'Android, permet de sortir à tout moment. Un proche ou un professionnel de santé peut vous aider. En cas de danger immédiat, contactez les services d'urgence de votre pays. FOCUS GUARD n'est pas un soin médical.
+
 ## Activer la protection
 
 La protection refuse les adresses des sites que vous listez.

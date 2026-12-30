@@ -23,9 +23,13 @@ There are no dates. A milestone is finished when its features work, are tested a
 - [x] Keep the current session after the app is swiped away or the phone restarts, detecting a restart with `Settings.Global.BOOT_COUNT`
 - [ ] Test this milestone on a real phone. **Required before any beta.**
 
+## First trial on a real phone
+
+The owner installed the debug APK built from `main` on their phone and reports that protection turns on and really blocks sites, adult ones included, and that the rest works. They are keeping it in normal use. **How long it holds and what it costs in battery are still to be confirmed**, so the two tests marked "required before any beta" stay open.
+
 ## 3. SOS and habits
 
-- [ ] SOS on the home screen: guided pause, breathing, supportive messages
+- [x] SOS on the home screen: guided pause, breathing, supportive messages, activity ideas, optional private note
 - [ ] Commitments and progress without streaks (`focus-habits`)
 
 ## 4. Domain protection

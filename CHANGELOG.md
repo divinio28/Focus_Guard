@@ -8,6 +8,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ### English
 
+- SOS, always on the home screen: a guided breathing pause that starts in one tap, supportive messages, ideas of things to do, a way to start again after a hard moment without blame, and optional notes that stay on the device and can be erased. Without internet; still when Android's animations are off. It is not medical care.
 - Protection: block the sites you list, with exceptions, through a local VPN that only handles requests for site addresses. No server of ours, and nothing is logged.
 - Protection says it is active only after checking that a witness site is refused. It warns you, once, when it stops: another VPN, a failure, strict private DNS, or “Block connections without VPN”.
 - An adult-site list, shipped with the app and off by default, and the import of your own list from a file, without network.
@@ -25,6 +26,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ### Français
 
+- SOS, toujours sur l'accueil : une pause avec respiration guidée qui démarre en un geste, des messages de soutien, des idées d'activités, de quoi recommencer après un moment difficile sans reproche, et des notes facultatives qui restent sur l'appareil et s'effacent. Sans Internet ; immobile quand les animations d'Android sont désactivées. Ce n'est pas un soin médical.
 - Protection : bloquer les sites de votre liste, avec des exceptions, grâce à un VPN local qui ne traite que les demandes d'adresses de sites. Aucun serveur à nous, et rien n'est journalisé.
 - La protection ne s'annonce active qu'après avoir vérifié qu'un site témoin est refusé. Elle vous prévient, une fois, quand elle s'arrête : autre VPN, panne, DNS privé strict ou « Bloquer les connexions sans VPN ».
 - Une liste de sites pour adultes, livrée avec l'application et désactivée par défaut, et l'import de votre propre liste depuis un fichier, sans réseau.

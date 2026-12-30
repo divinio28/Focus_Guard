@@ -49,6 +49,7 @@ import org.focusguard.app.ui.screens.IntroStore
 import org.focusguard.app.ui.screens.ProgressScreen
 import org.focusguard.app.ui.screens.ProtectionScreen
 import org.focusguard.app.ui.screens.SettingsScreen
+import org.focusguard.app.ui.screens.SosScreen
 import org.focusguard.engine.FocusPhase
 
 private const val REFRESH_MS = 250L
@@ -108,6 +109,18 @@ fun FocusGuardApp(
 
     if (asking) NotificationPrompt(onClose = { asking = false })
 
+    var pausing by rememberSaveable { mutableStateOf(false) }
+    if (pausing) {
+        SosScreen(
+            onClose = { pausing = false },
+            onStartFocus = {
+                pausing = false
+                tab = Tab.FOCUS
+            },
+        )
+        return
+    }
+
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
@@ -121,6 +134,7 @@ fun FocusGuardApp(
                         goalMinutes = goal,
                         onOpenFocus = { tab = Tab.FOCUS },
                         onOpenProtection = { tab = Tab.PROTECTION },
+                        onSos = { pausing = true },
                     )
                 Tab.PROTECTION -> ProtectionScreen()
                 Tab.FOCUS ->

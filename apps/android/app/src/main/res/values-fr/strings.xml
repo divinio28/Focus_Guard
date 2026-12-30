@@ -213,4 +213,33 @@
     <string name="intro_next">Suivant</string>
     <string name="intro_start">Commencer à l\'utiliser</string>
     <string name="intro_skip">Passer</string>
+
+    <!-- SOS -->
+    <string name="sos_button">SOS : faire une pause</string>
+    <string name="sos_title">Prenons un instant</string>
+    <string name="sos_inhale">Inspirez</string>
+    <string name="sos_exhale">Expirez</string>
+    <string name="sos_seconds">%1$d s</string>
+    <string name="sos_message_1">Ce moment va passer. Il suffit de respirer.</string>
+    <string name="sos_message_2">Vous vous êtes arrêté un instant au lieu de continuer. Ça compte.</string>
+    <string name="sos_message_3">Rien à prouver maintenant. Une respiration, puis une autre.</string>
+    <string name="sos_message_4">Une envie monte et redescend, comme une vague. Vous pouvez la laisser passer.</string>
+    <string name="sos_other_message">Un autre message</string>
+    <string name="sos_stop">Arrêter la pause</string>
+    <string name="sos_ideas_title">Des idées pour maintenant</string>
+    <string name="sos_ideas_body">Buvez un verre d\'eau.\nMarchez deux minutes.\nPosez votre téléphone dans une autre pièce.\nÉtirez les bras et les épaules.\nEnvoyez quelques mots à une personne de confiance.</string>
+    <string name="sos_again_title">Après un moment difficile</string>
+    <string name="sos_again_body">Un moment difficile n\'efface rien de ce que vous avez fait. Vous pouvez recommencer, maintenant.</string>
+    <string name="sos_again">Recommencer</string>
+    <string name="sos_again_done">On recommence, ensemble.</string>
+    <string name="sos_start_focus">Lancer une session de focus</string>
+    <string name="sos_note_title">Ce que je ressens (facultatif)</string>
+    <string name="sos_note_privacy">Vos notes restent uniquement sur cet appareil. Effacez-les quand vous voulez.</string>
+    <string name="sos_note_field">Quelques mots</string>
+    <string name="sos_note_keep">Garder cette note</string>
+    <string name="sos_note_erase">Effacer</string>
+    <string name="sos_note_erase_all">Effacer toutes les notes</string>
+    <string name="sos_note_erase_all_body">Toutes vos notes seront effacées définitivement.</string>
+    <string name="sos_support_title">Du soutien existe autour de vous</string>
+    <string name="sos_support_body">Un proche ou un professionnel de santé peut vous aider. En cas de danger immédiat, contactez les services d\'urgence de votre pays. FOCUS GUARD n\'est pas un soin médical.</string>
 </resources>

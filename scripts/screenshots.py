@@ -167,6 +167,11 @@ def take_all(language):
     top()
     shot("home", language)
 
+    tap(words("sos_button", language))
+    wait_for(words("sos_stop", language))
+    shot("sos", language)
+    tap(words("sos_stop", language))
+
     page("nav_focus", language)
     tap(words("focus_end", language))
     time.sleep(2)
