@@ -66,10 +66,15 @@ class UpstreamHealth {
     @Synchronized
     fun doubtful(): Boolean = failures >= DOUBTFUL_LOOKUPS
 
-    /** Nothing has been answered for a while, although several lookups were tried. */
+    /**
+     * Nothing has been answered for a while, although several lookups were tried, one of them
+     * asked at [askedSince] or later.
+     */
     @Synchronized
-    fun stalled(now: Long): Boolean =
-        failures >= FAILED_LOOKUPS && now - failingSince >= FAILING_FOR_MS
+    fun stalled(now: Long, askedSince: Long): Boolean =
+        failures >= FAILED_LOOKUPS &&
+            now - failingSince >= FAILING_FOR_MS &&
+            failedLast >= askedSince
 
     @Synchronized
     fun reset() {
@@ -136,7 +141,11 @@ class Watchdog(private val upstream: UpstreamHealth) {
         } else if (!askedTwice && now - checked >= SECOND_ASK_MS && upstream.doubtful()) {
             askedTwice = true
             return Verdict.CHECK_NETWORK
-        } else if (now - checked >= VERDICT_WAIT_MS && upstream.stalled(now)) {
+        } else if (
+            // Failures from before the second question show nothing: a phone that has asked
+            // nothing since may be on a network that works again.
+            now - checked >= VERDICT_WAIT_MS && upstream.stalled(now, checked + SECOND_ASK_MS)
+        ) {
             return Verdict.REMOVE
         }
         // Android still finds the network working, but lookups go unanswered: not "active".
