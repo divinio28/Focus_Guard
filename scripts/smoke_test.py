@@ -158,6 +158,16 @@ def run(apk, evidence):
     wait_for(app_text("home_tagline"))
     screenshot("1-home")
 
+    tap(app_text("sos_button"))
+    wait_for(app_text("sos_stop"))
+    tap(app_text("sos_stop"))
+    # Below the fold on a small screen.
+    adb("shell", "input", "swipe", "300", "1000", "300", "200", "300")
+    tap(app_text("habits_open"))
+    wait_for(app_text("habits_close"))
+    tap(app_text("habits_close"))
+    wait_for(app_text("sos_button"))
+
     tap(app_text("nav_focus"))
     tap(app_text("focus_start"))
     # Android 13 and later ask about notifications at the first session.

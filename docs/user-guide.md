@@ -4,7 +4,7 @@
 
 No technical knowledge is needed. Names in quotes are the app's buttons.
 
-**There is no official release yet.** The app is being tested.
+**Version 0.1.0-beta.2 is a trial version.**
 
 At the bottom of the screen are five buttons: “Home”, “Protection”, “Focus”, “Progress” and “Settings”.
 
@@ -12,7 +12,7 @@ At the bottom of the screen are five buttons: “Home”, “Protection”, “F
 
 ## Install and update
 
-You need a phone with Android 8 or later. As no official version is published, you install a file ending in “apk” that you built from the source code yourself, or received from someone you trust.
+You need a phone with Android 8 or later. Download the file ending in “apk” from the [Releases page](https://github.com/divinio28/Focus_Guard/releases); only the files published there are official.
 
 1. Copy the file to the phone, then tap it.
 2. Android asks to allow installing from this source: allow it, then go back.
@@ -144,6 +144,10 @@ The “Protection” screen holds a “Diagnosis”. “Copy this summary” cop
 [dontkillmyapp.com](https://dontkillmyapp.com) covers more models.
 
 <img src="images/en/diagnosis.png" width="270" alt="Protection diagnosis and the button that copies the summary">
+
+## Report a problem
+
+Tap “Copy this summary” in the “Diagnosis” of the “Protection” screen, then [open a report on GitHub](https://github.com/divinio28/Focus_Guard/issues/new?template=bug_report.yml) and paste it. Say what you did and what happened.
 
 ## What the app can't do
 

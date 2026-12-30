@@ -21,9 +21,13 @@ Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement pr
 
 Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et activez « Protection » pour refuser les sites de votre liste. Le [guide d'utilisation](docs/guide-utilisation.fr.md) détaille chaque étape, en images.
 
+## Signaler un problème
+
+Dans l'application, ouvrez « Protection », trouvez « Diagnostic » et touchez « Copier ce résumé » : il ne contient aucun nom de site, d'application, de serveur ni de réseau. Ouvrez ensuite [un signalement sur GitHub](https://github.com/divinio28/Focus_Guard/issues/new?template=bug_report.fr.yml) et collez-le. Dites ce que vous avez fait et ce qui s'est passé. Une perte d'Internet, une perte de données ou une protection affichée active à tort est traitée en premier.
+
 ## État du projet
 
-**Il n'existe pas encore de version officielle.** L'application est en cours de test et n'est pas prête pour un usage quotidien.
+**La version 0.1.0-beta.2 est une version d'essai.** Elle a été essayée sur très peu de téléphones. Les APK officiels sont uniquement ceux de la [page Releases](https://github.com/divinio28/Focus_Guard/releases).
 
 | Fonctionnalité | État |
 | --- | --- |
@@ -32,11 +36,10 @@ Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et
 | Objectif quotidien facultatif, sans série de jours | Écrit |
 | Notification à la fin d'une session, même application fermée | Écrit |
 | Courte présentation au premier lancement, français et anglais | Écrit |
-| Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
-| Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, pas encore testé sur un vrai téléphone |
-| État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
+| Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, essayé sur un téléphone |
+| Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, essayé sur un téléphone |
+| État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, essayé sur un téléphone |
 | Engagements : bilan du jour, 7 et 30 jours, rappel facultatif, sans série | Écrit, pas encore testé sur un vrai téléphone |
-| Règles d'usage | Non reliées à l'application |
 | SOS : pause avec respiration guidée, messages, idées, notes facultatives gardées sur l'appareil | Écrit, pas encore testé sur un vrai téléphone |
 
 **Aucun filtre de sites n'est complet.**

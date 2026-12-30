@@ -22,8 +22,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         // docs/release-process.md explains when to change these two.
-        versionCode = 1
-        versionName = "0.1.0-beta.1"
+        versionCode = 2
+        versionName = "0.1.0-beta.2"
         buildConfigField("boolean", "APP_CUT", "$appCut")
         ndk {
             // JNA's AAR contains more ABIs than the Rust library is built for.

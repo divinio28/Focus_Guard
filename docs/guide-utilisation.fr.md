@@ -4,7 +4,7 @@
 
 Ce guide ne demande aucune connaissance technique. Les noms entre guillemets sont ceux des boutons de l'application.
 
-**Il n'existe pas encore de version officielle.** L'application est en cours de test.
+**La version 0.1.0-beta.2 est une version d'essai.**
 
 En bas de l'écran, cinq boutons : « Accueil », « Protection », « Focus », « Progrès » et « Réglages ».
 
@@ -12,7 +12,7 @@ En bas de l'écran, cinq boutons : « Accueil », « Protection », « Focus »,
 
 ## Installer et mettre à jour
 
-Il faut un téléphone avec Android 8 ou plus récent. Comme aucune version officielle n'est publiée, vous installez un fichier qui se termine par « apk », que vous avez fabriqué vous-même à partir du code ou reçu d'une personne de confiance.
+Il faut un téléphone avec Android 8 ou une version ultérieure. Téléchargez le fichier se terminant par « apk » depuis la [page Releases](https://github.com/divinio28/Focus_Guard/releases) ; seuls les fichiers qui y sont publiés sont officiels.
 
 1. Copiez le fichier sur le téléphone, puis touchez-le.
 2. Android demande d'autoriser l'installation depuis cette source : autorisez-la, puis revenez en arrière.
@@ -144,6 +144,10 @@ L'écran « Protection » contient un « Diagnostic ». « Copier ce résumé »
 Le site [dontkillmyapp.com](https://dontkillmyapp.com) (en anglais) détaille d'autres modèles.
 
 <img src="images/fr/diagnosis.png" width="270" alt="Diagnostic de la protection et bouton pour copier le résumé">
+
+## Signaler un problème
+
+Touchez « Copier ce résumé » dans le « Diagnostic » de l'écran « Protection », puis ouvrez [un signalement sur GitHub](https://github.com/divinio28/Focus_Guard/issues/new?template=bug_report.fr.yml) et collez-le. Dites ce que vous avez fait et ce qui s'est passé.
 
 ## Ce que l'application ne peut pas faire
 

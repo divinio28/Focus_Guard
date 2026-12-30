@@ -21,9 +21,13 @@ It is not a medical treatment and doesn't replace professional support.
 
 Start a session from “Focus”, follow your time in “Progress”, and turn on “Protection” to refuse the sites you list. The [user guide](docs/user-guide.md) explains every step, with pictures.
 
+## Report a problem
+
+In the app, open “Protection”, find “Diagnosis” and tap “Copy this summary”: it holds no site, app, server or network name. Then [open a report on GitHub](https://github.com/divinio28/Focus_Guard/issues/new?template=bug_report.yml) and paste it. Say what you did and what happened. A loss of the Internet, a loss of data, or protection shown as active when it is not, is treated first.
+
 ## Status
 
-**There is no official release yet.** The app is being tested and isn't ready for everyday use.
+**Version 0.1.0-beta.2 is a trial version.** It has been tried on very few phones. Official APKs are only those on the [Releases page](https://github.com/divinio28/Focus_Guard/releases).
 
 | Feature | State |
 | --- | --- |
@@ -32,11 +36,10 @@ Start a session from “Focus”, follow your time in “Progress”, and turn o
 | Optional daily goal, without streaks | Written |
 | Notification when a session ends, even with the app closed | Written |
 | Short introduction on first launch, French and English | Written |
-| Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
-| Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
-| Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
+| Blocking the sites you list, with exceptions, through a local VPN | Written, tried on one phone |
+| Adult-site list (off by default) and import of your own list | Written, tried on one phone |
+| Checked protection state, warnings when it stops, diagnosis to copy | Written, tried on one phone |
 | Commitments: daily answer, 7 and 30 days, optional reminder, no streaks | Written, not yet tested on a real phone |
-| Usage rules | Not connected to the app |
 | SOS: guided breathing pause, messages, ideas, optional notes kept on the device | Written, not yet tested on a real phone |
 
 **No site filter is complete.**
