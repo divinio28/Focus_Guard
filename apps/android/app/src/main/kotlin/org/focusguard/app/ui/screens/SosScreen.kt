@@ -44,6 +44,8 @@ import org.focusguard.app.ui.components.Page
 import org.focusguard.app.ui.components.PrimaryButton
 import org.focusguard.app.ui.components.SecondaryButton
 
+private const val LOW_SCREEN_DP = 480
+
 private val MESSAGES =
     listOf(
         R.string.sos_message_1,
@@ -85,7 +87,10 @@ fun SosScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             Page {
-                Heading(stringResource(R.string.sos_title))
+                // On a low screen, the breathing comes before the title.
+                if (LocalConfiguration.current.screenHeightDp >= LOW_SCREEN_DP) {
+                    Heading(stringResource(R.string.sos_title))
+                }
                 BreathingCircle(startedAt)
                 if (again) MutedText(stringResource(R.string.sos_again_done))
                 Text(

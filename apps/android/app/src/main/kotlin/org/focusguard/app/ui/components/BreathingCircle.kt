@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,14 +59,16 @@ fun BreathingCircle(startedAt: Long) {
     }
     val breath = Breathing.at(now - startedAt)
     val color = MaterialTheme.colorScheme.primary
+    // Smaller on a low screen, so that the words below the circle stay in sight.
+    val across = (LocalConfiguration.current.screenHeightDp * 3 / 10).coerceIn(96, 180).dp
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(across), contentAlignment = Alignment.Center) {
             // Drawn only: the words below say the same to a screen reader.
-            Canvas(Modifier.size(180.dp)) {
+            Canvas(Modifier.size(across)) {
                 val fill = if (still) 1f else EMPTY + (1f - EMPTY) * breath.fill
                 drawCircle(color.copy(alpha = 0.25f), radius = size.minDimension / 2 * fill)
                 drawCircle(color, radius = size.minDimension / 2 * EMPTY)

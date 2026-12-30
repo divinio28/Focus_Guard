@@ -91,6 +91,7 @@ class SosTest {
         RuntimeEnvironment.setFontScale(2f)
         launch {
             compose.onNodeWithText("SOS\u00a0: faire une pause").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Inspirez").assertIsDisplayed()
             compose.onNodeWithText("Arrêter la pause").assertIsDisplayed()
         }
     }
