@@ -8,6 +8,19 @@ FOCUS GUARD est une application libre et gratuite qui vous aide à reprendre la 
 
 Ce n'est pas un traitement médical et elle ne remplace pas un accompagnement professionnel.
 
+<table>
+<tr>
+<td><img src="docs/images/fr/home.png" width="200" alt="Écran d'accueil avec une session en cours"></td>
+<td><img src="docs/images/fr/session.png" width="200" alt="Une session de focus en cours"></td>
+<td><img src="docs/images/fr/progress.png" width="200" alt="Progrès des 7 derniers jours"></td>
+<td><img src="docs/images/fr/protection.png" width="200" alt="Protection active"></td>
+</tr>
+</table>
+
+## Comment l'utiliser
+
+Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et activez « Protection » pour refuser les sites de votre liste. Le [guide d'utilisation](docs/guide-utilisation.fr.md) détaille chaque étape, en images.
+
 ## État du projet
 
 **Il n'existe pas encore de version officielle.** L'application est en cours de test et n'est pas prête pour un usage quotidien.

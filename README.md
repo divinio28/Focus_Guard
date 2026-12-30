@@ -8,6 +8,19 @@ FOCUS GUARD is a free and open-source app that helps you take back control of yo
 
 It is not a medical treatment and doesn't replace professional support.
 
+<table>
+<tr>
+<td><img src="docs/images/en/home.png" width="200" alt="Home screen with a running session"></td>
+<td><img src="docs/images/en/session.png" width="200" alt="A running focus session"></td>
+<td><img src="docs/images/en/progress.png" width="200" alt="Progress over the last 7 days"></td>
+<td><img src="docs/images/en/protection.png" width="200" alt="Protection active"></td>
+</tr>
+</table>
+
+## How to use it
+
+Start a session from “Focus”, follow your time in “Progress”, and turn on “Protection” to refuse the sites you list. The [user guide](docs/user-guide.md) explains every step, with pictures.
+
 ## Status
 
 **There is no official release yet.** The app is being tested and isn't ready for everyday use.

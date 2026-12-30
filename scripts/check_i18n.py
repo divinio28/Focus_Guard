@@ -4,6 +4,7 @@
 - Both string files have the same entries, placeholders and plural forms.
 - Every string is used, and no user-facing text is written in Kotlin.
 - Each translated document has the same headings structure as its counterpart.
+- The links and images of those documents lead to files of the repository that exist.
 """
 
 import re
@@ -13,7 +14,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "apps/android/app/src/main"
-DOCUMENTS = ["README", "CONTRIBUTING", "SECURITY"]
+DOCUMENTS = [
+    ("README.md", "README.fr.md"),
+    ("CONTRIBUTING.md", "CONTRIBUTING.fr.md"),
+    ("SECURITY.md", "SECURITY.fr.md"),
+    ("docs/user-guide.md", "docs/guide-utilisation.fr.md"),
+]
+# A Markdown link or image, or the address of an HTML one.
+LINK = re.compile(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"')
 PLURALS = {"en": {"one", "other"}, "fr": {"one", "many", "other"}}
 # With its flags, such as the grouping of thousands: both languages must ask for the same.
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-,0-9]*[a-zA-Z]")
@@ -77,13 +85,25 @@ def headings(path):
     return [len(marks) for marks in re.findall(r"^(#+) ", text, flags=re.M)]
 
 
+def check_links(path, problems):
+    for match in LINK.finditer(path.read_text(encoding="utf-8")):
+        target = (match[1] or match[2]).split("#")[0]
+        if target and "://" not in target and not target.startswith("mailto:"):
+            if not (path.parent / target).exists():
+                name = path.relative_to(ROOT).as_posix()
+                problems.append(f"{name} points to '{target}', which does not exist")
+
+
 def check_documents(problems):
-    for name in DOCUMENTS:
-        english, french = ROOT / f"{name}.md", ROOT / f"{name}.fr.md"
+    for pair in DOCUMENTS:
+        english, french = (ROOT / name for name in pair)
         if not (english.exists() and french.exists()):
-            problems.append(f"{name} must exist in both languages")
-        elif headings(english) != headings(french):
-            problems.append(f"{name}.md and {name}.fr.md have different sections")
+            problems.append(f"{pair[0]} and {pair[1]} must both exist")
+            continue
+        if headings(english) != headings(french):
+            problems.append(f"{pair[0]} and {pair[1]} have different sections")
+        check_links(english, problems)
+        check_links(french, problems)
 
 
 def main():
