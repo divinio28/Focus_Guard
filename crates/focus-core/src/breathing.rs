@@ -66,6 +66,9 @@ mod tests {
     #[test]
     fn starts_again_after_each_cycle() {
         assert_eq!(breath_at(10_000), breath_at(0));
-        assert_eq!(breath_at(u64::MAX).left_ms, breath_at(u64::MAX % 10_000).left_ms);
+        assert_eq!(
+            breath_at(u64::MAX).left_ms,
+            breath_at(u64::MAX % 10_000).left_ms
+        );
     }
 }
