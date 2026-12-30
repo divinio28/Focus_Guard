@@ -56,6 +56,16 @@ Below are a message, a few ideas of things to do, **Start again** after a hard m
 
 **Stop the pause**, or Android's back button, leaves at any moment. Someone close to you or a health professional can help. In immediate danger, contact your country's emergency services. FOCUS GUARD is not medical care.
 
+## Commitments
+
+A commitment is something you want to do each day, in your own words. On the home screen, tap **Open my commitments**, write one and tap **Add**. Each day, note it **Kept** or **Hard moment**; tap the same answer again to take it back. You can edit or remove a commitment.
+
+The screen shows the last 7 and 30 days: how many were kept out of those you noted. There is no streak to lose, and a day without an answer is not a failure.
+
+<img src="images/en/commitments.png" width="270" alt="A commitment noted as kept, with the progress over 7 and 30 days">
+
+**Daily reminder** is off until you turn it on. It sends one calm notification a day, only if something is not noted yet. It may be a few minutes late. After your phone restarts, it comes back the next time you open FOCUS GUARD.
+
 ## Turn protection on
 
 Protection refuses the addresses of the sites you list.

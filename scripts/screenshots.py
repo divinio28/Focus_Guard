@@ -172,6 +172,20 @@ def take_all(language):
     shot("sos", language)
     tap(words("sos_stop", language))
 
+    commitment = "Walk" if language == "en" else "Marcher"
+    reach(words("habits_open", language))
+    tap(words("habits_open", language))
+    reach(words("habits_new", language))
+    type_text(words("habits_new", language), commitment)
+    close_keyboard()
+    reach(words("habits_add", language))
+    tap(words("habits_add", language))
+    top()
+    tap(words("habits_kept", language))
+    shot("commitments", language)
+    tap(words("habits_close", language))
+    top()
+
     page("nav_focus", language)
     tap(words("focus_end", language))
     time.sleep(2)
@@ -192,7 +206,8 @@ def take_all(language):
     scrolled_shot("sites", language, "protection_allow_add")
     scrolled_shot("adult", language, "protection_import_choose")
     scrolled_shot("diagnosis", language, "diagnosis_copy")
-    top()
+    # A number of swipes does not always bring a long page back up: look for the button.
+    reach(words("protection_turn_off", language), down=False)
     tap(words("protection_turn_off", language))
     top()
     wait_for(words("protection_off_title", language))

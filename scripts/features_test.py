@@ -8,9 +8,11 @@ The same needs as protection_test.py. It installs the APK afresh, so it removes 
 its data first.
 """
 
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import protection_test
@@ -20,6 +22,7 @@ from smoke_test import SmokeError, adb, app_text, tap, wait_for
 
 BLOCKED = "neverssl.com"
 NOTE = "calm"
+COMMITMENT = "walk"
 # The shortest session the app offers, and time for Android to ring.
 SESSION_WAIT_SECONDS = 180
 
@@ -41,6 +44,20 @@ def turn_protection_on():
     scroll_to(app_text("protection_turn_on"), down=False)
     tap(app_text("protection_turn_on"))
     protection_test.answer_dialogs(working)
+
+
+def tap_last(text):
+    """Taps the last thing on screen with this text, such as the button of a dialog."""
+    screen = smoke_test.read_screen() or ""
+    found = [
+        node
+        for node in ET.fromstring(screen).iter("node")
+        if text in (node.get("text"), node.get("content-desc"))
+    ]
+    if not found:
+        raise SmokeError(f"'{text}' is not on screen")
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", found[-1].get("bounds")))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
 
 def check_blocking():
@@ -83,6 +100,43 @@ def check_sos(package, screenshot):
     adb("shell", "input", "keyevent", "BACK")
     wait_for(app_text("sos_button"))
     print("ok: the pause starts, stops, keeps a note and erases it")
+
+
+def check_commitments(package, screenshot):
+    def open_commitments():
+        tap(app_text("nav_home"))
+        scroll_to(app_text("habits_open"))
+        tap(app_text("habits_open"))
+        wait_for(app_text("habits_close"))
+
+    open_commitments()
+    scroll_to(app_text("habits_new"))
+    type_text(app_text("habits_new"), COMMITMENT)
+    close_keyboard()
+    scroll_to(app_text("habits_add"))
+    tap(app_text("habits_add"))
+    scroll_to(app_text("habits_kept"), down=False)
+    tap(app_text("habits_kept"))
+    noted = app_text("habits_progress").replace("%1$d", "7").replace("%2$d", "1")
+    noted = noted.replace("%3$d", "1")
+    scroll_to(noted)
+    screenshot("commitments")
+
+    reopen(package)
+    open_commitments()
+    scroll_to(noted)
+    print("ok: the commitment and its answer are still there after the app was stopped")
+    scroll_to(app_text("habits_remove"))
+    tap(app_text("habits_remove"))
+    wait_for(app_text("cancel"))
+    # The dialog's button, below the one of the card, which has the same word.
+    tap_last(app_text("habits_remove"))
+    time.sleep(2)
+    if shown(COMMITMENT):
+        raise SmokeError("the removed commitment is still shown")
+    tap(app_text("habits_close"))
+    wait_for(app_text("sos_button"))
+    print("ok: a commitment is added, answered and removed")
 
 
 def check_large_landscape(screenshot):
@@ -151,6 +205,7 @@ def run(apk, evidence, package):
     check_blocking()
 
     check_sos(package, screenshot)
+    check_commitments(package, screenshot)
     check_large_landscape(screenshot)
     check_session_and_history(package)
 

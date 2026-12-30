@@ -56,6 +56,16 @@ En dessous : un message, quelques idées d'activités, **Recommencer** après un
 
 **Arrêter la pause**, ou le bouton retour d'Android, permet de sortir à tout moment. Un proche ou un professionnel de santé peut vous aider. En cas de danger immédiat, contactez les services d'urgence de votre pays. FOCUS GUARD n'est pas un soin médical.
 
+## Engagements
+
+Un engagement est quelque chose que vous voulez faire chaque jour, avec vos mots. Sur l'accueil, touchez **Ouvrir mes engagements**, écrivez-en un et touchez **Ajouter**. Chaque jour, notez-le **Tenu** ou **Moment difficile** ; touchez de nouveau la même réponse pour la retirer. Vous pouvez modifier ou retirer un engagement.
+
+L'écran montre les 7 et 30 derniers jours : le nombre de jours tenus parmi ceux que vous avez notés. Aucune série à perdre, et un jour sans réponse n'est pas un échec.
+
+<img src="images/fr/commitments.png" width="270" alt="Un engagement noté tenu, avec les progrès sur 7 et 30 jours">
+
+Le **rappel quotidien** reste désactivé tant que vous ne l'activez pas. Il envoie une notification calme par jour, seulement si quelque chose n'est pas encore noté. Il peut avoir quelques minutes de retard. Après un redémarrage du téléphone, il revient à la prochaine ouverture de FOCUS GUARD.
+
 ## Activer la protection
 
 La protection refuse les adresses des sites que vous listez.

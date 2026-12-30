@@ -68,11 +68,17 @@ interface SosNoteDao {
 }
 
 /** Raise the version with a migration, never by destroying the user's history. */
-@Database(entities = [SessionRecord::class, SosNote::class], version = 2)
+@Database(
+    entities =
+        [SessionRecord::class, SosNote::class, CommitmentRecord::class, CheckInRecord::class],
+    version = 3,
+)
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun sessions(): SessionDao
 
     abstract fun sosNotes(): SosNoteDao
+
+    abstract fun commitments(): CommitmentDao
 
     companion object {
         const val NAME = "history.db"
@@ -85,6 +91,23 @@ abstract class HistoryDatabase : RoomDatabase() {
                         "CREATE TABLE IF NOT EXISTS `sos_notes` " +
                             "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                             "`createdAtMs` INTEGER NOT NULL, `text` TEXT NOT NULL)",
+                    )
+                }
+            }
+
+        /** Adds the commitments and their daily answers. Nothing else is touched. */
+        val FROM_2_TO_3 =
+            object : Migration(2, 3) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS `commitments` " +
+                            "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                            "`title` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL)",
+                    )
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS `check_ins` " +
+                            "(`commitmentId` INTEGER NOT NULL, `day` INTEGER NOT NULL, " +
+                            "`kept` INTEGER NOT NULL, PRIMARY KEY(`commitmentId`, `day`))",
                     )
                 }
             }
@@ -103,7 +126,7 @@ abstract class HistoryDatabase : RoomDatabase() {
                                 HistoryDatabase::class.java,
                                 NAME,
                             )
-                            .addMigrations(FROM_1_TO_2)
+                            .addMigrations(FROM_1_TO_2, FROM_2_TO_3)
                             .build()
                             .also { instance = it }
                 }

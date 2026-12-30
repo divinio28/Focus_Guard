@@ -364,6 +364,7 @@ version = "0.1.0-beta.1"
 dependencies = [
  "focus-analytics",
  "focus-core",
+ "focus-habits",
  "focus-protection",
  "serde",
  "serde_json",

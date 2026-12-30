@@ -245,4 +245,33 @@
     <string name="sos_note_erase_all_body">Toutes vos notes seront effacées définitivement.</string>
     <string name="sos_support_title">Du soutien existe autour de vous</string>
     <string name="sos_support_body">Un proche ou un professionnel de santé peut vous aider. En cas de danger immédiat, contactez les services d\'urgence de votre pays. FOCUS GUARD n\'est pas un soin médical.</string>
+
+    <!-- Commitments -->
+    <string name="habits_title">Mes engagements</string>
+    <string name="habits_home_empty">Choisissez quelque chose que vous voulez faire chaque jour.</string>
+    <string name="habits_home_noted">%1$d sur %2$d notés aujourd\'hui</string>
+    <string name="habits_open">Ouvrir mes engagements</string>
+    <string name="habits_close">Retour à l\'accueil</string>
+    <string name="habits_no_streaks">Aucune série à perdre. Un jour sans réponse n\'est pas un échec.</string>
+    <string name="habits_today">Aujourd\'hui</string>
+    <string name="habits_kept">Tenu</string>
+    <string name="habits_hard">Moment difficile</string>
+    <string name="habits_progress">%1$d derniers jours\u00A0: %2$d tenus sur %3$d notés</string>
+    <string name="habits_progress_empty">%1$d derniers jours\u00A0: rien de noté pour l\'instant</string>
+    <string name="habits_edit">Modifier</string>
+    <string name="habits_save">Enregistrer</string>
+    <string name="habits_remove">Retirer</string>
+    <string name="habits_remove_body">Retirer «\u00A0%s\u00A0» et ses réponses\u00A0? Cette action est définitive.</string>
+    <string name="habits_new">Un nouvel engagement</string>
+    <string name="habits_add">Ajouter</string>
+    <string name="habits_reminder">Rappel quotidien</string>
+    <string name="habits_reminder_body">Une notification calme par jour, seulement si quelque chose n\'est pas encore noté. Après un redémarrage du téléphone, elle revient à la prochaine ouverture de FOCUS GUARD.</string>
+    <string name="habits_reminder_at">Vers %s</string>
+    <string name="habits_earlier">30 minutes plus tôt</string>
+    <string name="habits_later">30 minutes plus tard</string>
+    <string name="habits_ask_body">Pour vous le rappeler, FOCUS GUARD a besoin d\'envoyer des notifications. Vos engagements fonctionnent sans elles.</string>
+    <string name="habits_notifications_off">Les notifications sont désactivées\u00A0: le rappel ne peut pas s\'afficher.</string>
+    <string name="habits_channel">Rappel des engagements</string>
+    <string name="habits_notification_title">Comment s\'est passée la journée\u00A0?</string>
+    <string name="habits_notification_body">Notez-le en un instant, quelle que soit la réponse.</string>
 </resources>

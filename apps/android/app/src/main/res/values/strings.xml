@@ -246,4 +246,33 @@
     <string name="sos_note_erase_all_body">All your notes will be erased for good.</string>
     <string name="sos_support_title">There is support around you</string>
     <string name="sos_support_body">Someone close to you or a health professional can help. If you are in immediate danger, contact your country\'s emergency services. FOCUS GUARD is not medical care.</string>
+
+    <!-- Commitments -->
+    <string name="habits_title">My commitments</string>
+    <string name="habits_home_empty">Choose something you want to do each day.</string>
+    <string name="habits_home_noted">%1$d of %2$d noted today</string>
+    <string name="habits_open">Open my commitments</string>
+    <string name="habits_close">Back to home</string>
+    <string name="habits_no_streaks">There are no streaks to lose. A day without an answer is not a failure.</string>
+    <string name="habits_today">Today</string>
+    <string name="habits_kept">Kept</string>
+    <string name="habits_hard">Hard moment</string>
+    <string name="habits_progress">Last %1$d days: %2$d kept out of %3$d noted</string>
+    <string name="habits_progress_empty">Last %1$d days: nothing noted yet</string>
+    <string name="habits_edit">Edit</string>
+    <string name="habits_save">Save</string>
+    <string name="habits_remove">Remove</string>
+    <string name="habits_remove_body">Remove “%s” and its answers? This can\'t be undone.</string>
+    <string name="habits_new">A new commitment</string>
+    <string name="habits_add">Add</string>
+    <string name="habits_reminder">Daily reminder</string>
+    <string name="habits_reminder_body">One calm notification a day, only if something is not noted yet. After your phone restarts, it comes back the next time you open FOCUS GUARD.</string>
+    <string name="habits_reminder_at">Around %s</string>
+    <string name="habits_earlier">30 minutes earlier</string>
+    <string name="habits_later">30 minutes later</string>
+    <string name="habits_ask_body">To remind you, FOCUS GUARD needs to send notifications. Your commitments work without them.</string>
+    <string name="habits_notifications_off">Notifications are off, so the reminder can\'t be shown.</string>
+    <string name="habits_channel">Commitment reminder</string>
+    <string name="habits_notification_title">How did today go?</string>
+    <string name="habits_notification_body">Note it in a moment, whatever the answer.</string>
 </resources>

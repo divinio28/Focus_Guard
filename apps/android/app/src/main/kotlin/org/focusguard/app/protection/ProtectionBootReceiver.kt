@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import org.focusguard.app.focus.pauseAfterRestart
+import org.focusguard.app.notifications.scheduleHabitReminder
 
 /**
  * After the phone starts: pauses a session that was running, and takes protection up again if the
@@ -17,6 +18,8 @@ class ProtectionBootReceiver : BroadcastReceiver() {
         val booted = intent.action == Intent.ACTION_BOOT_COMPLETED
         if (!booted && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         if (booted) pauseAfterRestart(context)
+        // At the start of the phone, only protection and a running session are taken care of.
+        if (!booted) scheduleHabitReminder(context)
 
         val store = ProtectionStore(context)
         if (!store.wanted) return
