@@ -61,6 +61,18 @@ Not started: study first, then code.
 
 To study before any code: reliability from Android 8 to 16, manufacturer layers such as Xiaomi's, battery use and Google Play rules.
 
+## Public versions
+
+- **`v0.1.0-beta.2`** (`versionCode` 2): the first public version, a trial one.
+- **`v0.1.0`**, once:
+  - [ ] at least one week of public use with no loss of the Internet and no loss of data;
+  - [ ] no critical defect is open.
+- **`v1.0.0`**, once:
+  - [ ] trials succeeded on at least five phones of three makers, Samsung and Xiaomi among them;
+  - [ ] on Android 10 to 16;
+  - [ ] with TalkBack;
+  - [ ] an update was tested without loss of data.
+
 ## Later
 
 - Malagasy

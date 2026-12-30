@@ -55,6 +55,15 @@ If you create the environment without a reviewer, the signing job runs without a
 
 `versionCode` increases by at least one with every release, including test versions. Android uses it to order updates.
 
+## What each version has to prove
+
+The first public version is `v0.1.0-beta.2`, with `versionCode` 2. These come later, and only once their conditions are met:
+
+| Version | Conditions |
+| --- | --- |
+| `v0.1.0` | At least one week of public use with no loss of the Internet and no loss of data, and no open critical defect |
+| `v1.0.0` | Successful trials on at least five phones of three makers, Samsung and Xiaomi among them, on Android 10 to 16, with TalkBack, and an update tested without loss of data |
+
 ## Release steps
 
 1. In a pull request, update `versionName` and `versionCode` in `apps/android/app/build.gradle.kts` and `version` in `Cargo.toml`. Run `cargo check` to update `Cargo.lock`.
