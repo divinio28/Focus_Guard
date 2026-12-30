@@ -46,7 +46,7 @@ Start a session from “Focus”, follow your time in “Progress”, and turn o
 - Some manufacturers stop background apps, which can delay or prevent the end-of-session notification.
 - Without permission to send notifications, or to set exact alarms on Android 12, the end of a session is not announced, or announced late. The app says so.
 - The history stays on this device only: there is no backup or export, and uninstalling the app erases it.
-- Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
+- Site blocking only refuses the addresses of sites. An app or browser with its own encrypted DNS, an address already known (a site visited just before you block it, for instance) or another VPN gets around it.
 - Screen reader use has not been checked yet.
 
 See the [roadmap](docs/roadmap/roadmap.md) for what comes next.

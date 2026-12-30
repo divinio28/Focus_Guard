@@ -23,7 +23,8 @@ DOCUMENTS = [
 # A Markdown link or image, or the address of an HTML one.
 LINK = re.compile(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"')
 PLURALS = {"en": {"one", "other"}, "fr": {"one", "many", "other"}}
-PLACEHOLDER = re.compile(r"%(?:\d+\$)?[a-zA-Z]")
+# With its flags, such as the grouping of thousands: both languages must ask for the same.
+PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-,0-9]*[a-zA-Z]")
 # Text passed directly to a composable or an accessibility label.
 HARDCODED = re.compile(
     r'(?:\bText\(\s*(?:text\s*=\s*)?|\btext\s*=\s*|contentDescription\s*=\s*)"[^"$]*[^\W\d_]{2}'

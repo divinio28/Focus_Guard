@@ -8,11 +8,26 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import java.net.Inet6Address
 import java.util.concurrent.ConcurrentHashMap
 
+// How long Android may still list a VPN of ours after it was closed.
+private const val CLOSING_MS = 3000L
+
+/** When the app last gave up its own VPN, in [SystemClock.elapsedRealtime] time. */
+@Volatile private var removedAt: Long? = null
+
+/** To be told just before the app removes its VPN by itself, not when another one takes over. */
+internal fun removingOwnVpn() {
+    removedAt = SystemClock.elapsedRealtime()
+}
+
 /** Whether a VPN that is not ours is active. To be asked while ours is down. */
 fun otherVpnActive(context: Context): Boolean {
+    // Before Android 11 a VPN does not say whose it is: ours, still closing, would pass for another.
+    val closing = removedAt?.let { SystemClock.elapsedRealtime() - it < CLOSING_MS } == true
+    if (closing && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
     val manager = context.getSystemService(ConnectivityManager::class.java)
     @Suppress("DEPRECATION")
     return manager.allNetworks.any { network ->

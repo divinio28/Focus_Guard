@@ -68,10 +68,11 @@ Not tested: a real phone, battery use, other Android versions, IPv6, DNS over TC
 | Strict private DNS, forwarder | The filter is bypassed | Yes |
 | App with its own DNS resolver | The filter is bypassed | Generally not |
 | Address already known, DNS-only route | Traffic passes | No |
+| Site visited just before it is blocked | Android keeps its address for a while, so it still opens until that expires or protection is turned off and on | No |
 | VPN process dies (low memory, crash) | Traffic is unfiltered for a few seconds: the guard service is restarted and sets the VPN up again (seen on Android 14) | Not needed |
 | The user force-stops the app | Traffic is unfiltered; nothing restarts, the periodic check is cancelled | When the app is opened |
 | Another VPN takes over | Ours is revoked | Yes, `onRevoke` |
-| Reboot without always-on VPN | Consent had been withdrawn (seen twice on the emulator) | Yes |
+| Reboot without always-on VPN | The app sets the VPN up again if the agreement still holds. An abrupt `adb reboot` of an emulator can lose a recent agreement | Yes |
 | Always-on VPN | Started at boot and restarted after a crash | Not tested |
 | "Block connections without VPN" | No internet, even while the DNS-only filter runs: everything outside the VPN is refused (seen on Android 14) | Yes, `isLockdownEnabled` (Android 10) |
 
@@ -82,7 +83,13 @@ The Rust core derives the state from what was observed (`ProtectionState::observ
 - Strict private DNS removes the VPN and keeps the service waiting; filtering resumes when the setting changes back.
 - A revoked VPN is never restarted on its own, which would fight the other VPN.
 - A failed filter is set up again after 1, 5 and 30 seconds.
-- A frozen one does not fail: every four seconds, a lookup is sent through the VPN. After two without any answer, or ten seconds in which the network's DNS servers answered nothing, while Android says the network works, the VPN is removed and the user told. It is not started again on its own.
+- A frozen one does not fail: every four seconds, a lookup the filter answers by itself is sent through the VPN. After two without any answer, the VPN is removed, whatever the network.
+- A lookup waits eight seconds for its answer, and is sent again after two and four, to the next server if there is one: slow and lossy mobile networks need both.
+- After two lookups in a row with no answer, Android is asked to test the network again (`reportNetworkConnectivity`). It is asked again twenty seconds later. If it still finds the network working after forty seconds, and nothing has been answered, the filter is in the way and the VPN is removed: a cut of half a minute does not remove it. If Android finds the network broken, removing the VPN would not help: it stays, and the screen says it is waiting for a network.
+- A network whose DNS servers answer nobody is found broken by Android too, so protection stays and waits: without the VPN, the phone would use the same servers.
+- A removal is notified once. The VPN is tried again after 30 seconds, 2 minutes and 10 minutes, then protection stays off. Five minutes without trouble forget what happened.
+- Known limit: during a cut of two minutes that Android does not notice, the VPN is removed after about fifty seconds. It comes back by itself, with that one notification.
+- With "block connections without VPN", removing it would block everything: a new one is set up instead.
 - A periodic job looks about every quarter of an hour, with a notification if protection stopped. Android may delay it, and a forced stop of the app cancels it.
 - "Replaced" is said only while a VPN that is not ours is active. Otherwise, after a revocation, "turned off".
 - `VpnService.prepare` is never called just to know the state while another VPN is active: with an agreement already given, it takes the VPN's place back and disconnects the other one.

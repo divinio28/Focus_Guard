@@ -46,7 +46,7 @@ Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et
 - Certains fabricants arrêtent les applications en arrière-plan, ce qui peut retarder ou empêcher la notification de fin.
 - Sans autorisation d'envoyer des notifications, ou de programmer des alarmes exactes sur Android 12, la fin d'une session n'est pas annoncée, ou l'est en retard. L'application le signale.
 - L'historique reste uniquement sur cet appareil : ni sauvegarde ni export, et désinstaller l'application l'efface.
-- Le blocage de sites refuse seulement leurs adresses. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un autre VPN le contournent.
+- Le blocage de sites refuse seulement leurs adresses. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue (un site visité juste avant d'être bloqué, par exemple) ou un autre VPN le contournent.
 - L'usage avec un lecteur d'écran n'a pas encore été vérifié.
 
 Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.

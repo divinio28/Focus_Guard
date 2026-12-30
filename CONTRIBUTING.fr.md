@@ -17,6 +17,7 @@ Merci pour votre aide. Les tickets, les pull requests et les relectures sont les
 - Toute nouvelle dépendance ou autorisation Android doit être justifiée dans la pull request.
 - Le code qui touche à la sécurité ou à la vie privée doit être testé.
 - Préférez le code le plus simple qui fonctionne. N'ajoutez une abstraction que lorsqu'un deuxième usage l'exige.
+- Aucun emoji nulle part : code, textes de l'application, notifications, documentation, commits, branches, tags, pull requests, tickets et notes de version. Utilisez des mots ou les icônes vectorielles de l'application. La CI vérifie les fichiers.
 
 ## Langues
 
@@ -31,6 +32,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 python3 scripts/check_i18n.py
+python3 scripts/check_no_emoji.py
 cd apps/android && ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
 ```
 

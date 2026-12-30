@@ -52,7 +52,9 @@
 
     <!-- Protection -->
     <string name="protection_boot_stopped">Protection has stopped. Open FOCUS GUARD to turn it back on.</string>
-    <string name="protection_stalled">The filter stopped answering, so protection was turned off to give you the Internet back. You can turn it on again.</string>
+    <string name="protection_stalled">The filter stopped answering, so protection was paused to give you the Internet back. It tries again a few times by itself; you can also turn it on in the app.</string>
+    <string name="protection_waiting_title">Waiting for a network</string>
+    <string name="protection_waiting_body">The network does not answer yet. Protection carries on by itself as soon as it does.</string>
     <string name="settings_boot_title">After the phone restarts</string>
     <string name="settings_boot_body">FOCUS GUARD asks Android to let it start with your phone, only to take up protection you had left on and to pause a focus session that was running. If you had turned protection off, nothing starts.</string>
     <string name="apps_title">Cut apps off the Internet</string>
@@ -73,11 +75,11 @@
     <string name="diagnosis_apps_cut">Apps being cut</string>
     <string name="diagnosis_apps_chosen">Apps chosen</string>
     <string name="protection_adult_title">Adult sites</string>
-    <string name="protection_adult_body">Refuses about %1$d addresses of adult sites, from a list kept in the app. It won\'t catch every one, and you can add an exception for a site refused by mistake.</string>
+    <string name="protection_adult_body">Refuses about %1$,d addresses of adult sites, from a list kept in the app. It won\'t catch every one, and you can add an exception for a site refused by mistake.</string>
     <string name="protection_adult_sources">List: StevenBlack/hosts (MIT), with BigDargon, Clefspeare13 and Sinfonietta (MIT), brijrajparmar27 and Tiuxo (CC BY 4.0).</string>
     <string name="protection_import_title">Your own list</string>
     <string name="protection_import_body">Choose a text or hosts file on your phone, with one site per line. Nothing is downloaded or sent.</string>
-    <string name="protection_import_count">Sites in your list: %1$d</string>
+    <string name="protection_import_count">Sites in your list: %1$,d</string>
     <string name="protection_import_reading">Reading the file…</string>
     <string name="protection_import_failed">This file couldn\'t be read as a list. Your previous list is unchanged.</string>
     <string name="protection_import_choose">Import a file</string>

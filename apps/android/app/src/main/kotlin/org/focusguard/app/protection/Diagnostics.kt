@@ -48,7 +48,11 @@ fun diagnosis(context: Context, seen: Snapshot): List<Pair<String, String>> {
     ) + apps + listOf(
         text(R.string.diagnosis_adult_list) to yesNo(ProtectionStore(context).adultList),
         text(R.string.diagnosis_personal_list) to
-            ProtectionLists(context).personalEntries().toString(),
+            String.format(
+                words.resources.configuration.locales[0],
+                "%,d",
+                ProtectionLists(context).personalEntries(),
+            ),
     )
 }
 
