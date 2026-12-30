@@ -21,6 +21,9 @@ class ProtectionBootReceiver : BroadcastReceiver() {
         val store = ProtectionStore(context)
         if (!store.wanted) return
         ProtectionCheckJob.schedule(context)
+        // Android can announce the start late, when protection already runs. Before Android 11,
+        // its own VPN would then pass for another one, and a warning would say nothing filters.
+        if (ProtectionVpnService.alive) return
         if (!booted) {
             recoverProtection(context)
             return

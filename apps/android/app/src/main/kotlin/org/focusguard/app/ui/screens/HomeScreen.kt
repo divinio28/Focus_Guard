@@ -62,7 +62,7 @@ private fun ProtectionCard(onOpen: () -> Unit) {
     val state = protectionState(context, seen)
     FocusCard {
         Text(
-            text = stringResource(stateTitle(state)),
+            text = stringResource(stateTitle(state, seen.waitingForNetwork)),
             style = MaterialTheme.typography.titleMedium,
         )
         MutedText(stringResource(stateBody(state, seen)))

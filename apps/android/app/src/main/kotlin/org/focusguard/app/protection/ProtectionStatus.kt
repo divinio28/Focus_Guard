@@ -19,6 +19,8 @@ data class Snapshot(
     /** Null when Android does not tell. */
     val alwaysOn: Boolean? = null,
     val online: Boolean = true,
+    /** Lookups get no answer because the network is too weak. Protection stays. */
+    val waitingForNetwork: Boolean = false,
     /** All traffic goes through the relay, and the chosen apps are cut. */
     val cutting: Boolean = false,
     val relayFailed: Boolean = false,

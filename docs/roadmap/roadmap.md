@@ -43,6 +43,20 @@ There are no dates. A milestone is finished when its features work, are tested a
 - [ ] Network cut for chosen apps (from Android 10). **Put off:** written, but not in the app. In two emulator runs, the relay it needs stopped answering and cut the whole device off the Internet, without falling back on its own. Offered again only once the cause is proven, a test fails without the fix, and 200 cycles pass on each Android version.
 - [ ] Test protection on a real phone. **Required before any beta.**
 
+### Next batch: a pause when an app opens, and usage reminders
+
+Not started: study first, then code.
+
+- A pause screen when a chosen app opens, during a session, during a time range or after a time limit.
+- Permissions: usage access and display over other apps. Each is explained before it is requested, only if the user turns the feature on, and can be refused without losing anything else.
+- The screen always offers: go back to the home screen, breathe for a minute, open anyway.
+- Never on the phone, text messages, emergencies, settings or FOCUS GUARD.
+- No `AccessibilityService`. No screen content is read. Nothing is sent.
+- Watching runs only while the feature is on, with a visible notification.
+- Reminders based on the time spent, with `focus-rules`.
+
+To study before any code: reliability from Android 8 to 16, manufacturer layers such as Xiaomi's, battery use and Google Play rules.
+
 ## Later
 
 - Malagasy

@@ -31,6 +31,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -180,6 +181,20 @@ class ProtectionTest {
             ProtectionVpnService.ACTION_RESTART,
             shadowOf(context).nextStartedService.action,
         )
+    }
+
+    @Test
+    fun aLateStartAnnouncementSaysNothingWhenProtectionRuns() {
+        ShadowVpnService.setPrepareResult(Intent("android.net.vpn.CONSENT"))
+        ProtectionStore(context).wanted = true
+        val service = Robolectric.buildService(ProtectionVpnService::class.java).create()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.cancelAll()
+
+        ProtectionBootReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertEquals(0, shadowOf(manager).size())
+        service.destroy()
     }
 
     @Test
