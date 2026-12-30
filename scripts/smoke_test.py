@@ -144,6 +144,21 @@ def tap(text):
     adb("shell", "input", "tap", str(x), str(y))
 
 
+def scroll_down_to(text):
+    """Swipes in the middle of the screen, clear of the buttons fixed at the bottom."""
+    width, height = map(int, adb("shell", "wm", "size").split()[-1].split("x"))
+    x, start, end = str(width // 2), str(height * 60 // 100), str(height * 30 // 100)
+    for _ in range(8):
+        screen = read_screen()
+        if screen and close_not_responding(screen):
+            continue
+        if screen and center(screen, text):
+            return
+        adb("shell", "input", "swipe", x, start, x, end, "300")
+        time.sleep(1)
+    raise SmokeError(f"could not scroll to '{text}'")
+
+
 def run(apk, evidence):
     def screenshot(name):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
@@ -161,8 +176,7 @@ def run(apk, evidence):
     tap(app_text("sos_button"))
     wait_for(app_text("sos_stop"))
     tap(app_text("sos_stop"))
-    # Below the fold on a small screen.
-    adb("shell", "input", "swipe", "300", "1000", "300", "200", "300")
+    scroll_down_to(app_text("habits_open"))
     tap(app_text("habits_open"))
     wait_for(app_text("habits_close"))
     tap(app_text("habits_close"))

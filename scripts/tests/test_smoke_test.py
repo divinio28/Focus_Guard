@@ -35,7 +35,10 @@ class FakeDevice:
             "question": {t("notification_not_now"): "running"},
             "history": {t("progress_last_days"): None, t("delete"): None,
                         t("nav_settings"): "settings"},
-            "home": {t("home_tagline"): None, t("nav_focus"): "focus"},
+            "home": {t("home_tagline"): None, t("nav_focus"): "focus",
+                     t("sos_button"): "sos", t("habits_open"): "habits"},
+            "sos": {t("sos_stop"): "home"},
+            "habits": {t("habits_close"): "home"},
             "focus": {t("focus_start"): "question" if asks_notifications else "running"},
             "running": {t("focus_status_running"): None, t("focus_pause"): "paused",
                         t("focus_end"): "ended"},
@@ -51,6 +54,8 @@ class FakeDevice:
             return "1\n"
         if args[:3] == ("shell", "pm", "path"):
             return "package:/system/framework/framework-res.apk\n"
+        if args[:3] == ("shell", "wm", "size"):
+            return "Physical size: 1080x2400\n"
         if args[:2] == ("exec-out", "cat") and self.not_responding:
             screen = (
                 "<hierarchy>"
