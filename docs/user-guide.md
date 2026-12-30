@@ -46,6 +46,14 @@ Tap “Progress”. It shows the time of the last 7 days and the list of your se
 
 <img src="images/en/progress.png" width="270" alt="Progress over the last 7 days and the daily goal">
 
+## SOS: take a pause
+
+The **SOS: take a pause** button stays at the bottom of the home screen. One tap opens the pause and the breathing starts: breathe in while the circle grows (4 seconds), breathe out while it shrinks (6 seconds). If animations are removed in Android's settings, the circle stays still and the seconds are written.
+
+Below are a message, a few ideas of things to do, **Start again** after a hard moment (without blame), a button to start a focus session, and an optional note about what you feel. Notes stay on this device; erase one or all of them whenever you like.
+
+**Stop the pause**, or Android's back button, leaves at any moment. Someone close to you or a health professional can help. In immediate danger, contact your country's emergency services. FOCUS GUARD is not medical care.
+
 ## Turn protection on
 
 Protection refuses the addresses of the sites you list.

@@ -1,14 +1,27 @@
 package org.focusguard.app.ui.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -40,18 +53,41 @@ fun HomeScreen(
     goalMinutes: Int?,
     onOpenFocus: () -> Unit,
     onOpenProtection: () -> Unit,
+    onSos: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val date =
         LocalDate.ofEpochDay(today.toLong())
             .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
             .replaceFirstChar { it.titlecase(locale) }
-    Page {
-        MutedText(date)
-        Heading(stringResource(R.string.home_tagline))
-        SessionCard(state, onOpenFocus)
-        sessions?.let { TodayCard(it, today, goalMinutes) }
-        ProtectionCard(onOpenProtection)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            Page {
+                MutedText(date)
+                Heading(stringResource(R.string.home_tagline))
+                SessionCard(state, onOpenFocus)
+                sessions?.let { TodayCard(it, today, goalMinutes) }
+                ProtectionCard(onOpenProtection)
+            }
+        }
+        // Outside the scrolling page: it is there however far one has read.
+        SosButton(onSos)
+    }
+}
+
+@Composable
+private fun SosButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .heightIn(min = 56.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_sos), contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(text = stringResource(R.string.sos_button), style = MaterialTheme.typography.labelLarge)
     }
 }
 

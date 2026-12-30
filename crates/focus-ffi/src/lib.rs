@@ -22,6 +22,28 @@ uniffi::setup_scaffolding!();
 /// Version of the stored session format. Raise it on incompatible changes.
 const STORAGE_VERSION: u32 = 1;
 
+/// Where the breathing exercise stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct BreathingMoment {
+    /// Breathing in, rather than out.
+    pub inhaling: bool,
+    /// How full the lungs should be, from 0 to 1000.
+    pub fill: u16,
+    /// Time left before the next change.
+    pub left_ms: u64,
+}
+
+/// The breath at `elapsed_ms` from the start of the exercise.
+#[uniffi::export]
+pub fn breathing_at(elapsed_ms: u64) -> BreathingMoment {
+    let breath = core::breath_at(elapsed_ms);
+    BreathingMoment {
+        inhaling: breath.inhaling,
+        fill: breath.fill,
+        left_ms: breath.left_ms,
+    }
+}
+
 /// A focus session. Treat the fields as opaque and use the functions below.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Session {

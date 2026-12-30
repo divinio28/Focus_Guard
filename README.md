@@ -36,7 +36,7 @@ Start a session from “Focus”, follow your time in “Progress”, and turn o
 | Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
 | Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
 | Usage rules, habits | Not connected to the app |
-| SOS | Not started |
+| SOS: guided breathing pause, messages, ideas, optional notes kept on the device | Written, not yet tested on a real phone |
 
 **No site filter is complete.**
 

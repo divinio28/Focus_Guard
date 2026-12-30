@@ -214,4 +214,33 @@
     <string name="intro_next">Next</string>
     <string name="intro_start">Get started</string>
     <string name="intro_skip">Skip</string>
+
+    <!-- SOS -->
+    <string name="sos_button">SOS: take a pause</string>
+    <string name="sos_title">Let\'s take a moment</string>
+    <string name="sos_inhale">Breathe in</string>
+    <string name="sos_exhale">Breathe out</string>
+    <string name="sos_seconds">%1$d s</string>
+    <string name="sos_message_1">This moment will pass. You only have to breathe.</string>
+    <string name="sos_message_2">You paused instead of going on. That counts.</string>
+    <string name="sos_message_3">Nothing to prove right now. One breath, then another.</string>
+    <string name="sos_message_4">An urge rises and falls, like a wave. You can let it go by.</string>
+    <string name="sos_other_message">Another message</string>
+    <string name="sos_stop">Stop the pause</string>
+    <string name="sos_ideas_title">Ideas for right now</string>
+    <string name="sos_ideas_body">Drink a glass of water.\nWalk for two minutes.\nPut your phone in another room.\nStretch your arms and shoulders.\nSend a few words to someone you trust.</string>
+    <string name="sos_again_title">After a hard moment</string>
+    <string name="sos_again_body">A hard moment erases nothing you have done. You can start again, now.</string>
+    <string name="sos_again">Start again</string>
+    <string name="sos_again_done">Here we go again, together.</string>
+    <string name="sos_start_focus">Start a focus session</string>
+    <string name="sos_note_title">What I feel (optional)</string>
+    <string name="sos_note_privacy">Your notes stay on this device only. Erase them whenever you like.</string>
+    <string name="sos_note_field">A few words</string>
+    <string name="sos_note_keep">Keep this note</string>
+    <string name="sos_note_erase">Erase</string>
+    <string name="sos_note_erase_all">Erase all notes</string>
+    <string name="sos_note_erase_all_body">All your notes will be erased for good.</string>
+    <string name="sos_support_title">There is support around you</string>
+    <string name="sos_support_body">Someone close to you or a health professional can help. If you are in immediate danger, contact your country\'s emergency services. FOCUS GUARD is not medical care.</string>
 </resources>

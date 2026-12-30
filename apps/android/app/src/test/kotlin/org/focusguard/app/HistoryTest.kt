@@ -58,12 +58,9 @@ class HistoryTest {
         database.close()
     }
 
-    /**
-     * There is only version 1 so far. This checks that the committed schema is the one the
-     * code opens, which every later migration will start from.
-     */
+    /** A database as the previous version of the app left it, with what the user had done. */
     @Test
-    fun `a version 1 database keeps its rows when opened`() = runBlocking {
+    fun `the history of version 1 is kept when the notes are added`() = runBlocking {
         // The helper wants the same full path the driver will open.
         val name = context.getDatabasePath("migration-test.db").path
         migrations.createDatabase(name, 1).use {
@@ -72,8 +69,14 @@ class HistoryTest {
                     "VALUES ('a', 20000, 0, 1500000, 60000)",
             )
         }
-        val database = Room.databaseBuilder(context, HistoryDatabase::class.java, name).build()
+        // Checks the result against the schema the code expects.
+        migrations.runMigrationsAndValidate(name, 2, true, HistoryDatabase.FROM_1_TO_2).close()
+        val database =
+            Room.databaseBuilder(context, HistoryDatabase::class.java, name)
+                .addMigrations(HistoryDatabase.FROM_1_TO_2)
+                .build()
         assertEquals(listOf(record("a", 60_000)), database.sessions().observeAll().first())
+        assertEquals(emptyList<Any>(), database.sosNotes().observeAll().first())
         database.close()
     }
 }
