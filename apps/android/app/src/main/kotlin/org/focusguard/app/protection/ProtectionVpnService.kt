@@ -69,6 +69,7 @@ class ProtectionVpnService : VpnService() {
 
     private val upstreamHealth = UpstreamHealth()
     private val watchdog = Watchdog(upstreamHealth)
+    private val witness = WitnessJudge()
     private val check = Runnable { checkFilter() }
     /** The VPN was removed for doing harm, and is not to come back before [resume]. */
     private var paused = false
@@ -311,13 +312,14 @@ class ProtectionVpnService : VpnService() {
                     if (blocked) failures = 0
                     // A network lost during the check explains a failure by itself.
                     val online = blocked || networks.best() != null
+                    val now = System.nanoTime() / 1_000_000
                     val unsteady =
                         ProtectionStatus.observed.value.waitingForNetwork ||
-                            upstreamHealth.failing(System.nanoTime() / 1_000_000)
+                            upstreamHealth.failing(now)
                     report {
                         it.copy(
                             online = online,
-                            witnessBlocked = witnessResult(blocked, online, unsteady),
+                            witnessBlocked = witness.judge(blocked, online, unsteady, now),
                         )
                     }
                 }
@@ -429,6 +431,7 @@ class ProtectionVpnService : VpnService() {
     private fun watch() {
         handler.removeCallbacks(check)
         watchdog.reset()
+        witness.reset()
         handler.postDelayed(check, WATCH_PERIOD_MS)
     }
 
@@ -470,6 +473,7 @@ class ProtectionVpnService : VpnService() {
                 }
                 if (verdict == Verdict.CHECK_NETWORK) checkNetwork()
                 val waiting = verdict != Verdict.FINE
+                if (waiting) witness.reset()
                 if (waiting != ProtectionStatus.observed.value.waitingForNetwork) {
                     report { it.copy(waitingForNetwork = waiting) }
                 }
