@@ -272,4 +272,33 @@
     <string name="habits_channel">Commitment reminder</string>
     <string name="habits_notification_title">How did today go?</string>
     <string name="habits_notification_body">Note it in a moment, whatever the answer.</string>
+
+    <!-- App reminders -->
+    <string name="reminders_title">App reminders</string>
+    <string name="reminders_home_body">A calm reminder when you have spent the time you chose in an app.</string>
+    <string name="reminders_open">Open app reminders</string>
+    <string name="reminders_intro">You choose the apps and the times. At most one reminder a day for each app, and nothing is ever blocked. Never for calls, messages, settings or FOCUS GUARD.</string>
+    <string name="reminders_switch">Reminders on</string>
+    <string name="reminders_access_body">To measure the time spent in the apps you choose, FOCUS GUARD needs “usage access”. It reads which app is open and for how long, on this phone only. It never reads the screen, and keeps no history of your use. You can remove it at any time.</string>
+    <string name="reminders_access_open">Grant usage access</string>
+    <string name="reminders_ask_notifications">Reminders are notifications, and a notification also shows that FOCUS GUARD is watching. Without them, you will not see the reminders.</string>
+    <string name="reminders_restart">After your phone restarts, reminders come back the next time you open FOCUS GUARD. Some phones stop apps in the background: a reminder may then be missed.</string>
+    <string name="reminders_add">Add an app</string>
+    <string name="reminders_rule_after">Remind me after %s a day</string>
+    <string name="reminders_rule_hours">Only between %1$s and %2$s</string>
+    <string name="reminders_used_today">Today: %s</string>
+    <string name="reminders_less">Less</string>
+    <string name="reminders_more">More</string>
+    <string name="reminders_only_hours">Only at some hours</string>
+    <string name="reminders_from">From %s</string>
+    <string name="reminders_to">To %s</string>
+    <string name="reminders_watch_channel">Watching for your reminders</string>
+    <string name="reminders_watch_title">App reminders are on</string>
+    <string name="reminders_watch_body">Tap to change or turn them off.</string>
+    <string name="reminders_reminder_channel">App reminders</string>
+    <string name="reminders_reminder_title">A gentle reminder about %s</string>
+    <plurals name="reminders_reminder_body">
+        <item quantity="one">%d minute today. Is it still what you want to do?</item>
+        <item quantity="other">%d minutes today. Is it still what you want to do?</item>
+    </plurals>
 </resources>

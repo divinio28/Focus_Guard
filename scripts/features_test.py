@@ -23,6 +23,12 @@ from smoke_test import SmokeError, adb, app_text, tap, wait_for
 BLOCKED = "neverssl.com"
 NOTE = "calm"
 COMMITMENT = "walk"
+# Names of an app and its package: the first one installed is used.
+REMINDED_APPS = (
+    ("Chrome", "com.android.chrome"),
+    ("Clock", "com.google.android.deskclock"),
+    ("Clock", "com.android.deskclock"),
+)
 # The shortest session the app offers, and time for Android to ring.
 SESSION_WAIT_SECONDS = 180
 
@@ -139,6 +145,73 @@ def check_commitments(package, screenshot):
     print("ok: a commitment is added, answered and removed")
 
 
+def notifications():
+    return adb("shell", "dumpsys notification --noredact 2>&1; true")
+
+
+def wait_until(condition, seconds, failure):
+    deadline = time.monotonic() + seconds
+    while not condition():
+        if time.monotonic() > deadline:
+            raise SmokeError(failure)
+        time.sleep(3)
+
+
+def check_reminders(package, screenshot):
+    """A reminder due at once, for an app every test image has."""
+    installed = adb("shell", "pm", "list", "packages").split()
+    label, other = next(
+        (label, name) for label, name in REMINDED_APPS if f"package:{name}" in installed
+    )
+    adb("shell", "appops", "set", package, "GET_USAGE_STATS", "allow")
+
+    def open_reminders():
+        tap(app_text("nav_home"))
+        scroll_to(app_text("reminders_open"))
+        tap(app_text("reminders_open"))
+        wait_for(app_text("habits_close"))
+
+    open_reminders()
+    tap(app_text("reminders_switch"))
+    scroll_to(app_text("reminders_add"))
+    tap(app_text("reminders_add"))
+    scroll_in_list(label)
+    tap(label)
+    for _ in range(2):  # From 30 minutes down to none.
+        tap(app_text("reminders_less"))
+    tap(app_text("habits_save"))
+    time.sleep(2)
+    screenshot("reminders")
+    watching = app_text("reminders_watch_title")
+    wait_until(lambda: watching in notifications(), 60, "no notification says FOCUS GUARD watches")
+
+    title = app_text("reminders_reminder_title").replace("%s", label)
+    adb("shell", "monkey", "-p", other, "-c", "android.intent.category.LAUNCHER", "1")
+    wait_until(lambda: title in notifications(), 90, f"no reminder about {label}")
+    print("ok: a reminder is given for the chosen app, and the watch is visible")
+
+    open_app(package)
+    wait_for(app_text("habits_close"))
+    scroll_to(app_text("reminders_switch"), down=False)
+    tap(app_text("reminders_switch"))
+    wait_until(lambda: watching not in notifications(), 30, "the watch goes on when turned off")
+    tap(app_text("habits_close"))
+    wait_for(app_text("sos_button"))
+    print("ok: turned off, the watch stops")
+
+
+def scroll_in_list(text):
+    """Swipes inside the window that lists the apps, which is shorter than the screen."""
+    for _ in range(20):
+        if shown(text):
+            return
+        width, height = map(int, adb("shell", "wm", "size").split()[-1].split("x"))
+        x = str(width // 2)
+        adb("shell", "input", "swipe", x, str(height * 60 // 100), x, str(height * 45 // 100), "300")
+        time.sleep(1)
+    raise SmokeError(f"'{text}' is not in the list")
+
+
 def check_large_landscape(screenshot):
     """The largest text of Android 8 to 13 is 1.3; 2.0 is the one of Android 14."""
     adb("shell", "settings", "put", "system", "font_scale", "2.0")
@@ -206,6 +279,7 @@ def run(apk, evidence, package):
 
     check_sos(package, screenshot)
     check_commitments(package, screenshot)
+    check_reminders(package, screenshot)
     check_large_landscape(screenshot)
     check_session_and_history(package)
 

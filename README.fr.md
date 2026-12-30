@@ -36,7 +36,7 @@ Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et
 | Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, pas encore testé sur un vrai téléphone |
 | État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
 | Engagements : bilan du jour, 7 et 30 jours, rappel facultatif, sans série | Écrit, pas encore testé sur un vrai téléphone |
-| Règles d'usage | Non reliées à l'application |
+| Rappels d'usage : temps par application, heures choisies, un rappel calme par jour | Écrit, pas encore testé sur un vrai téléphone |
 | SOS : pause avec respiration guidée, messages, idées, notes facultatives gardées sur l'appareil | Écrit, pas encore testé sur un vrai téléphone |
 
 **Aucun filtre de sites n'est complet.**
@@ -65,6 +65,7 @@ Voir la [feuille de route](docs/roadmap/roadmap.md) (en anglais) pour la suite.
 | --- | --- |
 | Notifications (Android 13 et plus) | Pour signaler la fin d'une session, ou l'arrêt de la protection. Demandée à la première session ou activation ; l'application fonctionne sans |
 | Alarmes exactes (Android 12 et plus) | Pour la signaler à l'heure. Accordée par Android ; sur Android 12, vous pouvez la retirer |
+| Accès aux données d'utilisation, donné dans les réglages d'Android | Rappels d'usage seulement, si vous les activez : le temps passé dans les applications choisies |
 | Internet et état du réseau | Protection seulement : transmettre les demandes d'adresses que vous n'avez pas bloquées aux serveurs DNS habituels de votre réseau |
 | Lancement au démarrage | Seulement pour reprendre la protection laissée active, et mettre en pause une session en cours |
 | Service au premier plan | Garder le filtre en marche, avec une notification visible |

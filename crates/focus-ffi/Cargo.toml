@@ -23,6 +23,7 @@ focus-analytics.workspace = true
 focus-core.workspace = true
 focus-habits.workspace = true
 focus-protection.workspace = true
+focus-rules.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

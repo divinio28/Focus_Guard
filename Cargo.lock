@@ -366,6 +366,7 @@ dependencies = [
  "focus-core",
  "focus-habits",
  "focus-protection",
+ "focus-rules",
  "serde",
  "serde_json",
  "thiserror",

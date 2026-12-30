@@ -15,6 +15,7 @@ import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.protection.recoverProtection
 import org.focusguard.app.ui.FocusGuardApp
 import org.focusguard.app.ui.theme.FocusGuardTheme
+import org.focusguard.app.usage.syncUsageWatch
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
         recoverProtection(this)
         // The reminder is not set again at the start of the phone: this is where it comes back.
         scheduleHabitReminder(this)
+        syncUsageWatch(this)
         // Anything may have changed in Android's settings or in another app meanwhile.
         ProtectionStatus.report { it }
     }

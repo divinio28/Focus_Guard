@@ -9,6 +9,7 @@
 | SOS notes, only those you choose to keep: their text and date | The same private database | You erase one or all of them in SOS, or the app is uninstalled or its data is cleared |
 | Commitments: their words, and for each day answered, kept or hard moment | The same private database | You remove a commitment, or the app is uninstalled or its data is cleared |
 | Whether the daily reminder is on, and its time | The app's private preferences | You change it, or the app is uninstalled or its data is cleared |
+| App reminders: for each chosen app, its identifier, the duration and hours, and the last day a reminder was given | The same private database | You remove the rule, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
 | Whether Android took the VPN away, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
 | The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
@@ -44,6 +45,17 @@ These say that a session has ended. `POST_NOTIFICATIONS` also serves to warn tha
 | `SCHEDULE_EXACT_ALARM` | The same on Android 12 | Granted by default, can be removed in Android's settings. The alert may then be late |
 
 Google Play only accepts `USE_EXACT_ALARM` from apps whose core function needs it, such as timers. If it refuses, the app will have to ask for `SCHEDULE_EXACT_ALARM` on every version.
+
+## App reminders
+
+Only if you turn them on. Android's usage access, which you grant in Android's settings and can remove at any time, tells which app is open and since when. FOCUS GUARD adds up today's time when it looks, and keeps none of it: no history of your use is stored, logged or sent. The names of your apps are only shown on your screen and in your own reminders.
+
+| Permission | Why | When |
+| --- | --- | --- |
+| `PACKAGE_USAGE_STATS` (usage access) | Measure the time spent in the apps you chose | Explained, then granted by you in Android's settings |
+| `FOREGROUND_SERVICE_SPECIAL_USE` | Watch while the reminders are on, with a visible notification (Android 14 and later) | Granted at installation; used only with the reminders on |
+
+Google Play reviews the reason given for a `specialUse` service.
 
 ## Rules for future features
 

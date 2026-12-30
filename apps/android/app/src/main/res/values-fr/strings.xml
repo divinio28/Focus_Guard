@@ -271,4 +271,33 @@
     <string name="habits_channel">Rappel des engagements</string>
     <string name="habits_notification_title">Comment s\'est passée la journée\u00A0?</string>
     <string name="habits_notification_body">Notez-le en un instant, quelle que soit la réponse.</string>
+
+    <!-- App reminders -->
+    <string name="reminders_title">Rappels d\'usage</string>
+    <string name="reminders_home_body">Un rappel calme quand vous avez passé dans une application le temps que vous aviez choisi.</string>
+    <string name="reminders_open">Ouvrir les rappels d\'usage</string>
+    <string name="reminders_intro">Vous choisissez les applications et les moments. Au plus un rappel par jour et par application, et rien n\'est jamais bloqué. Jamais pour les appels, les SMS, les réglages ou FOCUS GUARD.</string>
+    <string name="reminders_switch">Rappels activés</string>
+    <string name="reminders_access_body">Pour mesurer le temps passé dans les applications choisies, FOCUS GUARD a besoin de «\u00A0l\'accès aux données d\'utilisation\u00A0». Il lit quelle application est ouverte et combien de temps, sur ce téléphone uniquement. Il ne lit jamais l\'écran et ne garde aucun historique de votre usage. Vous pouvez le retirer à tout moment.</string>
+    <string name="reminders_access_open">Donner l\'accès</string>
+    <string name="reminders_ask_notifications">Les rappels sont des notifications, et une notification montre aussi que FOCUS GUARD observe. Sans elles, vous ne verrez pas les rappels.</string>
+    <string name="reminders_restart">Après un redémarrage du téléphone, les rappels reviennent à la prochaine ouverture de FOCUS GUARD. Certains téléphones arrêtent les applications en arrière-plan\u00A0: un rappel peut alors manquer.</string>
+    <string name="reminders_add">Ajouter une application</string>
+    <string name="reminders_rule_after">Me rappeler après %s par jour</string>
+    <string name="reminders_rule_hours">Seulement entre %1$s et %2$s</string>
+    <string name="reminders_used_today">Aujourd\'hui\u00A0: %s</string>
+    <string name="reminders_less">Moins</string>
+    <string name="reminders_more">Plus</string>
+    <string name="reminders_only_hours">Seulement à certaines heures</string>
+    <string name="reminders_from">De %s</string>
+    <string name="reminders_to">À %s</string>
+    <string name="reminders_watch_channel">Observation pour vos rappels</string>
+    <string name="reminders_watch_title">Les rappels d\'usage sont activés</string>
+    <string name="reminders_watch_body">Touchez pour les modifier ou les désactiver.</string>
+    <string name="reminders_reminder_channel">Rappels d\'usage</string>
+    <string name="reminders_reminder_title">Un petit rappel à propos de %s</string>
+    <plurals name="reminders_reminder_body">
+        <item quantity="one">%d minute aujourd\'hui. Est-ce encore ce que vous voulez faire\u00A0?</item>
+        <item quantity="other">%d minutes aujourd\'hui. Est-ce encore ce que vous voulez faire\u00A0?</item>
+    </plurals>
 </resources>

@@ -4,7 +4,11 @@
 //! the user gave to the rules that match. It is not a prediction, and it says
 //! nothing about what a person feels or is tempted to do.
 
+mod foreground;
+
 use std::collections::BTreeMap;
+
+pub use foreground::{Change, Foreground, foreground};
 
 use focus_core::AppId;
 use thiserror::Error;
@@ -85,6 +89,12 @@ impl UsageRule {
             limit_ms,
             weight,
         })
+    }
+
+    /// Whether this rule alone calls for a reminder now, after `used_ms` in its application today.
+    pub fn is_due(&self, minute_of_day: u16, used_ms: u64) -> bool {
+        let usage = BTreeMap::from([(self.app.clone(), used_ms)]);
+        minute_of_day < MINUTES_PER_DAY && self.matches(minute_of_day, &usage)
     }
 
     fn matches(&self, minute: u16, usage: &BTreeMap<AppId, u64>) -> bool {

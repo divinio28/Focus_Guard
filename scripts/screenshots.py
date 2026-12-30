@@ -23,6 +23,8 @@ FOLDERS = {"en": "values", "fr": "values-fr"}
 LOCALES = {"en": "en-US", "fr": "fr-FR"}
 SHORT_SESSIONS = 2
 SHOWN_MINUTES = 25
+# The application id being shown, set for each language.
+PACKAGE_NAME = []
 
 
 def words(name, language):
@@ -186,6 +188,21 @@ def take_all(language):
     tap(words("habits_close", language))
     top()
 
+    adb("shell", "appops", "set", PACKAGE_NAME[0], "GET_USAGE_STATS", "allow")
+    reach(words("reminders_open", language))
+    tap(words("reminders_open", language))
+    tap(words("reminders_switch", language))
+    reach(words("reminders_add", language))
+    tap(words("reminders_add", language))
+    reach("Chrome")
+    tap("Chrome")
+    tap(words("habits_save", language))
+    top()
+    shot("reminders", language)
+    tap(words("reminders_switch", language))
+    tap(words("habits_close", language))
+    top()
+
     page("nav_focus", language)
     tap(words("focus_end", language))
     time.sleep(2)
@@ -214,6 +231,7 @@ def take_all(language):
 
 
 def one_language(apk, package, language):
+    PACKAGE_NAME[:] = [package]
     """A fresh install each time, so that the first screens show again."""
     subprocess.run(["adb", "uninstall", package], capture_output=True, timeout=180)
     adb("install", apk)

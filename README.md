@@ -36,7 +36,7 @@ Start a session from “Focus”, follow your time in “Progress”, and turn o
 | Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
 | Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
 | Commitments: daily answer, 7 and 30 days, optional reminder, no streaks | Written, not yet tested on a real phone |
-| Usage rules | Not connected to the app |
+| App reminders: time spent per app, chosen hours, one calm reminder a day | Written, not yet tested on a real phone |
 | SOS: guided breathing pause, messages, ideas, optional notes kept on the device | Written, not yet tested on a real phone |
 
 **No site filter is complete.**
@@ -65,6 +65,7 @@ See the [roadmap](docs/roadmap/roadmap.md) for what comes next.
 | --- | --- |
 | Notifications (Android 13 and later) | To say that a session has ended, or that protection stopped. Asked at the first session or activation; the app works without it |
 | Exact alarms (Android 12 and later) | To say it on time. Granted by Android; on Android 12 you can remove it |
+| Usage access, granted in Android's settings | App reminders only, if you turn them on: how long the apps you chose are used |
 | Internet and network state | Protection only: to pass the lookups you haven't blocked to your network's usual DNS servers |
 | Start at boot | Only to take up protection you had left on, and to pause a session that was running |
 | Foreground service | To keep the filter running, with a visible notification |

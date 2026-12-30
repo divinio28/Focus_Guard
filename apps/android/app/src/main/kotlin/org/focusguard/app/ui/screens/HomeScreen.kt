@@ -57,6 +57,7 @@ fun HomeScreen(
     onSos: () -> Unit,
     commitments: List<Commitment>?,
     onOpenHabits: () -> Unit,
+    onOpenApps: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val date =
@@ -72,6 +73,7 @@ fun HomeScreen(
                 sessions?.let { TodayCard(it, today, goalMinutes) }
                 commitments?.let { HabitsCard(it, today, onOpenHabits) }
                 ProtectionCard(onOpenProtection)
+                AppsCard(onOpenApps)
             }
         }
         // Outside the scrolling page: it is there however far one has read.
@@ -95,6 +97,15 @@ private fun HabitsCard(commitments: List<Commitment>, today: Int, onOpen: () -> 
             },
         )
         SecondaryButton(stringResource(R.string.habits_open), onOpen)
+    }
+}
+
+@Composable
+private fun AppsCard(onOpen: () -> Unit) {
+    FocusCard {
+        Heading(stringResource(R.string.reminders_title), MaterialTheme.typography.titleMedium)
+        MutedText(stringResource(R.string.reminders_home_body))
+        SecondaryButton(stringResource(R.string.reminders_open), onOpen)
     }
 }
 

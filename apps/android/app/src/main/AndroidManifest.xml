@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Add a permission only together with the feature that needs it. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- To say that a session has ended. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -18,10 +19,26 @@
     <!-- Protection: take it up again after the phone starts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- To know which app is the dialer. -->
+    <!-- Reminders about apps: the time spent in them, granted by the user in Android's
+         settings, and a watch that runs with a visible notification. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- To know which app is the dialer, and to let the user choose among the apps with an
+         icon, without those for calls, messages and settings. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
 
@@ -73,6 +90,16 @@
             android:name=".protection.ProtectionCheckJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Runs only while the user keeps the reminders on. -->
+        <service
+            android:name=".usage.UsageWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Reminders the user chose about the time spent in chosen apps" />
+        </service>
 
         <receiver
             android:name=".notifications.HabitReminderReceiver"

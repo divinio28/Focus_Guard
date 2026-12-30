@@ -70,8 +70,14 @@ interface SosNoteDao {
 /** Raise the version with a migration, never by destroying the user's history. */
 @Database(
     entities =
-        [SessionRecord::class, SosNote::class, CommitmentRecord::class, CheckInRecord::class],
-    version = 3,
+        [
+            SessionRecord::class,
+            SosNote::class,
+            CommitmentRecord::class,
+            CheckInRecord::class,
+            UsageRuleRecord::class,
+        ],
+    version = 4,
 )
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun sessions(): SessionDao
@@ -79,6 +85,8 @@ abstract class HistoryDatabase : RoomDatabase() {
     abstract fun sosNotes(): SosNoteDao
 
     abstract fun commitments(): CommitmentDao
+
+    abstract fun usageRules(): UsageRuleDao
 
     companion object {
         const val NAME = "history.db"
@@ -112,6 +120,19 @@ abstract class HistoryDatabase : RoomDatabase() {
                 }
             }
 
+        /** Adds the reminders about apps. Nothing else is touched. */
+        val FROM_3_TO_4 =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS `usage_rules` " +
+                            "(`packageName` TEXT NOT NULL, `limitMinutes` INTEGER NOT NULL, " +
+                            "`fromMinute` INTEGER, `toMinute` INTEGER, " +
+                            "`remindedDay` INTEGER NOT NULL, PRIMARY KEY(`packageName`))",
+                    )
+                }
+            }
+
         /** Writes outlive the screen that asked for them. */
         val writes = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -126,7 +147,7 @@ abstract class HistoryDatabase : RoomDatabase() {
                                 HistoryDatabase::class.java,
                                 NAME,
                             )
-                            .addMigrations(FROM_1_TO_2, FROM_2_TO_3)
+                            .addMigrations(FROM_1_TO_2, FROM_2_TO_3, FROM_3_TO_4)
                             .build()
                             .also { instance = it }
                 }

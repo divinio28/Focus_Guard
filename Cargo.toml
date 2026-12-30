@@ -13,6 +13,7 @@ focus-analytics = { path = "crates/focus-analytics" }
 focus-core = { path = "crates/focus-core" }
 focus-habits = { path = "crates/focus-habits" }
 focus-protection = { path = "crates/focus-protection" }
+focus-rules = { path = "crates/focus-rules" }
 proptest = "1.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

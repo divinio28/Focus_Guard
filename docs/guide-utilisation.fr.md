@@ -66,6 +66,16 @@ L'écran montre les 7 et 30 derniers jours : le nombre de jours tenus parmi ceux
 
 Le **rappel quotidien** reste désactivé tant que vous ne l'activez pas. Il envoie une notification calme par jour, seulement si quelque chose n'est pas encore noté. Il peut avoir quelques minutes de retard. Après un redémarrage du téléphone, il revient à la prochaine ouverture de FOCUS GUARD.
 
+## Rappels d'usage
+
+Sur l'accueil, touchez **Ouvrir les rappels d'usage**. Activez **Rappels activés** : l'application explique pourquoi elle a besoin de l'accès aux données d'utilisation, puis **Donner l'accès** ouvre les réglages d'Android, où vous autorisez FOCUS GUARD. Touchez **Ajouter une application**, choisissez la durée par jour et, si vous voulez, les heures.
+
+<img src="images/fr/reminders.png" width="270" alt="Rappels d'usage activés, avec une règle pour une application">
+
+Vous recevez au plus un rappel calme par jour et par application, pendant qu'elle est ouverte. Rien n'est bloqué. Les appels, les SMS, les réglages et FOCUS GUARD ne sont jamais concernés. Une notification reste affichée pendant l'observation. Désactivez l'interrupteur pour l'arrêter.
+
+Après un redémarrage du téléphone, les rappels reviennent à la prochaine ouverture de FOCUS GUARD. Sur certains téléphones, comme les Xiaomi, réglez l'économiseur de batterie de FOCUS GUARD sur « Aucune restriction », sinon des rappels peuvent manquer.
+
 ## Activer la protection
 
 La protection refuse les adresses des sites que vous listez.

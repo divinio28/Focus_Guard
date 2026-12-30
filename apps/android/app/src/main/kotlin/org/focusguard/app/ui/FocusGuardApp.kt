@@ -43,6 +43,7 @@ import org.focusguard.app.language.AppLanguage
 import org.focusguard.app.ui.components.NotificationPrompt
 import org.focusguard.app.ui.components.shouldAskForNotifications
 import org.focusguard.app.ui.components.rememberToday
+import org.focusguard.app.ui.screens.AppsScreen
 import org.focusguard.app.ui.screens.FocusScreen
 import org.focusguard.app.ui.screens.HabitsScreen
 import org.focusguard.app.ui.screens.HomeScreen
@@ -131,6 +132,12 @@ fun FocusGuardApp(
         return
     }
 
+    var onApps by rememberSaveable { mutableStateOf(false) }
+    if (onApps) {
+        AppsScreen(onClose = { onApps = false })
+        return
+    }
+
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
@@ -147,6 +154,7 @@ fun FocusGuardApp(
                         onSos = { pausing = true },
                         commitments = commitments,
                         onOpenHabits = { onHabits = true },
+                        onOpenApps = { onApps = true },
                     )
                 Tab.PROTECTION -> ProtectionScreen()
                 Tab.FOCUS ->

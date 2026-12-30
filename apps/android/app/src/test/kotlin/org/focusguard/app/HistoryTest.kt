@@ -73,16 +73,33 @@ class HistoryTest {
         migrations
             .runMigrationsAndValidate(
                 name,
-                3,
+                4,
                 true,
                 HistoryDatabase.FROM_1_TO_2,
                 HistoryDatabase.FROM_2_TO_3,
+                HistoryDatabase.FROM_3_TO_4,
             )
             .close()
         val database =
             Room.databaseBuilder(context, HistoryDatabase::class.java, name).build()
         assertEquals(listOf(record("a", 60_000)), database.sessions().observeAll().first())
         assertEquals(emptyList<Any>(), database.sosNotes().observeAll().first())
+        database.close()
+    }
+
+    @Test
+    fun `the commitments of version 3 are kept when the app reminders are added`() = runBlocking {
+        val name = context.getDatabasePath("migration-3-test.db").path
+        migrations.createDatabase(name, 3).use {
+            it.execSQL("INSERT INTO commitments (title, createdAtMs) VALUES ('Walk', 1)")
+            it.execSQL("INSERT INTO check_ins (commitmentId, day, kept) VALUES (1, 20000, 1)")
+        }
+        migrations.runMigrationsAndValidate(name, 4, true, HistoryDatabase.FROM_3_TO_4).close()
+        val database = Room.databaseBuilder(context, HistoryDatabase::class.java, name).build()
+        val commitments = database.commitments()
+        assertEquals(listOf("Walk"), commitments.observeAll().first().map { it.title })
+        assertEquals(1, commitments.observeCheckIns().first().size)
+        assertEquals(emptyList<Any>(), database.usageRules().all())
         database.close()
     }
 
@@ -96,7 +113,15 @@ class HistoryTest {
             )
             it.execSQL("INSERT INTO sos_notes (createdAtMs, text) VALUES (5, 'tired')")
         }
-        migrations.runMigrationsAndValidate(name, 3, true, HistoryDatabase.FROM_2_TO_3).close()
+        migrations
+            .runMigrationsAndValidate(
+                name,
+                4,
+                true,
+                HistoryDatabase.FROM_2_TO_3,
+                HistoryDatabase.FROM_3_TO_4,
+            )
+            .close()
         val database = Room.databaseBuilder(context, HistoryDatabase::class.java, name).build()
         assertEquals(listOf(record("a", 60_000)), database.sessions().observeAll().first())
         assertEquals(listOf("tired"), database.sosNotes().observeAll().first().map { it.text })

@@ -42,8 +42,8 @@ The owner installed the debug APK built from `main` on their phone and reports t
 
 ## 5. Usage awareness
 
-- [ ] Usage access, explained before it is requested
-- [ ] User-defined rules and reminders (`focus-rules`)
+- [x] Usage access, explained before it is requested
+- [x] User-defined rules and reminders (`focus-rules`)
 - [ ] Network cut for chosen apps (from Android 10). **Put off:** written, but not in the app. In two emulator runs, the relay it needs stopped answering and cut the whole device off the Internet, without falling back on its own. Offered again only once the cause is proven, a test fails without the fix, and 200 cycles pass on each Android version.
 - [ ] Test protection on a real phone. **Required before any beta.**
 

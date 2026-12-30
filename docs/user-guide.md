@@ -66,6 +66,16 @@ The screen shows the last 7 and 30 days: how many were kept out of those you not
 
 **Daily reminder** is off until you turn it on. It sends one calm notification a day, only if something is not noted yet. It may be a few minutes late. After your phone restarts, it comes back the next time you open FOCUS GUARD.
 
+## App reminders
+
+On the home screen, tap **Open app reminders**. Turn **Reminders on**: the app explains why it needs usage access, then **Grant usage access** opens Android's settings, where you allow FOCUS GUARD. Tap **Add an app**, choose how long a day, and if you like, between which hours.
+
+<img src="images/en/reminders.png" width="270" alt="App reminders turned on, with a rule for one app">
+
+You get one calm reminder a day for each app, while it is open. Nothing is blocked. Calls, messages, settings and FOCUS GUARD are never concerned. A notification stays while the app watches. Turn the switch off to stop.
+
+After your phone restarts, reminders come back the next time you open FOCUS GUARD. On some phones, such as Xiaomi, set the battery saver of FOCUS GUARD to “No restrictions”, or reminders may be missed.
+
 ## Turn protection on
 
 Protection refuses the addresses of the sites you list.

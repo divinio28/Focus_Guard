@@ -7,6 +7,7 @@
 
 mod filter;
 mod relay;
+mod usage;
 
 pub use filter::{
     CompiledList, DnsFilter, FilterAddresses, FilterOutput, Protection, ProtectionObservation,
@@ -17,6 +18,7 @@ use focus_core as core;
 use focus_habits as habits;
 pub use relay::{PacketRelay, RelayHost, start_relay};
 use serde::{Deserialize, Serialize};
+pub use usage::{AppTime, UsageChange, UsageKind, UsageToday, reminder_due, usage_today};
 
 uniffi::setup_scaffolding!();
 
