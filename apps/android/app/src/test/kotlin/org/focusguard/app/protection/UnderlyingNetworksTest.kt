@@ -62,6 +62,41 @@ class UnderlyingNetworksTest {
 
     private fun servers() = networks.best()?.second?.dnsServers.orEmpty()
 
+    /** What the service does on each check, until the verdict or three checks. */
+    private fun verdict(): Verdict {
+        val watchdog = Watchdog(UpstreamHealth())
+        return (0..2).map { watchdog.judge(true, true, it * 4_000L, networks.lacksServers()) }
+            .last()
+    }
+
+    @Test
+    fun `a network with no DNS server gets the VPN removed`() {
+        properties.setDnsServers(emptyList())
+        connect()
+        networks.start()
+
+        assertEquals(Verdict.REMOVE_NO_SERVERS, verdict())
+    }
+
+    @Test
+    fun `a network Android says nothing about gets the VPN removed`() {
+        connect()
+        android.setNetworkCapabilities(wifi, null)
+        properties.interfaceName = "wlan0"
+        networks.start()
+
+        assertEquals(Verdict.REMOVE_NO_SERVERS, verdict())
+    }
+
+    @Test
+    fun `with servers, or with no network at all, the VPN stays`() {
+        networks.start()
+        assertEquals(Verdict.FINE, verdict())
+
+        connect()
+        assertEquals(Verdict.FINE, verdict())
+    }
+
     @Test
     fun `a network with no capabilities for a moment is not forgotten`() {
         connect()

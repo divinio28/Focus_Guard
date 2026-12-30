@@ -436,8 +436,8 @@ class ProtectionVpnService : VpnService() {
                 if (tunnel !== current) return@post
                 val now = System.nanoTime() / 1_000_000
                 val servers = networks.servers().size
-                val noServers = servers == 0 && networks.seenByAndroid()
-                val verdict = watchdog.judge(answered, networks.works(), now, noServers)
+                val verdict =
+                    watchdog.judge(answered, networks.works(), now, networks.lacksServers())
                 if (verdict == Verdict.REMOVE || verdict == Verdict.REMOVE_NO_SERVERS) {
                     remove(
                         if (verdict == Verdict.REMOVE) {

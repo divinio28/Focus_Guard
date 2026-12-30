@@ -137,6 +137,9 @@ class UnderlyingNetworks(context: Context, private val onChange: () -> Unit = {}
                     manager.getLinkProperties(network)?.interfaceName?.startsWith("tun") == false)
         }
 
+    /** There is a network, and no DNS server to pass lookups to: the filter is in the way. */
+    fun lacksServers(): Boolean = servers().isEmpty() && seenByAndroid()
+
     /**
      * The network Android would use: a validated one first, then by cost. The list is read again
      * whenever it gives nothing, so that no missed announcement lasts.
