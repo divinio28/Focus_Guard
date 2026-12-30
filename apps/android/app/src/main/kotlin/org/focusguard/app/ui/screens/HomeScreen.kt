@@ -27,6 +27,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.focusguard.app.R
+import org.focusguard.app.history.Commitment
 import org.focusguard.app.focus.FocusState
 import org.focusguard.app.focus.minutesDone
 import org.focusguard.app.focus.minutesLeft
@@ -54,6 +55,8 @@ fun HomeScreen(
     onOpenFocus: () -> Unit,
     onOpenProtection: () -> Unit,
     onSos: () -> Unit,
+    commitments: List<Commitment>?,
+    onOpenHabits: () -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val date =
@@ -67,11 +70,31 @@ fun HomeScreen(
                 Heading(stringResource(R.string.home_tagline))
                 SessionCard(state, onOpenFocus)
                 sessions?.let { TodayCard(it, today, goalMinutes) }
+                commitments?.let { HabitsCard(it, today, onOpenHabits) }
                 ProtectionCard(onOpenProtection)
             }
         }
         // Outside the scrolling page: it is there however far one has read.
         SosButton(onSos)
+    }
+}
+
+@Composable
+private fun HabitsCard(commitments: List<Commitment>, today: Int, onOpen: () -> Unit) {
+    FocusCard {
+        Heading(stringResource(R.string.habits_title), MaterialTheme.typography.titleMedium)
+        MutedText(
+            if (commitments.isEmpty()) {
+                stringResource(R.string.habits_home_empty)
+            } else {
+                stringResource(
+                    R.string.habits_home_noted,
+                    commitments.count { it.answerOn(today) != null },
+                    commitments.size,
+                )
+            },
+        )
+        SecondaryButton(stringResource(R.string.habits_open), onOpen)
     }
 }
 

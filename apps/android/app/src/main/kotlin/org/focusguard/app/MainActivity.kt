@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import org.focusguard.app.language.LanguageStore
 import org.focusguard.app.language.localeOverride
+import org.focusguard.app.notifications.scheduleHabitReminder
 import org.focusguard.app.protection.ProtectionStatus
 import org.focusguard.app.protection.recoverProtection
 import org.focusguard.app.ui.FocusGuardApp
@@ -25,6 +26,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         recoverProtection(this)
+        // The reminder is not set again at the start of the phone: this is where it comes back.
+        scheduleHabitReminder(this)
         // Anything may have changed in Android's settings or in another app meanwhile.
         ProtectionStatus.report { it }
     }

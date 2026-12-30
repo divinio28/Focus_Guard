@@ -37,12 +37,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import org.focusguard.app.R
 import org.focusguard.app.focus.FocusViewModel
+import org.focusguard.app.history.CommitmentsViewModel
 import org.focusguard.app.history.HistoryViewModel
 import org.focusguard.app.language.AppLanguage
 import org.focusguard.app.ui.components.NotificationPrompt
 import org.focusguard.app.ui.components.shouldAskForNotifications
 import org.focusguard.app.ui.components.rememberToday
 import org.focusguard.app.ui.screens.FocusScreen
+import org.focusguard.app.ui.screens.HabitsScreen
 import org.focusguard.app.ui.screens.HomeScreen
 import org.focusguard.app.ui.screens.IntroScreen
 import org.focusguard.app.ui.screens.IntroStore
@@ -68,6 +70,7 @@ fun FocusGuardApp(
     onLanguageChange: (AppLanguage) -> Unit,
     viewModel: FocusViewModel = viewModel(),
     history: HistoryViewModel = viewModel(),
+    habits: CommitmentsViewModel = viewModel(),
 ) {
     val controller = viewModel.controller
     val state by controller.state.collectAsStateWithLifecycle()
@@ -77,6 +80,7 @@ fun FocusGuardApp(
     val sessions by history.sessions.collectAsStateWithLifecycle()
     val today = rememberToday()
     val goal by history.goal.collectAsStateWithLifecycle()
+    val commitments by habits.commitments.collectAsStateWithLifecycle()
 
     // Refresh only while a session runs and the app is visible.
     val running = state.snapshot?.phase == FocusPhase.RUNNING
@@ -121,6 +125,12 @@ fun FocusGuardApp(
         return
     }
 
+    var onHabits by rememberSaveable { mutableStateOf(false) }
+    if (onHabits) {
+        HabitsScreen(today = today, onClose = { onHabits = false })
+        return
+    }
+
     Scaffold(
         bottomBar = { BottomBar(selected = tab, onSelect = { tab = it }) },
     ) { padding ->
@@ -135,6 +145,8 @@ fun FocusGuardApp(
                         onOpenFocus = { tab = Tab.FOCUS },
                         onOpenProtection = { tab = Tab.PROTECTION },
                         onSos = { pausing = true },
+                        commitments = commitments,
+                        onOpenHabits = { onHabits = true },
                     )
                 Tab.PROTECTION -> ProtectionScreen()
                 Tab.FOCUS ->

@@ -11,6 +11,7 @@ publish = false
 [workspace.dependencies]
 focus-analytics = { path = "crates/focus-analytics" }
 focus-core = { path = "crates/focus-core" }
+focus-habits = { path = "crates/focus-habits" }
 focus-protection = { path = "crates/focus-protection" }
 proptest = "1.12"
 serde = { version = "1", features = ["derive"] }
