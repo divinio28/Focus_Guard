@@ -80,9 +80,11 @@ def scroll_to(text, down=True):
     raise SmokeError(f"could not scroll to '{text}'")
 
 
-def type_text(text):
-    """Types into the focused field, and again if a slow emulator dropped a letter."""
+def type_text(field, text):
+    """Types into a field, and again if a slow emulator dropped the tap or a letter."""
     for _ in range(3):
+        # A dropped tap leaves the field without the focus: each try taps it again.
+        tap(field)
         adb("shell", "input", "text", text)
         time.sleep(1)
         if shown(text):
@@ -94,8 +96,7 @@ def type_text(text):
 
 def add_site(field, button, site):
     scroll_to(app_text(button))
-    tap(app_text(field))
-    type_text(site)
+    type_text(app_text(field), site)
     close_keyboard()
     tap(app_text(button))
     # The running filter takes the new list a moment later, and Android would keep for
