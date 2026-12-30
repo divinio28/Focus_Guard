@@ -22,11 +22,14 @@ class FakeDevice:
         asks_notifications=True,
         not_responding=None,
         system_log="",
+        reports="",
     ):
         t = app_text
         french = "french" if french_works else "settings"
         self.crash = crash
         self.system_log = system_log
+        self.reports = reports  # What Android keeps about crashes and stalls.
+        self.installed = False
         self.screen = None
         self.not_responding = not_responding  # Title of a window covering the app.
         self.calls = []
@@ -63,6 +66,10 @@ class FakeDevice:
         if args[:3] == ("shell", "input", "tap") and self.not_responding:
             self.not_responding = None
             return ""
+        if args[0] == "install":
+            self.installed = True
+        if args[:3] == ("shell", "dumpsys", "dropbox"):
+            return self.reports if self.installed and args[-1] == "data_app_anr" else ""
         if args[:3] == ("shell", "am", "start"):
             self.screen = "intro"
         elif args[:2] == ("exec-out", "cat"):
@@ -138,6 +145,21 @@ class SmokeTest(unittest.TestCase):
     def test_fails_when_the_log_shows_the_app_stopped_responding(self):
         with self.assertRaisesRegex(SmokeError, "stopped responding"):
             self.run_on(FakeDevice(system_log=f"E ActivityManager: ANR in {smoke_test.PACKAGE}"))
+
+    def test_hides_the_windows_of_stalled_system_apps(self):
+        device = FakeDevice()
+        self.run_on(device)
+        hidden = ("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+        self.assertIn(hidden, device.calls)
+
+    def test_fails_when_a_hidden_window_would_have_named_the_app(self):
+        report = f"2026-01-01 data_app_anr (text)\nProcess: {smoke_test.PACKAGE}\n"
+        with self.assertRaisesRegex(SmokeError, "report"):
+            self.run_on(FakeDevice(reports=report))
+
+    def test_ignores_reports_about_other_apps(self):
+        report = f"2026-01-01 data_app_anr (text)\nProcess: {smoke_test.PACKAGE}.other\n"
+        self.assertEqual(len(self.run_on(FakeDevice(reports=report))), 5)
 
     def test_saves_the_screen_and_the_log_after_a_failure(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -100,6 +100,7 @@ def run(apk, evidence, package):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     sdk = int(shell("getprop ro.build.version.sdk").strip())
     if sdk >= 28:
         shell("settings put global private_dns_mode opportunistic")
@@ -180,6 +181,7 @@ def run(apk, evidence, package):
     open_app(package)
     tap(app_text("nav_focus"))
     wait_for(app_text("focus_paused_after_restart"))
+    smoke_test.check_no_new_faults(package, faults)
 
 
 def main():
