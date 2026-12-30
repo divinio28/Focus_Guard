@@ -12,7 +12,7 @@
 | Translation check | Same strings, placeholders and document sections | `scripts/check_i18n.py` |
 | Script tests | Release checks, APK checks, device test | `scripts/tests` |
 | Protection on emulators | Sites blocked and allowed, strict private DNS, network loss, turning off, restarting. Android 8, 10, 13, 14 and 16. App cutting, which is put off, has its own job that does not block | `scripts/protection_test.py`, `scripts/reboot_test.py`, `scripts/apps_cut_test.py`, CI |
-| Features on emulators | SOS starts, stops, keeps and erases a note, in portrait and in landscape with large text; then blocking, the history and the end-of-session notification still work. Android 8, 10, 13, 14 and 16 | `scripts/features_test.py`, CI |
+| Features on emulators | SOS starts, stops, keeps and erases a note, in portrait and in landscape with large text; a commitment is added, answered, kept after a stop and removed; then blocking, the history and the end-of-session notification still work. Android 8, 10, 13, 14 and 16 | `scripts/features_test.py`, CI |
 | Restart on emulators | Protection left on with and without the agreement, and turned off; a running session paused. An unreachable starting state is inconclusive, not a success | `scripts/reboot_test.py`, CI |
 | Fuzzing, by hand | Lookups and DNS streams, the engine, list files, the packet relay | `crates/focus-protection/fuzz` |
 | Device smoke test | Install, introduction, session, history, language change, on emulators | `scripts/smoke_test.py`, release workflow |

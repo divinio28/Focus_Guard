@@ -8,6 +8,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ### English
 
+- Commitments: note each day as kept or as a hard moment, change it at any time, see the last 7 and 30 days, with no streak to lose. An optional, calm daily reminder.
 - SOS, always on the home screen: a guided breathing pause that starts in one tap, supportive messages, ideas of things to do, a way to start again after a hard moment without blame, and optional notes that stay on the device and can be erased. Without internet; still when Android's animations are off. It is not medical care.
 - Protection: block the sites you list, with exceptions, through a local VPN that only handles requests for site addresses. No server of ours, and nothing is logged.
 - Protection says it is active only after checking that a witness site is refused. It warns you, once, when it stops: another VPN, a failure, strict private DNS, or “Block connections without VPN”.
@@ -26,6 +27,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ### Français
 
+- Engagements : notez chaque jour « tenu » ou « moment difficile », modifiez-le quand vous voulez, suivez les 7 et 30 derniers jours, sans série à perdre. Un rappel quotidien calme, facultatif.
 - SOS, toujours sur l'accueil : une pause avec respiration guidée qui démarre en un geste, des messages de soutien, des idées d'activités, de quoi recommencer après un moment difficile sans reproche, et des notes facultatives qui restent sur l'appareil et s'effacent. Sans Internet ; immobile quand les animations d'Android sont désactivées. Ce n'est pas un soin médical.
 - Protection : bloquer les sites de votre liste, avec des exceptions, grâce à un VPN local qui ne traite que les demandes d'adresses de sites. Aucun serveur à nous, et rien n'est journalisé.
 - La protection ne s'annonce active qu'après avoir vérifié qu'un site témoin est refusé. Elle vous prévient, une fois, quand elle s'arrête : autre VPN, panne, DNS privé strict ou « Bloquer les connexions sans VPN ».

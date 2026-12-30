@@ -35,7 +35,8 @@ Start a session from “Focus”, follow your time in “Progress”, and turn o
 | Blocking the sites you list, with exceptions, through a local VPN | Written, not yet tested on a real phone |
 | Adult-site list (off by default) and import of your own list | Written, not yet tested on a real phone |
 | Checked protection state, warnings when it stops, diagnosis to copy | Written, not yet tested on a real phone |
-| Usage rules, habits | Not connected to the app |
+| Commitments: daily answer, 7 and 30 days, optional reminder, no streaks | Written, not yet tested on a real phone |
+| Usage rules | Not connected to the app |
 | SOS: guided breathing pause, messages, ideas, optional notes kept on the device | Written, not yet tested on a real phone |
 
 **No site filter is complete.**

@@ -69,7 +69,19 @@ impl Commitment {
 
     /// Progress over the `days` days that end with `today`.
     pub fn progress(&self, today: LocalDay, days: u16) -> Progress {
-        let mut progress = Progress {
+        let answers = self.check_ins.iter().map(|(day, answer)| (*day, *answer));
+        Progress::over(answers, today, days)
+    }
+}
+
+impl Progress {
+    /// Progress over the `days` days that end with `today`, from at most one answer a day.
+    pub fn over(
+        answers: impl IntoIterator<Item = (LocalDay, CheckIn)>,
+        today: LocalDay,
+        days: u16,
+    ) -> Self {
+        let mut progress = Self {
             kept: 0,
             recorded: 0,
         };
@@ -77,10 +89,12 @@ impl Commitment {
             return progress;
         }
         let first = today.saturating_sub(i32::from(days) - 1);
-        for check_in in self.check_ins.range(first..=today).map(|(_, value)| value) {
-            progress.recorded += 1;
-            if *check_in == CheckIn::Kept {
-                progress.kept += 1;
+        for (day, answer) in answers {
+            if (first..=today).contains(&day) {
+                progress.recorded += 1;
+                if answer == CheckIn::Kept {
+                    progress.kept += 1;
+                }
             }
         }
         progress

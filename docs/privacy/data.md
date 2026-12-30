@@ -7,6 +7,8 @@
 | Current session: duration, time focused, running or not, start day and time | The app's private preferences | The session is dismissed, or the app is uninstalled or its data is cleared |
 | History: for each finished session, its day, start time, planned and focused time | A database private to the app | You delete it in Progress, or the app is uninstalled or its data is cleared |
 | SOS notes, only those you choose to keep: their text and date | The same private database | You erase one or all of them in SOS, or the app is uninstalled or its data is cleared |
+| Commitments: their words, and for each day answered, kept or hard moment | The same private database | You remove a commitment, or the app is uninstalled or its data is cleared |
+| Whether the daily reminder is on, and its time | The app's private preferences | You change it, or the app is uninstalled or its data is cleared |
 | Chosen language | The app's private preferences | The app is uninstalled or its data is cleared |
 | Whether Android took the VPN away, and the last problem notified | The app's private preferences | The situation changes, or the app is uninstalled or its data is cleared |
 | The sites you block and your exceptions, and whether protection is on | The app's private preferences | You remove them in Protection, or the app is uninstalled or its data is cleared |
@@ -37,7 +39,7 @@ These say that a session has ended. `POST_NOTIFICATIONS` also serves to warn tha
 
 | Permission | Why | When |
 | --- | --- | --- |
-| `POST_NOTIFICATIONS` | Show the end-of-session notification (Android 13 and later) | Explained and asked at the first session. The app works without it |
+| `POST_NOTIFICATIONS` | Show the end-of-session notification and the optional daily reminder (Android 13 and later) | Explained and asked at the first session, or when you turn the reminder on. The app works without it |
 | `USE_EXACT_ALARM` | Ring at the exact end of the session (Android 13 and later) | Granted at installation |
 | `SCHEDULE_EXACT_ALARM` | The same on Android 12 | Granted by default, can be removed in Android's settings. The alert may then be late |
 

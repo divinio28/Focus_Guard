@@ -14,6 +14,7 @@ pub use filter::{
 };
 use focus_analytics as analytics;
 use focus_core as core;
+use focus_habits as habits;
 pub use relay::{PacketRelay, RelayHost, start_relay};
 use serde::{Deserialize, Serialize};
 
@@ -41,6 +42,53 @@ pub fn breathing_at(elapsed_ms: u64) -> BreathingMoment {
         inhaling: breath.inhaling,
         fill: breath.fill,
         left_ms: breath.left_ms,
+    }
+}
+
+/// What the user answered for one day of a commitment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct DayAnswer {
+    /// Days since 1970-01-01 in the user's local calendar.
+    pub day: i32,
+    /// Kept, rather than a hard moment.
+    pub kept: bool,
+}
+
+/// How a commitment has been going over a window of days.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct HabitProgress {
+    /// Days the commitment was kept.
+    pub kept: u32,
+    /// Days with an answer. The others are unknown, not failures.
+    pub recorded: u32,
+}
+
+/// The title as it is stored, or nothing when it is blank.
+#[uniffi::export]
+pub fn commitment_title(title: String) -> Option<String> {
+    habits::Commitment::new(&title)
+        .ok()
+        .map(|commitment| commitment.title().to_owned())
+}
+
+/// Progress over the `days` days that end with `today`.
+#[uniffi::export]
+pub fn habit_progress(answers: Vec<DayAnswer>, today: i32, days: u16) -> HabitProgress {
+    let progress = habits::Progress::over(
+        answers.into_iter().map(|answer| {
+            let check_in = if answer.kept {
+                habits::CheckIn::Kept
+            } else {
+                habits::CheckIn::Setback
+            };
+            (answer.day, check_in)
+        }),
+        today,
+        days,
+    );
+    HabitProgress {
+        kept: progress.kept,
+        recorded: progress.recorded,
     }
 }
 
