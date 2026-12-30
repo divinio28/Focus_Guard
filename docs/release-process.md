@@ -55,6 +55,32 @@ If you create the environment without a reviewer, the signing job runs without a
 
 `versionCode` increases by at least one with every release, including test versions. Android uses it to order updates.
 
+## What each version has to prove
+
+The first public version is `v0.1.0-beta.2`, with `versionCode` 2. These come later, and only once their conditions are met:
+
+| Version | Conditions |
+| --- | --- |
+| `v0.1.0` | At least one week of public use with no loss of the Internet and no loss of data, and no open critical defect |
+| `v1.0.0` | Successful trials on at least five phones of three makers, Samsung and Xiaomi among them, on Android 10 to 16, with TalkBack, and an update tested without loss of data |
+
+## The first public releases
+
+No telemetry: the number of downloads comes from GitHub alone.
+
+1. **`v0.1.0-beta.2`** (`versionCode` 2) is prepared once the features are finished, the network diagnosis seen on a real phone is settled, and the maintainer's own trial has succeeded. The maintainer approves the signature and clicks "Publish release".
+2. **For at least one week after publication:**
+   - a "Report a problem" page is linked from the README and the user guide, in French and in English, with a link to the GitHub forms and to the "Copy this summary" button of the diagnosis;
+   - each defect is classed as critical, major or minor. A loss of the Internet, a loss of data, or protection shown as active when it is not, is **always critical**;
+   - each critical defect leads to a new beta (`beta.3` with `versionCode` 3, and so on), and the week starts again.
+3. **`v0.1.0`**, with a higher `versionCode`, is prepared only if:
+   - a full week has passed with no loss of the Internet and no loss of data;
+   - no critical defect is open;
+   - an update from the last beta keeps the history, the lists and the settings;
+   - the maintainer has tried it again on their phone.
+
+   The maintainer then gets a summary: downloads, problems reported, fixed and remaining. They approve and publish it themselves.
+
 ## Release steps
 
 1. In a pull request, update `versionName` and `versionCode` in `apps/android/app/build.gradle.kts` and `version` in `Cargo.toml`. Run `cargo check` to update `Cargo.lock`.
