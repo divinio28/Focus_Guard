@@ -13,7 +13,8 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - An adult-site list, shipped with the app and off by default, and the import of your own list from a file, without network.
 - Protection comes back after a restart when Android allows it, and says so when it can't. Help for the optional always-on VPN.
 - A diagnosis you can copy, without any site or app name.
-- If the filter or the DNS servers stop answering while the network works, protection turns itself off to give the Internet back, and says so.
+- On a slow or unstable network, lookups wait longer and are sent again, and protection says it is waiting for a network.
+- If the filter stops answering, or the DNS servers go silent to it while the network works, protection pauses to give the Internet back, says so once, and tries again a few times. A network cut of a couple of minutes can trigger this pause; protection comes back by itself.
 - The app now asks for internet access, to pass the lookups you haven't blocked to your network's usual DNS servers.
 - History of your sessions, kept on this device. Delete one session or all of them.
 - Today's focus time, the last 7 days, and an optional daily goal.
@@ -29,7 +30,8 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - Une liste de sites pour adultes, livrée avec l'application et désactivée par défaut, et l'import de votre propre liste depuis un fichier, sans réseau.
 - La protection reprend après un redémarrage quand Android le permet, et le dit sinon. Aide pour le VPN permanent, facultatif.
 - Un diagnostic que vous pouvez copier, sans aucun nom de site ni d'application.
-- Si le filtre ou les serveurs DNS ne répondent plus alors que le réseau marche, la protection s'arrête d'elle-même pour rendre Internet, et le dit.
+- Sur un réseau lent ou instable, les recherches attendent plus longtemps et sont renvoyées, et la protection dit qu'elle attend un réseau.
+- Si le filtre ne répond plus, ou si les serveurs DNS se taisent pour lui alors que le réseau marche, la protection se met en pause pour rendre Internet, le dit une seule fois, et réessaie quelques fois. Une coupure du réseau d'environ deux minutes peut déclencher cette pause ; la protection revient d'elle-même.
 - L'application demande désormais l'accès à Internet, pour transmettre aux serveurs DNS habituels de votre réseau les demandes que vous n'avez pas bloquées.
 - Historique de vos sessions, conservé sur cet appareil. Supprimez-en une ou toutes.
 - Temps de focus du jour, des 7 derniers jours, et un objectif quotidien facultatif.

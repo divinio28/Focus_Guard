@@ -50,7 +50,7 @@ class UpstreamTest {
     fun `gives up when no server answers`() {
         DatagramSocket(0, local).use { silent ->
             val upstream =
-                Upstream(servers = { listOf(local) }, port = silent.localPort, timeoutMs = 100)
+                Upstream(servers = { listOf(local) }, port = silent.localPort, patienceMs = 100)
 
             assertNull(upstream.ask(query, tcp = false))
         }

@@ -179,9 +179,12 @@ fun ProtectionScreen() {
     Page {
         Heading(stringResource(R.string.nav_protection))
         FocusCard {
-            Heading(stringResource(stateTitle(state)), MaterialTheme.typography.titleMedium)
+            Heading(
+                stringResource(stateTitle(state, seen.waitingForNetwork)),
+                MaterialTheme.typography.titleMedium,
+            )
             MutedText(stringResource(stateBody(state, seen)))
-            if (state == ProtectionState.OFF && store.stalled) {
+            if (!seen.tunnelUp && store.stalled) {
                 Text(stringResource(R.string.protection_stalled))
             }
             when (state) {

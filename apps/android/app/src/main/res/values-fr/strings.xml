@@ -53,7 +53,9 @@
 
     <!-- Protection -->
     <string name="protection_boot_stopped">La protection est arrêtée. Ouvrez FOCUS GUARD pour la réactiver.</string>
-    <string name="protection_stalled">Le filtre ne répondait plus\u00A0: la protection a été arrêtée pour vous rendre Internet. Vous pouvez la réactiver.</string>
+    <string name="protection_stalled">Le filtre ne répondait plus\u00A0: la protection a été mise en pause pour vous rendre Internet. Elle réessaie d\'elle-même quelques fois\u00A0; vous pouvez aussi la réactiver dans l\'application.</string>
+    <string name="protection_waiting_title">On attend un réseau</string>
+    <string name="protection_waiting_body">Le réseau ne répond pas encore. La protection reprend d\'elle-même dès qu\'il répond.</string>
     <string name="settings_boot_title">Au redémarrage du téléphone</string>
     <string name="settings_boot_body">FOCUS GUARD demande à Android de pouvoir démarrer avec le téléphone, seulement pour reprendre la protection que vous aviez laissée active et mettre en pause une session de focus en cours. Si vous aviez arrêté la protection, rien ne démarre.</string>
     <string name="apps_title">Couper des applications d\'Internet</string>
