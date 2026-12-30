@@ -206,7 +206,8 @@ def take_all(language):
     scrolled_shot("sites", language, "protection_allow_add")
     scrolled_shot("adult", language, "protection_import_choose")
     scrolled_shot("diagnosis", language, "diagnosis_copy")
-    top()
+    # A number of swipes does not always bring a long page back up: look for the button.
+    reach(words("protection_turn_off", language), down=False)
     tap(words("protection_turn_off", language))
     top()
     wait_for(words("protection_off_title", language))
