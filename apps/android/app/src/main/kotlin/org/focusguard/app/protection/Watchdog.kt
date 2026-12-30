@@ -84,6 +84,13 @@ class UpstreamHealth {
     }
 }
 
+/**
+ * What a check of the witness site says: refused, not refused, or nothing to go by. While there
+ * is no network, or it leaves lookups unanswered, only a refusal tells something.
+ */
+fun witnessResult(blocked: Boolean, online: Boolean, unsteady: Boolean): Boolean? =
+    blocked.takeIf { online && (blocked || !unsteady) }
+
 enum class Verdict {
     /** Nothing to do. */
     FINE,

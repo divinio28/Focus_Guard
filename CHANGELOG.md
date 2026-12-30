@@ -9,6 +9,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 ### English
 
 - Protection no longer loses sight of the network: one empty answer from Android could leave the filter with no DNS server, stuck on “Checking”. The list of networks is read again until one is found and when the app opens; if Android has a network and the filter still has no server, protection pauses, says so and gives the Internet back. The diagnosis shows how many networks Android sees and when the list was last updated.
+- No more “couldn't be checked” warning while the network is missing or does not answer: protection says it is waiting for a network, and checks again once it answers.
 - Commitments: note each day as kept or as a hard moment, change it at any time, see the last 7 and 30 days, with no streak to lose. An optional, calm daily reminder.
 - SOS, always on the home screen: a guided breathing pause that starts in one tap, supportive messages, ideas of things to do, a way to start again after a hard moment without blame, and optional notes that stay on the device and can be erased. Without internet; still when Android's animations are off. It is not medical care.
 - Protection: block the sites you list, with exceptions, through a local VPN that only handles requests for site addresses. No server of ours, and nothing is logged.
@@ -29,6 +30,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 ### Français
 
 - La protection ne perd plus le réseau de vue : une seule réponse vide d'Android pouvait laisser le filtre sans aucun serveur DNS, bloqué sur « Vérification ». La liste des réseaux est relue tant qu'aucun n'est trouvé et à l'ouverture de l'application ; si Android a un réseau et que le filtre n'a toujours aucun serveur, la protection se met en pause, le dit et rend Internet. Le diagnostic montre le nombre de réseaux vus par Android et l'heure de la dernière mise à jour.
+- Plus d’alerte « impossible de vérifier » quand le réseau manque ou ne répond pas : la protection indique qu’elle attend un réseau, puis vérifie à nouveau dès qu’il répond.
 - Engagements : notez chaque jour « tenu » ou « moment difficile », modifiez-le quand vous voulez, suivez les 7 et 30 derniers jours, sans série à perdre. Un rappel quotidien calme, facultatif.
 - SOS, toujours sur l'accueil : une pause avec respiration guidée qui démarre en un geste, des messages de soutien, des idées d'activités, de quoi recommencer après un moment difficile sans reproche, et des notes facultatives qui restent sur l'appareil et s'effacent. Sans Internet ; immobile quand les animations d'Android sont désactivées. Ce n'est pas un soin médical.
 - Protection : bloquer les sites de votre liste, avec des exceptions, grâce à un VPN local qui ne traite que les demandes d'adresses de sites. Aucun serveur à nous, et rien n'est journalisé.

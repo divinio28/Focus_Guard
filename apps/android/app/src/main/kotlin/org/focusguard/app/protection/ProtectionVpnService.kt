@@ -311,8 +311,14 @@ class ProtectionVpnService : VpnService() {
                     if (blocked) failures = 0
                     // A network lost during the check explains a failure by itself.
                     val online = blocked || networks.best() != null
+                    val unsteady =
+                        ProtectionStatus.observed.value.waitingForNetwork ||
+                            upstreamHealth.failing(System.nanoTime() / 1_000_000)
                     report {
-                        it.copy(online = online, witnessBlocked = blocked.takeIf { online })
+                        it.copy(
+                            online = online,
+                            witnessBlocked = witnessResult(blocked, online, unsteady),
+                        )
                     }
                 }
                 if (checkAgain) {
@@ -356,7 +362,7 @@ class ProtectionVpnService : VpnService() {
         val state = protectionState(this, ProtectionStatus.observed.value)
         alertProtection(this, state)
         if (store.wanted && !store.revoked) {
-            val waiting = ProtectionStatus.observed.value.waitingForNetwork
+            val waiting = ProtectionStatus.observed.value.waiting
             updateRunningNotification(this, NOTIFICATION, state, waiting)
         }
     }
@@ -450,7 +456,16 @@ class ProtectionVpnService : VpnService() {
                 }
                 // A network that came back without an announcement is taken up here.
                 val seen = ProtectionStatus.observed.value
-                if (servers != seen.dnsServers || (!seen.online && networks.best() != null)) {
+                // So is a check that could not conclude while the network did not answer.
+                val unchecked =
+                    verdict == Verdict.FINE &&
+                        seen.witnessBlocked == null &&
+                        !upstreamHealth.failing(now)
+                if (
+                    servers != seen.dnsServers ||
+                        unchecked ||
+                        (!seen.online && networks.best() != null)
+                ) {
                     evaluate()
                 }
                 if (verdict == Verdict.CHECK_NETWORK) checkNetwork()

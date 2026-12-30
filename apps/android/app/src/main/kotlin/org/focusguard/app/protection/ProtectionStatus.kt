@@ -30,7 +30,11 @@ data class Snapshot(
     val networksAt: Long? = null,
     /** Changes at every report, so that screens read the stored choices again. */
     val revision: Long = 0,
-)
+) {
+    /** Said as "waiting for a network": there is none, or it does not answer. */
+    val waiting: Boolean
+        get() = waitingForNetwork || !online
+}
 
 /** Shared by the service and the screens, which live in the same process. */
 object ProtectionStatus {
