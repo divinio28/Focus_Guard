@@ -75,11 +75,11 @@
     <string name="diagnosis_apps_cut">Apps being cut</string>
     <string name="diagnosis_apps_chosen">Apps chosen</string>
     <string name="protection_adult_title">Adult sites</string>
-    <string name="protection_adult_body">Refuses about %1$d addresses of adult sites, from a list kept in the app. It won\'t catch every one, and you can add an exception for a site refused by mistake.</string>
+    <string name="protection_adult_body">Refuses about %1$,d addresses of adult sites, from a list kept in the app. It won\'t catch every one, and you can add an exception for a site refused by mistake.</string>
     <string name="protection_adult_sources">List: StevenBlack/hosts (MIT), with BigDargon, Clefspeare13 and Sinfonietta (MIT), brijrajparmar27 and Tiuxo (CC BY 4.0).</string>
     <string name="protection_import_title">Your own list</string>
     <string name="protection_import_body">Choose a text or hosts file on your phone, with one site per line. Nothing is downloaded or sent.</string>
-    <string name="protection_import_count">Sites in your list: %1$d</string>
+    <string name="protection_import_count">Sites in your list: %1$,d</string>
     <string name="protection_import_reading">Reading the file…</string>
     <string name="protection_import_failed">This file couldn\'t be read as a list. Your previous list is unchanged.</string>
     <string name="protection_import_choose">Import a file</string>
