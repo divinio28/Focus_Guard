@@ -35,7 +35,8 @@ Lancez une session depuis « Focus », suivez votre temps dans « Progrès » et
 | Blocage des sites de votre liste, avec exceptions, par un VPN local | Écrit, pas encore testé sur un vrai téléphone |
 | Liste de sites pour adultes (désactivée par défaut) et import de votre liste | Écrit, pas encore testé sur un vrai téléphone |
 | État de la protection vérifié, alerte quand elle s'arrête, diagnostic à copier | Écrit, pas encore testé sur un vrai téléphone |
-| Règles d'usage, habitudes | Non reliées à l'application |
+| Engagements : bilan du jour, 7 et 30 jours, rappel facultatif, sans série | Écrit, pas encore testé sur un vrai téléphone |
+| Règles d'usage | Non reliées à l'application |
 | SOS : pause avec respiration guidée, messages, idées, notes facultatives gardées sur l'appareil | Écrit, pas encore testé sur un vrai téléphone |
 
 **Aucun filtre de sites n'est complet.**

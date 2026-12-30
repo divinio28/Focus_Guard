@@ -30,7 +30,7 @@ The owner installed the debug APK built from `main` on their phone and reports t
 ## 3. SOS and habits
 
 - [x] SOS on the home screen: guided pause, breathing, supportive messages, activity ideas, optional private note
-- [ ] Commitments and progress without streaks (`focus-habits`)
+- [x] Commitments and progress without streaks (`focus-habits`), with an optional daily reminder
 
 ## 4. Domain protection
 
