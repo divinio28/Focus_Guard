@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+**[Télécharger FOCUS GUARD 0.1.0-beta.2](https://github.com/divinio28/Focus_Guard/releases/tag/v0.1.0-beta.2)** (version d'essai, Android 8.0 ou ultérieur) · [comment l'installer et la vérifier](releases/README.md)
+
 > Reprenez le contrôle. Une décision à la fois.
 
 FOCUS GUARD est une application libre et gratuite qui vous aide à reprendre la main sur votre attention et vos habitudes numériques. Elle ne demande aucun compte, n'a aucun serveur, et vos données restent sur votre appareil.
