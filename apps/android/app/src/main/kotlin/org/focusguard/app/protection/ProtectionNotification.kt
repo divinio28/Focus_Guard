@@ -35,7 +35,7 @@ fun stateTitle(state: ProtectionState): Int =
 
 /** A network too weak to answer is said as such: protection itself is fine. */
 fun stateTitle(state: ProtectionState, waiting: Boolean): Int =
-    if (waiting && state == ProtectionState.ACTIVE) {
+    if (waiting && (state == ProtectionState.ACTIVE || state == ProtectionState.CHECKING)) {
         R.string.protection_waiting_title
     } else {
         stateTitle(state)
@@ -61,8 +61,8 @@ fun stateBody(state: ProtectionState): Int =
 fun stateBody(state: ProtectionState, seen: Snapshot): Int =
     when {
         state == ProtectionState.CHECKING && !seen.online -> R.string.protection_offline_body
-        state == ProtectionState.ACTIVE && seen.waitingForNetwork ->
-            R.string.protection_waiting_body
+        (state == ProtectionState.ACTIVE || state == ProtectionState.CHECKING) &&
+            seen.waitingForNetwork -> R.string.protection_waiting_body
         else -> stateBody(state)
     }
 

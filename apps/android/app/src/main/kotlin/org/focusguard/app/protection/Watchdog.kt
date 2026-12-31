@@ -84,6 +84,31 @@ class UpstreamHealth {
     }
 }
 
+/** How long a missing refusal has to hold before it is said. */
+const val CONFIRM_AFTER_MS = 15_000L
+
+/**
+ * What the checks of the witness site say: refused, not refused, or nothing to go by yet. While
+ * there is no network, or it leaves lookups unanswered, only a refusal tells something. A check
+ * can also end just after a silence it went through, so one missing refusal is not believed.
+ */
+class WitnessJudge {
+    private var doubtedAt: Long? = null
+
+    fun judge(blocked: Boolean, online: Boolean, unsteady: Boolean, now: Long): Boolean? {
+        if (!online || blocked || unsteady) {
+            reset()
+            return blocked.takeIf { online && blocked }
+        }
+        val since = doubtedAt ?: now.also { doubtedAt = it }
+        return if (now - since >= CONFIRM_AFTER_MS) false else null
+    }
+
+    fun reset() {
+        doubtedAt = null
+    }
+}
+
 enum class Verdict {
     /** Nothing to do. */
     FINE,

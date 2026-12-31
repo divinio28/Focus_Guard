@@ -155,6 +155,7 @@ def run(apk, evidence, package):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip())
     # From Android 9 a private DNS server can be chosen, which changes what is possible.
     if sdk >= 28:
@@ -220,6 +221,7 @@ def run(apk, evidence, package):
 
     if package in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
+    smoke_test.check_no_new_faults(package, faults)
 
 
 def main():

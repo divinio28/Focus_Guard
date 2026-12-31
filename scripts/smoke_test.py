@@ -8,8 +8,10 @@ finds it in the history, then switches the app to French. It needs a device in E
 with a fresh install, normally an emulator. Screenshots and logs go to EVIDENCE_DIR;
 after a failure, so does what the screen showed.
 
-A slow emulator may report that one of its own apps isn't responding. That window is
-closed and noted. The same window about FOCUS GUARD fails the test.
+A slow emulator may report that one of its own apps isn't responding. Those windows are
+hidden once the device has started, and one that still shows is closed and noted. A crash
+of FOCUS GUARD, or FOCUS GUARD not responding, fails the test: Android's own reports are
+read at the end, so a hidden window changes nothing.
 """
 
 import re
@@ -88,14 +90,37 @@ def wait_for_boot():
     deadline = time.monotonic() + START_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         try:
-            if adb("shell", "getprop", "sys.boot_completed").strip() == "1" and adb(
-                "shell", "pm", "path", "android"
-            ).startswith("package:"):
+            if (
+                adb("shell", "getprop", "sys.boot_completed").strip() == "1"
+                and adb("shell", "getprop", "init.svc.bootanim").strip() != "running"
+                and adb("shell", "pm", "path", "android").startswith("package:")
+            ):
+                # The system's own apps may stall on a slow emulator and cover the app.
+                adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
                 return
         except SmokeError:
             pass
         time.sleep(1)
     raise SmokeError("the device did not finish starting")
+
+
+FAULT_REPORTS = ("data_app_crash", "data_app_native_crash", "data_app_anr")
+
+
+def app_faults(package):
+    """How many crashes and "not responding" reports Android keeps about the app."""
+    count = 0
+    for kind in FAULT_REPORTS:
+        report = adb("shell", "dumpsys", "dropbox", "--print", kind)
+        count += len(re.findall(rf"^Process: {re.escape(package)}(?::\S+)?\r?$", report, re.M))
+    return count
+
+
+def check_no_new_faults(package, before):
+    """Fails if the app crashed or stopped responding, whether or not a window said so."""
+    new = app_faults(package) - before
+    if new > 0:
+        raise SmokeError(f"{new} crash or not responding report(s) about the app: see logcat.txt")
 
 
 def read_screen():
@@ -165,6 +190,7 @@ def run(apk, evidence):
 
     NOTES.clear()
     wait_for_boot()
+    faults = app_faults(PACKAGE)
     adb("logcat", "-b", "crash", "-c")
     adb("install", apk)
     adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{ACTIVITY}")
@@ -215,6 +241,7 @@ def run(apk, evidence):
         raise SmokeError("the app crashed: see logcat.txt")
     if f"ANR in {PACKAGE}" in adb("logcat", "-d", "-b", "system"):
         raise SmokeError("the app stopped responding: see logcat.txt")
+    check_no_new_faults(PACKAGE, faults)
 
 
 def save(evidence, name, read):

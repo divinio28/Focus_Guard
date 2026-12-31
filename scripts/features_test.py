@@ -188,6 +188,7 @@ def run(apk, evidence, package):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip())
     if sdk >= 28:
         adb("shell", "settings", "put", "global", "private_dns_mode", "opportunistic")
@@ -212,6 +213,7 @@ def run(apk, evidence, package):
     # The app was stopped on the way: protection has to be back, as after any such stop.
     open_app(package)
     check_blocking()
+    smoke_test.check_no_new_faults(package, faults)
 
 
 def main():
