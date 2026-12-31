@@ -6,7 +6,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ## [Unreleased]
 
-## [0.1.0-beta.2] - 2026-12-30
+## [0.1.0-beta.2] - 2026-12-31
 
 ### English
 
@@ -33,6 +33,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - Known limit: site blocking only refuses addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
 - Known limit: an exception for an address starting with “www.” allows the whole site.
 - Known limit: some manufacturers stop apps in the background. After a phone restart, the daily reminder comes back the next time the app is opened.
+- Known limit: after a network cut of about two minutes, protection often pauses (26 of 34 test runs on emulators) and comes back by itself; until then, listed sites are not blocked.
 - Known limit: there is no backup. Uninstalling erases the history, the commitments, the notes and the lists.
 - Known limit: this official app installs next to earlier test builds; their data is not carried over, and only one of the two can protect at a time.
 
@@ -61,6 +62,7 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - Limite connue : le blocage ne refuse que des adresses de sites. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un autre VPN le contourne.
 - Limite connue : une exception pour une adresse commençant par « www. » autorise le site entier.
 - Limite connue : certains fabricants arrêtent les applications en arrière-plan. Après un redémarrage du téléphone, le rappel quotidien revient à la prochaine ouverture de l'application.
+- Limite connue : après une coupure réseau d’environ deux minutes, la protection se met souvent en pause (26 essais sur 34 sur émulateur) puis reprend d’elle-même ; en attendant, les sites listés ne sont pas bloqués.
 - Limite connue : il n'y a pas de sauvegarde. Désinstaller efface l'historique, les engagements, les notes et les listes.
 - Limite connue : cette application officielle s'installe à côté des versions d'essai précédentes ; leurs données ne sont pas reprises, et une seule des deux peut protéger à la fois.
 
