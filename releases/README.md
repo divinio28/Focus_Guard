@@ -1,6 +1,6 @@
 # Downloads / Téléchargements
 
-**There is no official release yet. / Il n'existe pas encore de version officielle.**
+**Latest official version / Dernière version officielle : [0.1.0-beta.2](https://github.com/divinio28/Focus_Guard/releases/tag/v0.1.0-beta.2)**, a trial version / une version d'essai.
 
 ## English
 
@@ -14,17 +14,17 @@ Android 8.0 or later, on an `arm64-v8a`, `armeabi-v7a` or `x86_64` device. Nearl
 
 ### Install
 
-1. Download `focus-guard-vX.Y.Z.apk` from the Releases page.
+1. Download `focus-guard-v0.1.0-beta.2.apk` from [its release page](https://github.com/divinio28/Focus_Guard/releases/tag/v0.1.0-beta.2).
 2. Open the file on your phone.
 3. Allow your browser or file manager to install apps when Android asks. You can remove that permission afterwards.
 
-To update, install the new version over the old one. If Android reports a conflicting signature, stop: one of the two files is not official.
+This version installs next to earlier test builds and does not take over their data. Turn protection off in the test build first. To update, install the new version over the old one. If Android reports a conflicting signature, stop: one of the two files is not official.
 
 ### Check the file
 
 ```sh
-sha256sum --check focus-guard-vX.Y.Z.apk.sha256
-apksigner verify --print-certs focus-guard-vX.Y.Z.apk
+sha256sum --check focus-guard-v0.1.0-beta.2.apk.sha256
+apksigner verify --print-certs focus-guard-v0.1.0-beta.2.apk
 ```
 
 The certificate's SHA-256 must match `signing-certificate.sha256` in this folder. `apksigner` prints it in lowercase and without colons.
@@ -41,17 +41,17 @@ Android 8.0 ou une version ultérieure, sur un appareil `arm64-v8a`, `armeabi-v7
 
 ### Installer
 
-1. Téléchargez `focus-guard-vX.Y.Z.apk` depuis la page Releases.
+1. Téléchargez `focus-guard-v0.1.0-beta.2.apk` depuis [la page de cette version](https://github.com/divinio28/Focus_Guard/releases/tag/v0.1.0-beta.2).
 2. Ouvrez le fichier sur votre téléphone.
 3. Autorisez votre navigateur ou gestionnaire de fichiers à installer des applications quand Android le demande. Vous pourrez ensuite retirer cette autorisation.
 
-Pour une mise à jour, installez la nouvelle version par-dessus l'ancienne. Si Android signale un conflit de signature, arrêtez-vous : l'un des deux fichiers n'est pas officiel.
+Cette version s'installe à côté des versions d'essai précédentes, sans reprendre leurs données. Arrêtez d'abord la protection dans la version d'essai. Pour une mise à jour, installez la nouvelle version par-dessus l'ancienne. Si Android signale un conflit de signature, arrêtez-vous : l'un des deux fichiers n'est pas officiel.
 
 ### Vérifier le fichier
 
 ```sh
-sha256sum --check focus-guard-vX.Y.Z.apk.sha256
-apksigner verify --print-certs focus-guard-vX.Y.Z.apk
+sha256sum --check focus-guard-v0.1.0-beta.2.apk.sha256
+apksigner verify --print-certs focus-guard-v0.1.0-beta.2.apk
 ```
 
 L'empreinte SHA-256 du certificat doit correspondre au fichier `signing-certificate.sha256` de ce dossier. `apksigner` l'affiche en minuscules et sans les deux-points.

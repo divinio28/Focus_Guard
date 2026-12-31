@@ -10,7 +10,7 @@ Describe what an attacker could do, the steps to reproduce it, and the version c
 
 ## Supported versions
 
-There is no public release yet. Fixes are made on the latest code.
+The only public version is 0.1.0-beta.2, a trial version. Fixes are made on the latest code and ship in the next version.
 
 ## What counts as a vulnerability
 
