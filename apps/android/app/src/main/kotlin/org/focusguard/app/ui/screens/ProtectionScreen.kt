@@ -180,7 +180,7 @@ fun ProtectionScreen() {
         Heading(stringResource(R.string.nav_protection))
         FocusCard {
             Heading(
-                stringResource(stateTitle(state, seen.waitingForNetwork)),
+                stringResource(stateTitle(state, seen.waiting)),
                 MaterialTheme.typography.titleMedium,
             )
             MutedText(stringResource(stateBody(state, seen)))

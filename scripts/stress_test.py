@@ -60,6 +60,7 @@ def one_cycle(number, working):
 
 def run(apk, package, cycles):
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     network(True)
     subprocess.run(["adb", "uninstall", package], capture_output=True, timeout=180)
     adb("shell", "logcat -b crash -c >/dev/null 2>&1; true")
@@ -79,6 +80,7 @@ def run(apk, package, cycles):
 
     if package in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
+    smoke_test.check_no_new_faults(package, faults)
 
 
 def main():

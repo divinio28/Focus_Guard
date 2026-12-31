@@ -171,6 +171,7 @@ def run(apk, package):
     smoke_test.wait_for_boot()
     become_root()
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     shape("delay 1ms")
     shape(None)
     network(True)
@@ -207,6 +208,7 @@ def run(apk, package):
     expect(["b.neverssl.com"], False, "the listed site is still refused")
     if package in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
+    smoke_test.check_no_new_faults(package, faults)
     return results
 
 

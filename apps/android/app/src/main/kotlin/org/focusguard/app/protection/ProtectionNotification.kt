@@ -35,7 +35,7 @@ fun stateTitle(state: ProtectionState): Int =
 
 /** A network too weak to answer is said as such: protection itself is fine. */
 fun stateTitle(state: ProtectionState, waiting: Boolean): Int =
-    if (waiting && state == ProtectionState.ACTIVE) {
+    if (waiting && (state == ProtectionState.ACTIVE || state == ProtectionState.CHECKING)) {
         R.string.protection_waiting_title
     } else {
         stateTitle(state)
@@ -61,8 +61,8 @@ fun stateBody(state: ProtectionState): Int =
 fun stateBody(state: ProtectionState, seen: Snapshot): Int =
     when {
         state == ProtectionState.CHECKING && !seen.online -> R.string.protection_offline_body
-        state == ProtectionState.ACTIVE && seen.waitingForNetwork ->
-            R.string.protection_waiting_body
+        (state == ProtectionState.ACTIVE || state == ProtectionState.CHECKING) &&
+            seen.waitingForNetwork -> R.string.protection_waiting_body
         else -> stateBody(state)
     }
 
@@ -136,9 +136,9 @@ internal fun alertRelayFailed(context: Context) {
 }
 
 /** Says that protection stepped aside, so that the Internet would come back. */
-internal fun alertStalled(context: Context) {
+internal fun alertStalled(context: Context, why: Int) {
     channel(context, ALERTS, R.string.protection_alerts_channel, NotificationManager.IMPORTANCE_DEFAULT)
-    val body = words(context).getString(R.string.protection_stalled)
+    val body = words(context).getString(why)
     context.getSystemService(NotificationManager::class.java).notify(
         STALLED_NOTIFICATION,
         Notification.Builder(context, ALERTS)

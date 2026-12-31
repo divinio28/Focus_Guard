@@ -24,6 +24,21 @@ class WatchdogTest {
     private fun fail(times: Int, askedAt: Long) = repeat(times) { health.unanswered(askedAt) }
 
     @Test
+    fun `a filter with no server to ask is removed, once it lasts`() {
+        assertEquals(Verdict.WAITING, watchdog.judge(true, true, 0, noServers = true))
+        assertEquals(Verdict.WAITING, watchdog.judge(true, true, 4_000, noServers = true))
+        assertEquals(Verdict.REMOVE_NO_SERVERS, watchdog.judge(true, true, 8_000, noServers = true))
+    }
+
+    @Test
+    fun `a change of network is not taken for a lack of servers`() {
+        repeat(5) {
+            assertEquals(Verdict.WAITING, watchdog.judge(true, true, it * 8_000L, noServers = true))
+            assertEquals(Verdict.FINE, watchdog.judge(true, true, it * 8_000L + 4_000))
+        }
+    }
+
+    @Test
     fun `a filter that answers is left alone`() {
         repeat(20) { assertEquals(Verdict.FINE, watchdog.judge(true, true, it * 4_000L)) }
     }

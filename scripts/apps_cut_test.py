@@ -133,6 +133,7 @@ def run(apk, evidence, package, folder):
         (evidence / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
     smoke_test.wait_for_boot()
+    faults = smoke_test.app_faults(package)
     sdk = int(adb("shell", "getprop", "ro.build.version.sdk").strip())
     protection_test.network(True)
     for name in (package, PROBE):
@@ -182,6 +183,7 @@ def run(apk, evidence, package, folder):
     expect_answer(probe, True, "the app gets the Internet back when the cut stops")
     if package in adb("logcat", "-d", "-b", "crash"):
         raise SmokeError("the app crashed: see logcat.txt")
+    smoke_test.check_no_new_faults(package, faults)
 
 
 def main():

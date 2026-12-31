@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import java.net.Inet6Address
+import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 
 // How long Android may still list a VPN of ours after it was closed.
@@ -45,11 +46,28 @@ class UnderlyingNetworks(context: Context, private val onChange: () -> Unit = {}
     private val links = ConcurrentHashMap<Network, LinkProperties>()
     private var started = false
 
+    /** When the list last changed or was read again, on the wall clock. */
+    @Volatile
+    var updatedAt: Long? = null
+        private set
+
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
             override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) {
-                links[network] = properties
+                keep(network, properties)
                 onChange()
+            }
+
+            override fun onCapabilitiesChanged(
+                network: Network,
+                capabilities: NetworkCapabilities,
+            ) {
+                // Also heard for a network whose addresses were not announced, or were dropped.
+                if (links.containsKey(network)) return
+                manager.getLinkProperties(network)?.let {
+                    keep(network, it)
+                    onChange()
+                }
             }
 
             override fun onLost(network: Network) {
@@ -82,28 +100,66 @@ class UnderlyingNetworks(context: Context, private val onChange: () -> Unit = {}
     /** Reads the current networks once, without listening. */
     fun read() {
         @Suppress("DEPRECATION")
-        manager.allNetworks.forEach { network ->
-            val capabilities = manager.getNetworkCapabilities(network) ?: return@forEach
-            if (
-                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
-                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            ) {
-                manager.getLinkProperties(network)?.let { links[network] = it }
-            }
+        val all = manager.allNetworks
+        // Gone without a word: Android reports no loss for a network it never reported. An
+        // empty answer is not taken to mean that they all went.
+        if (all.isNotEmpty()) links.keys.retainAll(all.toSet())
+        all.filter(::isUnderlying).forEach { network ->
+            manager.getLinkProperties(network)?.let { links[network] = it }
         }
+        updatedAt = System.currentTimeMillis()
     }
 
-    /** The network Android would use: a validated one first, then by cost. */
-    fun best(): Pair<Network, LinkProperties>? {
+    private fun keep(network: Network, properties: LinkProperties) {
+        links[network] = properties
+        updatedAt = System.currentTimeMillis()
+    }
+
+    private fun isUnderlying(network: Network): Boolean {
+        val capabilities = manager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    /** How many networks under the VPN Android lists now. */
+    @Suppress("DEPRECATION")
+    fun visible(): Int = manager.allNetworks.count(::isUnderlying)
+
+    /**
+     * Whether Android has a network that is not a VPN, even one it says nothing about for the
+     * moment.
+     */
+    @Suppress("DEPRECATION")
+    fun seenByAndroid(): Boolean =
+        manager.allNetworks.any { network ->
+            isUnderlying(network) ||
+                (manager.getNetworkCapabilities(network) == null &&
+                    manager.getLinkProperties(network)?.interfaceName?.startsWith("tun") == false)
+        }
+
+    /** There is a network, and no DNS server to pass lookups to: the filter is in the way. */
+    fun lacksServers(): Boolean = servers().isEmpty() && seenByAndroid()
+
+    /**
+     * The network Android would use: a validated one first, then by cost. The list is read again
+     * whenever it gives nothing, so that no missed announcement lasts.
+     */
+    fun best(): Pair<Network, LinkProperties>? =
+        choose() ?: run {
+            read()
+            choose()
+        }
+
+    /** The DNS servers of that network. */
+    fun servers(): List<InetAddress> = best()?.second?.dnsServers.orEmpty()
+
+    private fun choose(): Pair<Network, LinkProperties>? {
         var chosen: Pair<Network, LinkProperties>? = null
         var chosenRank = -1
         links.forEach { (network, properties) ->
-            val capabilities = manager.getNetworkCapabilities(network)
-            if (capabilities == null) {
-                // Gone without a word: Android reports no loss for a network it never
-                // reported, such as mobile data kept in the background behind Wi-Fi.
-                links.remove(network)
-            } else if (rank(capabilities) > chosenRank) {
+            // An empty answer can be momentary: the network is passed over, not forgotten.
+            val capabilities = manager.getNetworkCapabilities(network) ?: return@forEach
+            if (rank(capabilities) > chosenRank) {
                 chosenRank = rank(capabilities)
                 chosen = network to properties
             }

@@ -69,6 +69,7 @@ class ProtectionVpnService : VpnService() {
 
     private val upstreamHealth = UpstreamHealth()
     private val watchdog = Watchdog(upstreamHealth)
+    private val witness = WitnessJudge()
     private val check = Runnable { checkFilter() }
     /** The VPN was removed for doing harm, and is not to come back before [resume]. */
     private var paused = false
@@ -102,6 +103,7 @@ class ProtectionVpnService : VpnService() {
                 return keepIfWanted()
             }
             ACTION_CHECK -> {
+                networks.read()
                 evaluate()
                 return keepIfWanted()
             }
@@ -310,8 +312,15 @@ class ProtectionVpnService : VpnService() {
                     if (blocked) failures = 0
                     // A network lost during the check explains a failure by itself.
                     val online = blocked || networks.best() != null
+                    val now = System.nanoTime() / 1_000_000
+                    val unsteady =
+                        ProtectionStatus.observed.value.waitingForNetwork ||
+                            upstreamHealth.failing(now)
                     report {
-                        it.copy(online = online, witnessBlocked = blocked.takeIf { online })
+                        it.copy(
+                            online = online,
+                            witnessBlocked = witness.judge(blocked, online, unsteady, now),
+                        )
                     }
                 }
                 if (checkAgain) {
@@ -349,12 +358,13 @@ class ProtectionVpnService : VpnService() {
                     },
                 dnsServers = networks.best()?.second?.dnsServers?.size ?: 0,
                 ipv6 = networks.hasIpv6(),
+                networksAt = networks.updatedAt,
             )
         }
         val state = protectionState(this, ProtectionStatus.observed.value)
         alertProtection(this, state)
         if (store.wanted && !store.revoked) {
-            val waiting = ProtectionStatus.observed.value.waitingForNetwork
+            val waiting = ProtectionStatus.observed.value.waiting
             updateRunningNotification(this, NOTIFICATION, state, waiting)
         }
     }
@@ -421,6 +431,7 @@ class ProtectionVpnService : VpnService() {
     private fun watch() {
         handler.removeCallbacks(check)
         watchdog.reset()
+        witness.reset()
         handler.postDelayed(check, WATCH_PERIOD_MS)
     }
 
@@ -433,13 +444,36 @@ class ProtectionVpnService : VpnService() {
             handler.post {
                 if (tunnel !== current) return@post
                 val now = System.nanoTime() / 1_000_000
-                val verdict = watchdog.judge(answered, networks.works(), now)
-                if (verdict == Verdict.REMOVE) {
-                    remove()
+                val servers = networks.servers().size
+                val verdict =
+                    watchdog.judge(answered, networks.works(), now, networks.lacksServers())
+                if (verdict == Verdict.REMOVE || verdict == Verdict.REMOVE_NO_SERVERS) {
+                    remove(
+                        if (verdict == Verdict.REMOVE) {
+                            R.string.protection_stalled
+                        } else {
+                            R.string.protection_no_servers
+                        },
+                    )
                     return@post
+                }
+                // A network that came back without an announcement is taken up here.
+                val seen = ProtectionStatus.observed.value
+                // So is a check that could not conclude while the network did not answer.
+                val unchecked =
+                    verdict == Verdict.FINE &&
+                        seen.witnessBlocked == null &&
+                        !upstreamHealth.failing(now)
+                if (
+                    servers != seen.dnsServers ||
+                        unchecked ||
+                        (!seen.online && networks.best() != null)
+                ) {
+                    evaluate()
                 }
                 if (verdict == Verdict.CHECK_NETWORK) checkNetwork()
                 val waiting = verdict != Verdict.FINE
+                if (waiting) witness.reset()
                 if (waiting != ProtectionStatus.observed.value.waitingForNetwork) {
                     report { it.copy(waitingForNetwork = waiting) }
                 }
@@ -459,7 +493,7 @@ class ProtectionVpnService : VpnService() {
      * The Internet matters more than the filter: the VPN goes, and the user is told, once. It is
      * tried again later, a few times.
      */
-    private fun remove() {
+    private fun remove(why: Int) {
         handler.removeCallbacks(stable)
         removingOwnVpn()
         closeTunnel()
@@ -470,7 +504,7 @@ class ProtectionVpnService : VpnService() {
         }
         if (!store.stalled) {
             store.stalled = true
-            alertStalled(this)
+            alertStalled(this, why)
         }
         val delay = RESUME_DELAYS_MS.getOrNull(removals++)
         if (delay == null) {
@@ -487,7 +521,7 @@ class ProtectionVpnService : VpnService() {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockdownEnabled
 
     private fun resume() {
-        if (!networks.works()) {
+        if (!networks.works() || networks.servers().isEmpty()) {
             // Nothing to try on: this does not count as a try.
             handler.postDelayed(resume, RESUME_WAIT_MS)
             return

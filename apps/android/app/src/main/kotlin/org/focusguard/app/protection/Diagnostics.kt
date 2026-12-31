@@ -3,6 +3,10 @@ package org.focusguard.app.protection
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import org.focusguard.app.BuildConfig
 import org.focusguard.app.R
 import org.focusguard.app.language.localeOverride
@@ -41,6 +45,13 @@ fun diagnosis(context: Context, seen: Snapshot): List<Pair<String, String>> {
         text(R.string.diagnosis_network) to
             yesNo(seen.online.takeIf { seen.tunnelUp }),
         text(R.string.diagnosis_dns_servers) to seen.dnsServers.toString(),
+        text(R.string.diagnosis_networks_seen) to UnderlyingNetworks(context).visible().toString(),
+        text(R.string.diagnosis_networks_at) to
+            (seen.networksAt?.let {
+                DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)
+                    .withLocale(words.resources.configuration.locales[0])
+                    .format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()))
+            } ?: text(R.string.answer_unknown)),
         text(R.string.diagnosis_ipv6) to yesNo(seen.ipv6.takeIf { seen.tunnelUp }),
         text(R.string.diagnosis_always_on) to yesNo(seen.alwaysOn),
         text(R.string.diagnosis_lockdown) to yesNo(seen.lockdown.takeIf { seen.tunnelUp }),

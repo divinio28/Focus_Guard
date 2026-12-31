@@ -14,6 +14,8 @@ const val RECHECK_MS = 1_000L
 
 private const val PROBE_TIMEOUT_MS = 3_000
 private const val SILENT_PROBES = 2
+/** Checks in a row without a DNS server, longer than a change of network takes. */
+private const val SERVERLESS_CHECKS = 3
 /** Unanswered lookups in a row before Android is asked to look at the network again. */
 private const val DOUBTFUL_LOOKUPS = 2
 private const val FAILED_LOOKUPS = 3
@@ -82,6 +84,31 @@ class UpstreamHealth {
     }
 }
 
+/** How long a missing refusal has to hold before it is said. */
+const val CONFIRM_AFTER_MS = 15_000L
+
+/**
+ * What the checks of the witness site say: refused, not refused, or nothing to go by yet. While
+ * there is no network, or it leaves lookups unanswered, only a refusal tells something. A check
+ * can also end just after a silence it went through, so one missing refusal is not believed.
+ */
+class WitnessJudge {
+    private var doubtedAt: Long? = null
+
+    fun judge(blocked: Boolean, online: Boolean, unsteady: Boolean, now: Long): Boolean? {
+        if (!online || blocked || unsteady) {
+            reset()
+            return blocked.takeIf { online && blocked }
+        }
+        val since = doubtedAt ?: now.also { doubtedAt = it }
+        return if (now - since >= CONFIRM_AFTER_MS) false else null
+    }
+
+    fun reset() {
+        doubtedAt = null
+    }
+}
+
 enum class Verdict {
     /** Nothing to do. */
     FINE,
@@ -94,6 +121,9 @@ enum class Verdict {
 
     /** The VPN does harm: it is to be removed. */
     REMOVE,
+
+    /** The VPN has no DNS server to pass lookups to, although there is a network. */
+    REMOVE_NO_SERVERS,
 }
 
 /**
@@ -104,16 +134,28 @@ enum class Verdict {
  */
 class Watchdog(private val upstream: UpstreamHealth) {
     private var silent = 0
+    private var serverless = 0
     private var waiting = false
     private var answers = 0L
     private var networkWorked = true
     private var checkedAt: Long? = null
     private var askedTwice = false
 
-    /** Call after each probe. [networkWorks] is Android's own verdict on the network. */
-    fun judge(filterAnswered: Boolean, networkWorks: Boolean, now: Long): Verdict {
+    /**
+     * Call after each probe. [networkWorks] is Android's own verdict on the network.
+     * [noServers] says that Android has a network but the filter has no DNS server to ask.
+     */
+    fun judge(
+        filterAnswered: Boolean,
+        networkWorks: Boolean,
+        now: Long,
+        noServers: Boolean = false,
+    ): Verdict {
         silent = if (filterAnswered) 0 else silent + 1
         if (silent >= SILENT_PROBES) return Verdict.REMOVE
+        serverless = if (noServers) serverless + 1 else 0
+        if (serverless >= SERVERLESS_CHECKS) return Verdict.REMOVE_NO_SERVERS
+        if (noServers) return Verdict.WAITING
         if (upstream.answers != answers) {
             answers = upstream.answers
             waiting = false
@@ -154,6 +196,7 @@ class Watchdog(private val upstream: UpstreamHealth) {
 
     fun reset() {
         silent = 0
+        serverless = 0
         waiting = false
         networkWorked = true
         checkedAt = null
