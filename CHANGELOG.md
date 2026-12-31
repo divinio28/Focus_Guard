@@ -6,8 +6,11 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-31
+
 ### English
 
+- First public version. It is a trial version: keep an eye on it and report what goes wrong.
 - Protection no longer loses sight of the network: one empty answer from Android could leave the filter with no DNS server, stuck on “Checking”. The list of networks is read again until one is found and when the app opens; if Android has a network and the filter still has no server, protection pauses, says so and gives the Internet back. The diagnosis shows how many networks Android sees and when the list was last updated.
 - No more “couldn't be checked” warning while the network is missing or does not answer: protection says it is waiting for a network, and checks again once it answers.
 - Commitments: note each day as kept or as a hard moment, change it at any time, see the last 7 and 30 days, with no streak to lose. An optional, calm daily reminder.
@@ -26,9 +29,17 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - A session survives closing the app, and comes back paused after a restart.
 - A short introduction on first launch.
 - The selected tab and the secondary buttons are easier to see.
+- Known limit: tried on very few phones. Battery use, how long protection holds and use with TalkBack are not measured yet.
+- Known limit: site blocking only refuses addresses of sites. An app or browser with its own encrypted DNS, an address already known or another VPN gets around it.
+- Known limit: an exception for an address starting with “www.” allows the whole site.
+- Known limit: some manufacturers stop apps in the background. After a phone restart, the daily reminder comes back the next time the app is opened.
+- Known limit: after a network cut of about two minutes, protection often pauses (26 of 34 test runs on emulators) and comes back by itself; until then, listed sites are not blocked.
+- Known limit: there is no backup. Uninstalling erases the history, the commitments, the notes and the lists.
+- Known limit: this official app installs next to earlier test builds; their data is not carried over, and only one of the two can protect at a time.
 
 ### Français
 
+- Première version publique. C'est une version d'essai : gardez un œil dessus et signalez ce qui ne va pas.
 - La protection ne perd plus le réseau de vue : une seule réponse vide d'Android pouvait laisser le filtre sans aucun serveur DNS, bloqué sur « Vérification ». La liste des réseaux est relue tant qu'aucun n'est trouvé et à l'ouverture de l'application ; si Android a un réseau et que le filtre n'a toujours aucun serveur, la protection se met en pause, le dit et rend Internet. Le diagnostic montre le nombre de réseaux vus par Android et l'heure de la dernière mise à jour.
 - Plus d’alerte « impossible de vérifier » quand le réseau manque ou ne répond pas : la protection indique qu’elle attend un réseau, puis vérifie à nouveau dès qu’il répond.
 - Engagements : notez chaque jour « tenu » ou « moment difficile », modifiez-le quand vous voulez, suivez les 7 et 30 derniers jours, sans série à perdre. Un rappel quotidien calme, facultatif.
@@ -47,6 +58,13 @@ Les versions suivent la [gestion sémantique de version](https://semver.org/lang
 - La session survit à la fermeture de l'application, et revient en pause après un redémarrage.
 - Une courte présentation au premier lancement.
 - L'onglet actif et les boutons secondaires sont plus visibles.
+- Limite connue : essayée sur très peu de téléphones. La batterie, la tenue de la protection dans la durée et l'usage avec TalkBack ne sont pas encore mesurés.
+- Limite connue : le blocage ne refuse que des adresses de sites. Une application ou un navigateur avec son propre DNS chiffré, une adresse déjà connue ou un autre VPN le contourne.
+- Limite connue : une exception pour une adresse commençant par « www. » autorise le site entier.
+- Limite connue : certains fabricants arrêtent les applications en arrière-plan. Après un redémarrage du téléphone, le rappel quotidien revient à la prochaine ouverture de l'application.
+- Limite connue : après une coupure réseau d’environ deux minutes, la protection se met souvent en pause (26 essais sur 34 sur émulateur) puis reprend d’elle-même ; en attendant, les sites listés ne sont pas bloqués.
+- Limite connue : il n'y a pas de sauvegarde. Désinstaller efface l'historique, les engagements, les notes et les listes.
+- Limite connue : cette application officielle s'installe à côté des versions d'essai précédentes ; leurs données ne sont pas reprises, et une seule des deux peut protéger à la fois.
 
 ## [0.1.0-beta.1] - 2026-12-29
 

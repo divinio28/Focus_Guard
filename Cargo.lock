@@ -342,7 +342,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "focus-analytics"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "focus-core",
  "proptest",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "focus-core"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "proptest",
  "serde",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "focus-ffi"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "focus-analytics",
  "focus-core",
@@ -374,7 +374,7 @@ dependencies = [
 
 [[package]]
 name = "focus-habits"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "proptest",
  "thiserror",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "focus-protection"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "libc",
  "mio",
@@ -394,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "focus-rules"
-version = "0.1.0-beta.1"
+version = "0.1.0-beta.2"
 dependencies = [
  "focus-core",
  "proptest",
