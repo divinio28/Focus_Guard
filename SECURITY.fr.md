@@ -10,7 +10,7 @@ Décrivez ce qu'une personne malveillante pourrait faire, les étapes pour le re
 
 ## Versions prises en charge
 
-Il n'existe pas encore de version publique. Les corrections sont apportées au code le plus récent.
+La seule version publique est la 0.1.0-beta.2, une version d'essai. Les corrections sont apportées au code le plus récent et publiées dans la version suivante.
 
 ## Ce qui constitue une vulnérabilité
 
