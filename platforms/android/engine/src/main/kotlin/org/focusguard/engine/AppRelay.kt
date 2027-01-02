@@ -29,6 +29,9 @@ interface RelayListener {
 
 /** The relay of all traffic, used while apps are being cut. */
 class AppRelay private constructor(private val relay: PacketRelay) : Closeable {
+    /** What the relay's thread is doing, with its counts. No site and no app. */
+    fun progress(): String = relay.progress()
+
     fun setRules(blocked: Set<String>, allowed: Set<String>, lists: List<ByteArray>) =
         relay.setRules(blocked.toList(), allowed.toList(), lists)
 

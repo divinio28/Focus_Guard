@@ -47,6 +47,9 @@ class RelayTunnel private constructor(
         relay?.recheck()
     }
 
+    // Not synchronized: it is read while something is stuck.
+    override fun progress(): String = relay?.progress().orEmpty()
+
     @Synchronized
     override fun sawWitness(name: String): Boolean = relay?.sawWitness(name) == true
 

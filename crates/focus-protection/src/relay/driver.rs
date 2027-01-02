@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Shutdown, SocketAddr};
 use std::os::fd::{AsRawFd, RawFd};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
@@ -35,10 +35,69 @@ pub trait Host: Send + Sync + 'static {
     fn resolve(&self, query: Upstream);
 }
 
+/// What the relay's thread is doing and how much went through, to find out where a relay
+/// that stopped answering is stuck. Counts only: nothing about who asked what.
+#[derive(Default)]
+pub struct Progress {
+    doing: AtomicU8,
+    turns: AtomicU64,
+    read: AtomicU64,
+    written: AtomicU64,
+    refused_writes: AtomicU64,
+    queries: AtomicU64,
+    answers: AtomicU64,
+}
+
+const WAITING: u8 = 0;
+const LOCKING: u8 = 1;
+const HANDLING: u8 = 2;
+const ASKING_ALLOWED: u8 = 3;
+const PROTECTING: u8 = 4;
+const WRITING: u8 = 5;
+const RESOLVING: u8 = 6;
+
+impl Progress {
+    fn now_doing(&self, what: u8) -> u8 {
+        self.doing.swap(what, Ordering::Relaxed)
+    }
+
+    fn add(counter: &AtomicU64) {
+        counter.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// One line, readable while the relay is stuck: it takes no lock.
+    pub fn describe(&self) -> String {
+        const NAMES: [&str; 7] = [
+            "waiting",
+            "locking",
+            "handling",
+            "asking who may connect",
+            "protecting a socket",
+            "writing to the VPN",
+            "passing a lookup on",
+        ];
+        let get = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
+        format!(
+            "doing: {}; turns: {}; packets read: {}; written: {}; refused writes: {}; \
+             lookups passed on: {}; answers: {}",
+            NAMES
+                .get(usize::from(self.doing.load(Ordering::Relaxed)))
+                .unwrap_or(&"?"),
+            get(&self.turns),
+            get(&self.read),
+            get(&self.written),
+            get(&self.refused_writes),
+            get(&self.queries),
+            get(&self.answers),
+        )
+    }
+}
+
 /// The relay's connections, made of the system's sockets.
 pub struct Sockets {
     registry: Registry,
     host: Arc<dyn Host>,
+    progress: Arc<Progress>,
 }
 
 /// A TCP connection of the system's.
@@ -56,7 +115,10 @@ impl Sockets {
         )?;
         socket.set_nonblocking(true)?;
         // Without this, its packets would come back through the VPN, and loop.
-        if !self.host.protect(socket.as_raw_fd()) {
+        let before = self.progress.now_doing(PROTECTING);
+        let protected = self.host.protect(socket.as_raw_fd());
+        self.progress.now_doing(before);
+        if !protected {
             return Err(io::ErrorKind::PermissionDenied.into());
         }
         Ok(socket)
@@ -86,7 +148,10 @@ impl Network for Sockets {
     type Udp = SystemDatagrams;
 
     fn allowed(&mut self, protocol: Protocol, source: SocketAddr, destination: SocketAddr) -> bool {
-        self.host.allowed(protocol, source, destination)
+        let before = self.progress.now_doing(ASKING_ALLOWED);
+        let allowed = self.host.allowed(protocol, source, destination);
+        self.progress.now_doing(before);
+        allowed
     }
 
     fn connect(&mut self, id: FlowId, destination: SocketAddr) -> io::Result<SystemStream> {
@@ -166,9 +231,15 @@ pub struct Handle {
     commands: Sender<Command>,
     waker: Waker,
     stopped: Arc<AtomicBool>,
+    progress: Arc<Progress>,
 }
 
 impl Handle {
+    /// What the relay's thread is doing, with its counts.
+    pub fn progress(&self) -> String {
+        self.progress.describe()
+    }
+
     /// Delivers the network's answer to a lookup.
     pub fn answer(&self, token: u64, answer: Option<Vec<u8>>) {
         self.send(Command::Answer(token, answer));
@@ -215,6 +286,7 @@ pub struct Runner {
     relay: Arc<Mutex<Relay<Sockets>>>,
     commands: Receiver<Command>,
     stopped: Arc<AtomicBool>,
+    progress: Arc<Progress>,
 }
 
 /// Prepares a relay over a VPN. `tun` must not block: it gives one packet per read.
@@ -228,9 +300,11 @@ pub fn prepare(
     poll.registry()
         .register(&mut SourceFd(&tun.as_raw_fd()), TUN, Interest::READABLE)?;
     let waker = Waker::new(poll.registry(), WAKER)?;
+    let progress = Arc::new(Progress::default());
     let network = Sockets {
         registry: poll.registry().try_clone()?,
         host,
+        progress: Arc::clone(&progress),
     };
     let relay = Arc::new(Mutex::new(Relay::new(policy, seed, 0)));
     let (sender, commands) = channel();
@@ -240,6 +314,7 @@ pub fn prepare(
         commands: sender,
         waker,
         stopped: Arc::clone(&stopped),
+        progress: Arc::clone(&progress),
     };
     let runner = Runner {
         tun,
@@ -248,6 +323,7 @@ pub fn prepare(
         relay,
         commands,
         stopped,
+        progress,
     };
     Ok((handle, runner))
 }
@@ -267,6 +343,8 @@ impl Runner {
             } else {
                 lock(&self.relay).next_tick(now())
             };
+            self.progress.now_doing(WAITING);
+            Progress::add(&self.progress.turns);
             match self
                 .poll
                 .poll(&mut events, delay.map(std::time::Duration::from_millis))
@@ -279,7 +357,9 @@ impl Runner {
             }
             let mut output = Output::default();
             {
+                self.progress.now_doing(LOCKING);
                 let mut relay = lock(&self.relay);
+                self.progress.now_doing(HANDLING);
                 for event in &events {
                     let Token(number) = event.token();
                     if number >= FIRST_FLOW {
@@ -289,6 +369,7 @@ impl Runner {
                 while let Ok(command) = self.commands.try_recv() {
                     let result = match command {
                         Command::Answer(token, answer) => {
+                            Progress::add(&self.progress.answers);
                             relay.answer(token, answer.as_deref(), now())
                         }
                         Command::Recheck => relay.recheck(now(), &mut self.network),
@@ -300,6 +381,7 @@ impl Runner {
                     match self.tun.read(&mut packet) {
                         Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
                         Ok(length) => {
+                            Progress::add(&self.progress.read);
                             if let Some(read) = packet.get(..length) {
                                 merge(&mut output, relay.packet(read, now(), &mut self.network));
                             }
@@ -315,10 +397,18 @@ impl Runner {
             }
             for packet in &output.packets {
                 // A packet the VPN can't take is lost, as on any network.
-                let _ = self.tun.write(packet);
+                self.progress.now_doing(WRITING);
+                let taken = self.tun.write(packet).is_ok();
+                Progress::add(if taken {
+                    &self.progress.written
+                } else {
+                    &self.progress.refused_writes
+                });
             }
             // Outside the lock: the host may answer at once.
             for query in output.queries {
+                self.progress.now_doing(RESOLVING);
+                Progress::add(&self.progress.queries);
                 self.network.host.resolve(query);
             }
         }

@@ -82,6 +82,11 @@ impl PacketRelay {
         self.running.handle.saw_witness(&name)
     }
 
+    /// What the relay's thread is doing, with its counts. No site and no app.
+    pub fn progress(&self) -> String {
+        self.running.handle.progress()
+    }
+
     /// Stops the relay and closes the VPN's file descriptor.
     pub fn stop(&self) {
         self.running.stop();
@@ -108,6 +113,11 @@ impl PacketRelay {
     pub fn saw_witness(&self, name: String) -> bool {
         let _ = name;
         false
+    }
+
+    /// What the relay's thread is doing, with its counts. No site and no app.
+    pub fn progress(&self) -> String {
+        String::new()
     }
 
     /// Stops the relay and closes the VPN's file descriptor.

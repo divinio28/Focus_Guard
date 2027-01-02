@@ -1,0 +1,60 @@
+# Looks for the relay's silence: cutting an app and stopping, many times.
+name: Relay reproduction
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/repro_test.py"
+      - ".github/workflows/repro.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    name: Cut and stop on Android API ${{ matrix.api }}, run ${{ matrix.run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 36] # Android 10 and 16, where it was seen.
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Install the pinned SDK and NDK
+        run: |
+          ndk=$(sed -n 's/^ndk = "\(.*\)"/\1/p' apps/android/gradle/libs.versions.toml)
+          sdk=$(sed -n 's/^compileSdk = "\(.*\)"/\1/p' apps/android/gradle/libs.versions.toml)
+          # A pipe from `yes` would fail under pipefail once sdkmanager exits.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$sdk" "ndk;$ndk" < <(yes)
+      - name: Build the APK
+        working-directory: apps/android
+        run: python3 "$GITHUB_WORKSPACE/scripts/gradle_retry.py" ./gradlew -Pfocusguard.appCut=true :app:assembleDebug
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          heap-size: 512M
+          ram-size: 3072M
+          script: python3 scripts/repro_test.py apps/android/app/build/outputs/apk/debug/app-debug.apk evidence io.github.divinio28.focusguard.debug 200
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: repro-evidence-api-${{ matrix.api }}-${{ matrix.run }}
+          path: evidence/
